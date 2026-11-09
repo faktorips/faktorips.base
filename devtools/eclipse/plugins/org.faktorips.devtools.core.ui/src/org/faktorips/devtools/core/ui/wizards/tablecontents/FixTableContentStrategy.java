@@ -139,7 +139,7 @@ public class FixTableContentStrategy implements TabularContentStrategy<ITableStr
 
     @Override
     public String getImage() {
-        return "wizards/BrokenTableWizard.png"; //$NON-NLS-1$
+        return "wizards/BrokenTableWizard.svg"; //$NON-NLS-1$
     }
 
     @Override

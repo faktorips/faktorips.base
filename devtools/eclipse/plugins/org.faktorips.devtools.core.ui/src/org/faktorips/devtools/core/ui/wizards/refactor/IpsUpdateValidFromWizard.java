@@ -83,8 +83,6 @@ public class IpsUpdateValidFromWizard extends ResizableWizard {
     private static final int DEFAULT_HEIGHT = 800;
 
     private static final String SECTION_NAME = "UpdateValidfromWizard"; //$NON-NLS-1$
-    private static final String IMAGE_PATH = "icons/wizards/UpdateValidFromWizard.png"; //$NON-NLS-1$
-    private static final String PLUGIN_ID = "org.faktorips.devtools.core.ui"; //$NON-NLS-1$
 
     private final UpdateValidfromPresentationModel presentationModel;
 
@@ -105,7 +103,7 @@ public class IpsUpdateValidFromWizard extends ResizableWizard {
         super(SECTION_NAME, IpsPlugin.getDefault().getDialogSettings(), DEFAULT_WIDTH, DEFAULT_HEIGHT);
 
         presentationModel = new UpdateValidfromPresentationModel(product);
-        setDefaultPageImageDescriptor(IpsPlugin.imageDescriptorFromPlugin(PLUGIN_ID, IMAGE_PATH));
+        setDefaultPageImageDescriptor(IpsUIPlugin.getImageHandling().createImageDescriptor("wizards/UpdateValidFromWizard.svg")); //$NON-NLS-1$
         initializeDefaults();
         dateFormat = new SimpleDateFormat("yyyy-MM-dd");
         oldValidFromDate = dateFormat.format(product.getValidFrom().getTime());

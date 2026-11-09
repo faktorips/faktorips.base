@@ -1,9 +1,9 @@
 /*******************************************************************************
  * Copyright (c) Faktor Zehn GmbH - faktorzehn.org
- * 
+ *
  * This source code is available under the terms of the AGPL Affero General Public License version
  * 3.
- * 
+ *
  * Please see LICENSE.txt for full license terms, including the additional permissions and
  * restrictions as well as the possibility of alternative license terms.
  *******************************************************************************/
@@ -32,7 +32,7 @@ import org.faktorips.devtools.model.eclipse.internal.IpsClasspathContainerInitia
 public class IpsClasspathContainerPage extends NewElementWizardPage implements IClasspathContainerPage,
         IClasspathContainerPageExtension2, IClasspathContainerPageExtension {
 
-    private static final String WIZARDS_ADD_LIBRARY_WIZARD_PNG = "wizards/AddLibraryWizard.png"; //$NON-NLS-1$
+    private static final String WIZARDS_ADD_LIBRARY_WIZARD_SVG = "wizards/AddLibraryWizard.svg"; //$NON-NLS-1$
 
     private IClasspathEntry entry;
     private IJavaProject javaProject;
@@ -49,7 +49,7 @@ public class IpsClasspathContainerPage extends NewElementWizardPage implements I
         setTitle(Messages.IpsClasspathContainerPage_title);
         setDescription(Messages.IpsClasspathContainerPage_description);
         setImageDescriptor(IpsUIPlugin.getImageHandling()
-                .getSharedImageDescriptor(WIZARDS_ADD_LIBRARY_WIZARD_PNG, true));
+                .getSharedImageDescriptor(WIZARDS_ADD_LIBRARY_WIZARD_SVG, true));
     }
 
     @Override

@@ -29,7 +29,7 @@
       <perspective
             class="org.faktorips.devtools.core.ui.perspective.IpsModelPerspectiveFactory"
             fixed="false"
-            icon="icons/IpsModelPerspective.png"
+            icon="icons/IpsModelPerspective.svg"
             id="org.faktorips.devtools.core.modelPerspective"
             name="%org.faktorips.devtools.core.modelPerspective">
       </perspective>

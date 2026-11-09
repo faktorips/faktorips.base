@@ -357,7 +357,7 @@ public final class AddIpsNatureDialog extends TitleAreaDialog {
         Control contents = super.createContents(parent);
         setTitle(Messages.AddIpsNatureDialog_dialogTitle);
         ImageHandling imageHandling = IpsUIPlugin.getImageHandling();
-        dlgTitleImage = imageHandling.getImage(imageHandling.createImageDescriptor("wizards/AddIpsNatureWizard.png")); //$NON-NLS-1$
+        dlgTitleImage = imageHandling.getImage(imageHandling.createImageDescriptor("wizards/AddIpsNatureWizard.svg")); //$NON-NLS-1$
         setTitleImage(dlgTitleImage);
         setMessage(Messages.AddIpsNatureDialog_dialogMessage);
         return contents;

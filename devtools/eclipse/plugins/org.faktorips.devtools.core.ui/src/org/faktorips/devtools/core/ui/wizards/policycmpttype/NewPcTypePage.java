@@ -40,7 +40,7 @@ public class NewPcTypePage extends NewTypePage {
 
     public NewPcTypePage(IStructuredSelection selection) {
         super(IpsObjectType.POLICY_CMPT_TYPE, selection, Messages.NewPcTypePage_title);
-        setImageDescriptor(IpsUIPlugin.getImageHandling().createImageDescriptor("wizards/NewPolicyCmptTypeWizard.png")); //$NON-NLS-1$
+        setImageDescriptor(IpsUIPlugin.getImageHandling().createImageDescriptor("wizards/NewPolicyCmptTypeWizard.svg")); //$NON-NLS-1$
     }
 
     @Override

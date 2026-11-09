@@ -69,7 +69,7 @@ public class ProductReleaserBuilderWizardPage extends WizardPage {
 
     protected ProductReleaserBuilderWizardPage(ObservableProgressMessages observableProgressMessages) {
         super(Messages.ReleaserBuilderWizardSelectionPage_title, Messages.ReleaserBuilderWizardSelectionPage_title,
-                IpsUIPlugin.getImageHandling().createImageDescriptor("wizards/DeploymentWizard.png")); //$NON-NLS-1$
+                IpsUIPlugin.getImageHandling().createImageDescriptor("wizards/DeploymentWizard.svg")); //$NON-NLS-1$
         this.observableProgressMessages = observableProgressMessages;
     }
 

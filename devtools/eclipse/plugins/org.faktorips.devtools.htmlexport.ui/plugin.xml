@@ -10,7 +10,7 @@
      	<wizard
             category="org.faktorips.devtools"
             class="org.faktorips.devtools.htmlexport.ui.wizards.HtmlExportWizard"
-            icon="icons/HtmlExport.gif"
+            icon="icons/HtmlExport.svg"
             id="ipsProjectHtmlExportWizard"
             name="%exportIpsProjectHtml">
     	   <description>%exportIpsProjectHtmlDescription</description>

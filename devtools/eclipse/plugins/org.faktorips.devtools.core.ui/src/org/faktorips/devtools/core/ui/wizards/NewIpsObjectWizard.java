@@ -50,7 +50,7 @@ public abstract class NewIpsObjectWizard extends Wizard implements INewIpsObject
 
     public NewIpsObjectWizard() {
         setDefaultPageImageDescriptor(IpsUIPlugin.getImageHandling().createImageDescriptor(
-                "wizards/IpsElementWizard.png")); //$NON-NLS-1$
+                "wizards/IpsElementWizard.svg")); //$NON-NLS-1$
         setNeedsProgressMonitor(false);
     }
 

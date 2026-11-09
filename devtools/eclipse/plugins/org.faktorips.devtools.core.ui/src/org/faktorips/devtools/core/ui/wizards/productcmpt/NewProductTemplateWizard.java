@@ -30,7 +30,7 @@ public class NewProductTemplateWizard extends NewProductWizard {
     public NewProductTemplateWizard() {
         super(new NewProductCmptPMO(true));
         setDefaultPageImageDescriptor(IpsUIPlugin.getImageHandling().createImageDescriptor(
-                "wizards/NewProductTemplateWizard.png")); //$NON-NLS-1$
+                "wizards/NewProductTemplateWizard.svg")); //$NON-NLS-1$
     }
 
     @Override

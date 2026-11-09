@@ -54,7 +54,7 @@ import org.faktorips.runtime.internal.IpsStringUtils;
 public class EnumTypePage extends IpsObjectPage {
 
     /** The image for the wizard page. */
-    private static final String PAGE_IMAGE = "wizards/NewEnumTypeWizard.png"; //$NON-NLS-1$
+    private static final String PAGE_IMAGE = "wizards/NewEnumTypeWizard.svg"; //$NON-NLS-1$
 
     /** The text field to choose the supertype for the new <code>IEnumType</code>. */
     private TextButtonField supertypeField;

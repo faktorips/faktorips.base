@@ -46,7 +46,7 @@ public class StatusPage extends WizardPage implements PropertyChangeListener {
 
     protected StatusPage() {
         super(Messages.ReleaserBuilderWizardSelectionPage_title, Messages.ReleaserBuilderWizardSelectionPage_title,
-                IpsUIPlugin.getImageHandling().createImageDescriptor("wizards/DeploymentWizard.png")); //$NON-NLS-1$
+                IpsUIPlugin.getImageHandling().createImageDescriptor("wizards/DeploymentWizard.svg")); //$NON-NLS-1$
     }
 
     @Override

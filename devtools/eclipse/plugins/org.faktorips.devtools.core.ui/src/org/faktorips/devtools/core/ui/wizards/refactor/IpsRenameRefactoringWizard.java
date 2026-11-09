@@ -1,9 +1,9 @@
 /*******************************************************************************
  * Copyright (c) Faktor Zehn GmbH - faktorzehn.org
- * 
+ *
  * This source code is available under the terms of the AGPL Affero General Public License version
  * 3.
- * 
+ *
  * Please see LICENSE.txt for full license terms, including the additional permissions and
  * restrictions as well as the possibility of alternative license terms.
  *******************************************************************************/
@@ -26,14 +26,15 @@ import org.faktorips.devtools.model.productcmpt.IProductCmpt;
 
 /**
  * A wizard to guide the user trough a Faktor-IPS "Rename" refactoring.
- * 
+ *
  * @author Alexander Weickmann
  */
 public final class IpsRenameRefactoringWizard extends IpsRefactoringWizard {
 
     public IpsRenameRefactoringWizard(IIpsRefactoring refactoring) {
         super(refactoring, WIZARD_BASED_USER_INTERFACE | NO_PREVIEW_PAGE);
-        setDefaultPageImageDescriptor(IpsUIPlugin.getImageHandling().createImageDescriptor("wizards/RenameWizard.png")); //$NON-NLS-1$
+        setDefaultPageImageDescriptor(
+                IpsUIPlugin.getImageHandling().createImageDescriptor("wizards/RefactorWizard.svg")); //$NON-NLS-1$
         setDefaultPageTitle(Messages.IpsRenameRefactoringWizard_title);
     }
 

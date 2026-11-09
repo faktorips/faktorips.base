@@ -135,7 +135,7 @@ public class CreateMissingEnumContentsWizard extends Wizard {
         protected SelectEnumContentsPage() {
             super(Messages.SelectEnumContentsPage_title);
             setImageDescriptor(IpsUIPlugin.getImageHandling()
-                    .createImageDescriptor("wizards/CreateMissingEnumContentsWizard.png")); //$NON-NLS-1$
+                    .createImageDescriptor("wizards/CreateMissingEnumContentsWizard.svg")); //$NON-NLS-1$
             setMessage(Messages.SelectEnumContentsPage_prompt);
             setTitle(Messages.SelectEnumContentsPage_title);
         }

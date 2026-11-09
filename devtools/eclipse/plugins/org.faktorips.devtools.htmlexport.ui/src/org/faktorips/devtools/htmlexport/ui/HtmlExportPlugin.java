@@ -10,8 +10,8 @@
 
 package org.faktorips.devtools.htmlexport.ui;
 
-import org.eclipse.jface.resource.ImageDescriptor;
 import org.eclipse.ui.plugin.AbstractUIPlugin;
+import org.faktorips.devtools.core.ui.IpsUIPlugin;
 import org.osgi.framework.BundleContext;
 
 /**
@@ -19,9 +19,11 @@ import org.osgi.framework.BundleContext;
  */
 public class HtmlExportPlugin extends AbstractUIPlugin {
 
-    public static final String PLUGIN_ID = "org.faktorips.devtools.htmlexport"; //$NON-NLS-1$
+    public static final String PLUGIN_ID = "org.faktorips.devtools.htmlexport.ui"; //$NON-NLS-1$
 
     private static HtmlExportPlugin plugin;
+
+    private IpsUIPlugin.ImageHandling images;
 
     /**
      * The constructor
@@ -34,10 +36,12 @@ public class HtmlExportPlugin extends AbstractUIPlugin {
     public void start(BundleContext context) throws Exception {
         super.start(context);
         plugin = this;
+        images = new IpsUIPlugin.ImageHandling(context.getBundle());
     }
 
     @Override
     public void stop(BundleContext context) throws Exception {
+        images.dispose();
         plugin = null;
         super.stop(context);
     }
@@ -52,12 +56,10 @@ public class HtmlExportPlugin extends AbstractUIPlugin {
     }
 
     /**
-     * Returns an image descriptor for the image file at the given plug-in relative path
-     * 
-     * @param path the path
-     * @return the image descriptor
+     * Returns the {@link IpsUIPlugin.ImageHandling image handling} for the icons in the
+     * <code>icons</code> folder of this plug-in.
      */
-    public static ImageDescriptor getImageDescriptor(String path) {
-        return imageDescriptorFromPlugin(PLUGIN_ID, path);
+    public static IpsUIPlugin.ImageHandling getImageHandling() {
+        return plugin.images;
     }
 }

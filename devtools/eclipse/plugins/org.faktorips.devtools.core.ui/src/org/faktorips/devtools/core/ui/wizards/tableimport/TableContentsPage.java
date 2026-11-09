@@ -44,7 +44,7 @@ public class TableContentsPage extends IpsObjectPage {
 
     public TableContentsPage(IStructuredSelection selection) {
         super(IpsObjectType.TABLE_CONTENTS, selection, Messages.TableContentsPage_title);
-        setImageDescriptor(IpsUIPlugin.getImageHandling().createImageDescriptor("wizards/NewTableContentsWizard.png")); //$NON-NLS-1$
+        setImageDescriptor(IpsUIPlugin.getImageHandling().createImageDescriptor("wizards/NewTableContentsWizard.svg")); //$NON-NLS-1$
     }
 
     String getTableStructureName() {

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:svg="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 75 66">
+  <!-- Generator: Adobe Illustrator 30.4.0, SVG Export Plug-In . SVG Version: 2.1.4 Build 226)  -->
+  <defs>
+    <style>
+      .st0 {
+        fill: url(#Unbenannter_Verlauf_2);
+        opacity: .4;
+      }
+
+      .st0, .st1, .st2 {
+        isolation: isolate;
+      }
+
+      .st1 {
+        fill: url(#Unbenannter_Verlauf_3);
+        opacity: .18;
+      }
+
+      .st3 {
+        fill: #fff;
+      }
+
+      .st4 {
+        mix-blend-mode: screen;
+        opacity: .3;
+      }
+
+      .st5 {
+        fill: #102c58;
+      }
+
+      .st6 {
+        fill: #9cb108;
+      }
+
+      .st7 {
+        fill: #bfc1d7;
+        fill-opacity: .58;
+      }
+
+      .st8 {
+        fill: url(#Unbenannter_Verlauf);
+      }
+    </style>
+    <linearGradient id="Unbenannter_Verlauf" data-name="Unbenannter Verlauf" x1="88.22" y1="1808.27" x2="163.22" y2="1808.27" gradientTransform="translate(-88.22 -1775.2698)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b8ccf1" stop-opacity=".1"/>
+      <stop offset="1" stop-color="#6e97e2" stop-opacity=".1"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_2" data-name="Unbenannter Verlauf 2" x1="88.22" y1="1818.8" x2="163.22" y2="1818.8" gradientTransform="translate(-88.22 -1775.2698)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fcfdfe" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#98aae7" stop-opacity=".4"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_3" data-name="Unbenannter Verlauf 3" x1="118.39" y1="1808.23" x2="163.22" y2="1808.31" gradientTransform="translate(-88.22 -1775.2698)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#91ade6"/>
+    </linearGradient>
+  </defs>
+  <g class="st2">
+    <g id="Ebene_1">
+      <g id="svg2" inkscape:export-xdpi="90" inkscape:export-ydpi="90" inkscape:version="0.91 r13725" sodipodi:docname="newenum_wiz.svg">
+        <sodipodi:namedview id="base" bordercolor="#666666" borderopacity="1.0" inkscape:bbox-nodes="true" inkscape:current-layer="layer1" inkscape:cx="40.897308" inkscape:cy="25.966252" inkscape:document-units="px" inkscape:guide-bbox="true" inkscape:pageopacity="0" inkscape:pageshadow="2" inkscape:snap-bbox="true" inkscape:snap-global="true" inkscape:window-height="1391" inkscape:window-maximized="1" inkscape:window-width="2560" inkscape:window-x="0" inkscape:window-y="1" inkscape:zoom="17.060606" pagecolor="#ffffff" showgrid="true" showguides="true">
+          <inkscape:grid id="grid4112" empspacing="5" enabled="true" snapvisiblegridlinesonly="true" type="xygrid" visible="true"/>
+        </sodipodi:namedview>
+        <g id="layer2" inkscape:groupmode="layer" inkscape:label="Background" sodipodi:insensitive="true">
+          <path id="rect4113-1" class="st8" d="M75,0v66H0C0,41.2,50.01,0,75,0Z" inkscape:connector-curvature="0" sodipodi:nodetypes="cccc"/>
+          <path id="rect4113-1-0" class="st0" d="M75,21.06v44.94H0C10.63,47.8,43.51,25.44,75,21.06Z" inkscape:connector-curvature="0" sodipodi:nodetypes="cccc"/>
+          <path id="rect4113-1-7" class="st1" d="M75,0v66H30C30,46.15,47.71,9.25,75,0Z" inkscape:connector-curvature="0" sodipodi:nodetypes="cccc"/>
+        </g>
+        <ellipse id="path10796-2-6-2-261" class="st7" cx="37.56" cy="54.65" rx="16.99" ry="3.85"/>
+      </g>
+      <g>
+        <g>
+          <path class="st3" d="M38.24,31.67l-1.05-19.28c-10.91.27-19.67,9.19-19.67,20.18s9.03,20.21,20.18,20.21c.05,0,.11,0,.16,0l-2.55-11.58,2.93-9.52Z"/>
+          <path class="st3" d="M57.87,32.58c0-10.31-7.72-18.8-17.68-20.04l1.16,19.44-3.06,9.3,2.47,11.25c9.69-1.48,17.12-9.84,17.12-19.95Z"/>
+          <g>
+            <polygon class="st3" points="46.71 39.99 46.71 44.68 28.18 44.68 28.18 20.88 46.33 20.88 46.33 25.54 33.58 25.54 33.58 30.37 45.65 30.37 45.65 34.86 33.58 34.86 33.58 39.99 46.7 39.99 46.71 39.99"/>
+            <polygon class="st3" points="46.71 39.99 46.71 44.68 28.18 44.68 28.18 20.88 46.33 20.88 46.33 25.54 33.58 25.54 33.58 30.37 45.65 30.37 45.65 34.86 33.58 34.86 33.58 39.99 46.7 39.99 46.71 39.99"/>
+          </g>
+        </g>
+        <g>
+          <path class="st5" d="M38.24,31.67l-1.05-19.28c-10.91.27-19.67,9.19-19.67,20.18s9.03,20.21,20.18,20.21c.05,0,.11,0,.16,0l-2.55-11.58,2.93-9.52Z"/>
+          <path class="st6" d="M57.87,32.58c0-10.31-7.72-18.8-17.68-20.04l1.16,19.44-3.06,9.3,2.47,11.25c9.69-1.48,17.12-9.84,17.12-19.95Z"/>
+          <g>
+            <image class="st4" width="55" height="61" transform="translate(10 2)" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADcAAAA9CAYAAAAJQPEgAAAACXBIWXMAAAsSAAALEgHS3X78AAAEjklEQVRoge2a2XHjQAxEocP2fjuFjcJpbSCblqNwDP63Du6HCKvZbGAwpOytUhlVU6RGPPDYGMxBmt2xbb7lLr//zO/z9nf46tuuh1OO38pWPoDljmmotaAaZiFkvzNTqB5Ar88c5f+mvzsh63AxlNrPoJWDQ9d+EbIGp8E2NoeJtpENtPV9rp8fVwBsw+VgWLiej0fLnMfCdXhsEzCHm4Oh41vTkFvT6rJFAIOZnUUdH3uxBHC/AIwhoq1S1p1TQAi1EZD4H14ntG3rgARsa2a7sezH8jCWx7E8wX5W9wDX8GtuYcsRYZ/7ST+rlbue0AJDQKzDopRjtc5mdgq2bmdxHVdY2k7WPr+oJIEOR4qhcly3FwUfjArnmj2/bOz9dVY9V063tQgMASOn0dlIsZOZHWGr4Aa6TtPmyk1Vw3h3MHee2xe2J96ykpFyJgCiTh2BpXpT5fI+DdXDcHy0eSii80o5V+w4FlbZTGdTLxsrtLm4K5iCISCGpcNwBnRAdNod9nD0MDyMJQPzc9ifNDwzOFQuSyQO9IsA/RgF56odbBqS/AD8WD+GM2ZqCi4KTQXocE9UXD2lHCYQ/J9DlsFUt7QoLFU/xxmTO+0nu6iHcKwcZseDaUUdXPWVSrVwxFINy6jNcWiiehlcBLa3qaKZYk1bklCipMKACs6VUWG6s3nXEI1ySnaFi8dorYyZjVIQbhjPOQLY2bRay0crEk4DKcAocypAhjsBmKsVqbQIqAKHULjPIxYGVcMxT/M44jhZrtJNAFtwDqVKBMcF4YYG1E2tAuemsmemJhazS/tSYcf7N7MqXATGgNFvPpev+yVWmYn3WMvx6fpHe5WrMrXha37areGyNcfe5bvV7xJ62hybclatXp2DY6KVrew+XVZVLltDjMDOYh/rKrCrrEe5CIiXC3x/N279PAZUoHy/VSFagYvU4TkXAvrIHh3jB9BSc7W14LhdcagxDM7TPFtiP3eiokK3pz0ugouyG08ocR3EZ9Y4KsGOG5cXjhaDqlBdlEmvCSVec8/AEO4A5UOUgygMWW2LJauEZZY8WDEPR5zO4NiS1096AG8WlgpMhePBpqtcCOIza5zy8JJepGI1oy6CG2y+zMbZ0R38sOkoH1VD5czm7Y7hFODi/lDBMZhvVUji0hyrE61bYgiqNhgp2K1eKyzR4Y1dJ5m4OhWtSTIcOqfarCcdBFRwZkXAJQkFATd0LMLxyxAT18FVZ04yWYiWAKcvQt5f1esrtWVrtUt3nNuZK5aBIWDcsYuurJVQeDyJ4cnhGKnGb0TVQ+ARjuoeukcu81dYc/VaFiUdfNmRKYh1WTjmYVl6+Th1Wj1xPgaTRGvtUUVCNABXfZ0GDEZX+rXxVb2KqRGMGiQfaf8o6qMuIO8OhGpm9SkPG98IB8jRkp3qO/kaaqsUu14n+Q4lnolPT4rGmNHsIMqKagAdqZj1caV+rh16tc+jsjp1H04Kyvns98VWfR7lFgPyttovuqnMp0C6wSo3v9rdfpKIdpcfk7Ld5WfAbHf5AXeP/adP73/sx37se+0f581o4s9ao/wAAAAASUVORK5CYII="/>
+            <polygon class="st3" points="46.71 39.99 46.71 44.68 28.18 44.68 28.18 20.88 46.33 20.88 46.33 25.54 33.58 25.54 33.58 30.37 45.65 30.37 45.65 34.86 33.58 34.86 33.58 39.99 46.7 39.99 46.71 39.99"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

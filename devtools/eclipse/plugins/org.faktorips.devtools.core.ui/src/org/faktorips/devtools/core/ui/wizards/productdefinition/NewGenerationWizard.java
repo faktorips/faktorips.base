@@ -49,7 +49,7 @@ public class NewGenerationWizard extends Wizard {
         setWindowTitle(NLS.bind(Messages.NewGenerationWizard_title, IpsPlugin.getDefault().getIpsPreferences()
                 .getChangesOverTimeNamingConvention().getGenerationConceptNameSingular()));
         setDefaultPageImageDescriptor(IpsUIPlugin.getImageHandling().createImageDescriptor(
-                "wizards/NewGenerationWizard.png")); //$NON-NLS-1$
+                "wizards/NewGenerationWizard.svg")); //$NON-NLS-1$
         setNeedsProgressMonitor(true);
     }
 

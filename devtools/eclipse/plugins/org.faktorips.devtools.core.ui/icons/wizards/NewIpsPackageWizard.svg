@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:svg="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 75 66">
+  <!-- Generator: Adobe Illustrator 30.4.0, SVG Export Plug-In . SVG Version: 2.1.4 Build 226)  -->
+  <defs>
+    <style>
+      .st0 {
+        fill: #b59d6e;
+      }
+
+      .st1 {
+        fill: url(#Unbenannter_Verlauf_2);
+        opacity: .4;
+      }
+
+      .st1, .st2 {
+        isolation: isolate;
+      }
+
+      .st3 {
+        fill: #bfc1d7;
+        fill-opacity: .58;
+        fill-rule: evenodd;
+      }
+
+      .st2 {
+        fill: url(#Unbenannter_Verlauf_3);
+        opacity: .18;
+      }
+
+      .st4 {
+        fill: url(#Unbenannter_Verlauf_11);
+      }
+
+      .st5 {
+        fill: #967c51;
+      }
+
+      .st6 {
+        fill: #d3c191;
+      }
+
+      .st7 {
+        fill: #81683e;
+      }
+    </style>
+    <linearGradient id="Unbenannter_Verlauf_11" data-name="Unbenannter Verlauf 11" x1="88.22" y1="1808.27" x2="163.22" y2="1808.27" gradientTransform="translate(-88.22 -1775.2698)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b8ccf1" stop-opacity=".1"/>
+      <stop offset="1" stop-color="#6e97e2" stop-opacity=".1"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_2" data-name="Unbenannter Verlauf 2" x1="88.22" y1="1818.8" x2="163.22" y2="1818.8" gradientTransform="translate(-88.22 -1775.2698)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fcfdfe" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#98aae7" stop-opacity=".4"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_3" data-name="Unbenannter Verlauf 3" x1="118.39" y1="1808.23" x2="163.22" y2="1808.31" gradientTransform="translate(-88.22 -1775.2698)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#91ade6"/>
+    </linearGradient>
+  </defs>
+  <g id="svg2" inkscape:export-xdpi="90" inkscape:export-ydpi="90" inkscape:version="0.91 r13725" sodipodi:docname="newpack_wiz.svg">
+    <sodipodi:namedview id="base" bordercolor="#666666" borderopacity="1.0" inkscape:bbox-nodes="true" inkscape:current-layer="layer1" inkscape:cx="68.363426" inkscape:cy="33.000009" inkscape:document-units="px" inkscape:guide-bbox="true" inkscape:pageopacity="0" inkscape:pageshadow="2" inkscape:snap-bbox="true" inkscape:snap-global="true" inkscape:window-height="1391" inkscape:window-maximized="1" inkscape:window-width="2560" inkscape:window-x="0" inkscape:window-y="1" inkscape:zoom="13.093333" pagecolor="#bcbcbc" showgrid="true" showguides="true">
+      <inkscape:grid id="grid4112" empspacing="5" enabled="true" snapvisiblegridlinesonly="true" type="xygrid" visible="true"/>
+    </sodipodi:namedview>
+    <g id="layer2" inkscape:groupmode="layer" inkscape:label="Background" sodipodi:insensitive="true">
+      <path id="rect4113-1" class="st4" d="M75,0v66H0C0,41.2,50.01,0,75,0Z" inkscape:connector-curvature="0" sodipodi:nodetypes="cccc"/>
+      <path id="rect4113-1-0" class="st1" d="M75,21.06v44.94H0C10.63,47.8,43.51,25.44,75,21.06Z" inkscape:connector-curvature="0" sodipodi:nodetypes="cccc"/>
+      <path id="rect4113-1-7" class="st2" d="M75,0v66H30C30,46.15,47.71,9.25,75,0Z" inkscape:connector-curvature="0" sodipodi:nodetypes="cccc"/>
+    </g>
+    <path id="path15930-0" class="st3" d="M38.64,43.18l-15.91,6.97,15.56,7.97,15.91-7.97-15.56-6.97" inkscape:connector-curvature="0" sodipodi:nodetypes="ccccc"/>
+    <g>
+      <g>
+        <polygon class="st5" points="38.51 50.1 38.51 30.64 19.05 20.91 19.05 40.37 38.51 50.1"/>
+        <polygon class="st6" points="38.51 11.17 19.05 20.91 38.51 30.64 57.98 20.68 38.51 11.17"/>
+        <polygon class="st0" points="38.51 50.1 57.98 40.25 57.98 20.68 38.51 30.64 38.51 50.1"/>
+        <polygon class="st5" points="26.83 16.97 30.73 15.04 50.2 24.77 50.01 44.18 46.26 46.06 46.29 26.71 26.83 16.97"/>
+      </g>
+      <polygon class="st5" points="49.76 16.79 45.87 14.84 26.39 24.57 26.57 44 30.32 45.88 30.3 26.52 49.76 16.79"/>
+      <polygon class="st7" points="26.39 24.57 26.57 44 30.32 45.88 30.3 26.52 26.39 24.57"/>
+    </g>
+  </g>
+</svg>

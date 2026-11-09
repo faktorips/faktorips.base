@@ -54,7 +54,7 @@ public class TableImportWizard extends IpsObjectImportWizard {
         super();
         setWindowTitle(Messages.TableImport_title);
         setDefaultPageImageDescriptor(IpsUIPlugin.getImageHandling().createImageDescriptor(
-                "wizards/TableImportWizard.png")); //$NON-NLS-1$
+                "wizards/TableImportWizard.svg")); //$NON-NLS-1$
     }
 
     @Override

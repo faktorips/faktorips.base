@@ -60,7 +60,7 @@ public class TestCaseCopyWizard extends ResizableWizard {
 
         super.setWindowTitle(Messages.TestCaseCopyWizard_title);
         super.setDefaultPageImageDescriptor(IpsUIPlugin.getImageHandling().createImageDescriptor(
-                "wizards/NewTestCaseCopyWizard.png")); //$NON-NLS-1$
+                "wizards/NewTestCaseCopyWizard.svg")); //$NON-NLS-1$
     }
 
     @Override

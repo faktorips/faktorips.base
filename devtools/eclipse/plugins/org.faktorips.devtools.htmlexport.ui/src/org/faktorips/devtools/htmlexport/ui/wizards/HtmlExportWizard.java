@@ -43,7 +43,8 @@ public class HtmlExportWizard extends Wizard implements IExportWizard {
     public HtmlExportWizard() {
         super();
         setWindowTitle(Messages.HtmlExportWizard_windowTitle);
-        setDefaultPageImageDescriptor(HtmlExportPlugin.getImageDescriptor("icons/HtmlExportWizard.png")); //$NON-NLS-1$
+        setDefaultPageImageDescriptor(
+                HtmlExportPlugin.getImageHandling().createImageDescriptor("HtmlExportWizard.svg")); //$NON-NLS-1$
 
         IDialogSettings workbenchSettings = IpsPlugin.getDefault().getDialogSettings();
         IDialogSettings section = workbenchSettings.getSection(DIALOG_SETTINGS_KEY);

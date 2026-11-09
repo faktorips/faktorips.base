@@ -20,7 +20,7 @@ public class NewTableStructureWizard extends NewIpsObjectWizard {
 
     public NewTableStructureWizard() {
         setDefaultPageImageDescriptor(IpsUIPlugin.getImageHandling().createImageDescriptor(
-                "wizards/NewTableStructureWizard.png")); //$NON-NLS-1$
+                "wizards/NewTableStructureWizard.svg")); //$NON-NLS-1$
     }
 
     @Override

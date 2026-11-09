@@ -27,7 +27,7 @@ public class NewTestCaseTypeWizard extends NewIpsObjectWizard {
 
     public NewTestCaseTypeWizard() {
         setDefaultPageImageDescriptor(IpsUIPlugin.getImageHandling().createImageDescriptor(
-                "wizards/NewTestCaseTypeWizard.png")); //$NON-NLS-1$
+                "wizards/NewTestCaseTypeWizard.svg")); //$NON-NLS-1$
     }
 
     @Override

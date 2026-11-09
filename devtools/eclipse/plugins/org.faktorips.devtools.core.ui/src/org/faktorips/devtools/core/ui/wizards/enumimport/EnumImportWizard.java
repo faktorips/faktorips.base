@@ -60,7 +60,7 @@ public class EnumImportWizard extends IpsObjectImportWizard {
         super();
         setWindowTitle(Messages.EnumImportWizard_title);
         setDefaultPageImageDescriptor(IpsUIPlugin.getImageHandling().createImageDescriptor(
-                "wizards/EnumImportWizard.png")); //$NON-NLS-1$
+                "wizards/EnumImportWizard.svg")); //$NON-NLS-1$
     }
 
     @Override

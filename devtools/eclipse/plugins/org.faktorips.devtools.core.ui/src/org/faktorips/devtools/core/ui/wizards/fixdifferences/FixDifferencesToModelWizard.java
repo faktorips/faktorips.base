@@ -1,9 +1,9 @@
 /*******************************************************************************
  * Copyright (c) Faktor Zehn GmbH - faktorzehn.org
- * 
+ *
  * This source code is available under the terms of the AGPL Affero General Public License version
  * 3.
- * 
+ *
  * Please see LICENSE.txt for full license terms, including the additional permissions and
  * restrictions as well as the possibility of alternative license terms.
  *******************************************************************************/
@@ -27,7 +27,7 @@ import org.faktorips.devtools.model.ipsobject.IFixDifferencesToModelSupport;
 import org.faktorips.util.ArgumentCheck;
 
 /**
- * 
+ *
  * @author Daniel Hohenberger
  */
 public class FixDifferencesToModelWizard extends Wizard implements IWorkbenchWizard {
@@ -39,7 +39,7 @@ public class FixDifferencesToModelWizard extends Wizard implements IWorkbenchWiz
         this.ipsElementsToFix = ipsElementsToFix;
         setWindowTitle(Messages.FixDifferencesToModelWizard_Title);
         setDefaultPageImageDescriptor(
-                IpsUIPlugin.getImageHandling().createImageDescriptor("wizards/FixDifferencesToModelWizard.png")); //$NON-NLS-1$
+                IpsUIPlugin.getImageHandling().createImageDescriptor("wizards/FixDifferencesToModelWizard.svg")); //$NON-NLS-1$
     }
 
     @Override

@@ -29,7 +29,7 @@ public class NewTableContentsWizard extends NewProductDefinitionWizard {
         super(new NewTableContentsPMO());
         setWindowTitle(Messages.NewTableContentsWizard_title);
         setDefaultPageImageDescriptor(IpsUIPlugin.getImageHandling().createImageDescriptor(
-                "wizards/NewTableContentsWizard.png")); //$NON-NLS-1$
+                "wizards/NewTableContentsWizard.svg")); //$NON-NLS-1$
     }
 
     @Override

@@ -1,9 +1,9 @@
 /*******************************************************************************
  * Copyright (c) Faktor Zehn GmbH - faktorzehn.org
- * 
+ *
  * This source code is available under the terms of the AGPL Affero General Public License version
  * 3.
- * 
+ *
  * Please see LICENSE.txt for full license terms, including the additional permissions and
  * restrictions as well as the possibility of alternative license terms.
  *******************************************************************************/
@@ -39,14 +39,14 @@ import org.faktorips.devtools.model.type.IType;
 
 /**
  * A wizard to guide the user trough a Faktor-IPS "Pull Up" refactoring.
- * 
+ *
  * @author Alexander Weickmann
  */
 public class IpsPullUpRefactoringWizard extends IpsRefactoringWizard {
 
     public IpsPullUpRefactoringWizard(IIpsRefactoring refactoring) {
         super(refactoring, WIZARD_BASED_USER_INTERFACE | NO_PREVIEW_PAGE);
-        setDefaultPageImageDescriptor(IpsUIPlugin.getImageHandling().createImageDescriptor("wizards/PullUpWizard.png")); //$NON-NLS-1$
+        setDefaultPageImageDescriptor(IpsUIPlugin.getImageHandling().createImageDescriptor("wizards/PullUpWizard.svg")); //$NON-NLS-1$
         setDefaultPageTitle(Messages.IpsPullUpRefactoringWizard_title);
     }
 

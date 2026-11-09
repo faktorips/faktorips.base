@@ -1,0 +1,412 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:svg="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 75 66">
+  <!-- Generator: Adobe Illustrator 30.4.0, SVG Export Plug-In . SVG Version: 2.1.4 Build 226)  -->
+  <defs>
+    <style>
+      .st0 {
+        fill: url(#Unbenannter_Verlauf_6);
+      }
+
+      .st0, .st1, .st2, .st3, .st4, .st5, .st6, .st7 {
+        isolation: isolate;
+      }
+
+      .st0, .st5 {
+        opacity: .33;
+      }
+
+      .st8 {
+        fill: #a8dcf7;
+      }
+
+      .st9 {
+        fill: #bfc1d7;
+        fill-opacity: .58;
+      }
+
+      .st9, .st10, .st11, .st12, .st13 {
+        fill-rule: evenodd;
+      }
+
+      .st14 {
+        stroke: #bbc5d8;
+        stroke-width: 2px;
+      }
+
+      .st14, .st15, .st16, .st17, .st18, .st19 {
+        fill: none;
+      }
+
+      .st20 {
+        fill: url(#Unbenannter_Verlauf_15);
+      }
+
+      .st21, .st7 {
+        fill: #fff;
+      }
+
+      .st1 {
+        fill: url(#Unbenannter_Verlauf_3);
+        opacity: .18;
+      }
+
+      .st22 {
+        fill: url(#Unbenannter_Verlauf_7);
+      }
+
+      .st15 {
+        stroke: url(#Unbenannter_Verlauf_23);
+      }
+
+      .st10 {
+        fill: url(#Unbenannter_Verlauf_22);
+        stroke: #398a43;
+      }
+
+      .st11 {
+        fill: url(#Unbenannter_Verlauf_10);
+      }
+
+      .st2 {
+        fill: url(#Unbenannter_Verlauf_2);
+        opacity: .4;
+      }
+
+      .st3 {
+        fill: url(#Unbenannter_Verlauf_5);
+        opacity: .63;
+      }
+
+      .st4 {
+        fill: url(#Unbenannter_Verlauf_26);
+        opacity: .18;
+      }
+
+      .st23 {
+        fill: url(#Unbenannter_Verlauf_19);
+      }
+
+      .st23, .st24, .st25 {
+        stroke: #596d8c;
+        stroke-linecap: round;
+        stroke-width: 1px;
+      }
+
+      .st16 {
+        stroke: #102c58;
+        stroke-miterlimit: 10;
+      }
+
+      .st24 {
+        fill: url(#Unbenannter_Verlauf_20);
+      }
+
+      .st26 {
+        fill: #9cb108;
+      }
+
+      .st27 {
+        fill: url(#Unbenannter_Verlauf_11);
+      }
+
+      .st17 {
+        stroke: url(#Unbenannter_Verlauf_16);
+      }
+
+      .st17, .st19 {
+        stroke-miterlimit: 3.56;
+        stroke-width: 1px;
+      }
+
+      .st28 {
+        fill: url(#Unbenannter_Verlauf_17);
+      }
+
+      .st5 {
+        fill: url(#Unbenannter_Verlauf_4);
+      }
+
+      .st29 {
+        fill: url(#Unbenannter_Verlauf);
+      }
+
+      .st25 {
+        fill: url(#Unbenannter_Verlauf_21);
+      }
+
+      .st12 {
+        fill: url(#Unbenannter_Verlauf_18);
+      }
+
+      .st13 {
+        fill: url(#Unbenannter_Verlauf_14);
+      }
+
+      .st30 {
+        fill: url(#Unbenannter_Verlauf_9);
+      }
+
+      .st31 {
+        fill: #99d6f6;
+      }
+
+      .st32 {
+        fill: #cbe9fb;
+      }
+
+      .st33 {
+        fill: url(#Unbenannter_Verlauf_28);
+      }
+
+      .st18 {
+        stroke: url(#Unbenannter_Verlauf_12);
+      }
+
+      .st34 {
+        fill: #abddf8;
+      }
+
+      .st35 {
+        fill: #82cff3;
+      }
+
+      .st36 {
+        fill: #b8c445;
+      }
+
+      .st37 {
+        fill: url(#Unbenannter_Verlauf_13);
+      }
+
+      .st6 {
+        fill: url(#Unbenannter_Verlauf_27);
+        opacity: .4;
+      }
+
+      .st19 {
+        stroke: url(#Unbenannter_Verlauf_8);
+      }
+
+      .st7 {
+        fill-opacity: .82;
+        opacity: .9;
+      }
+    </style>
+    <linearGradient id="Unbenannter_Verlauf" data-name="Unbenannter Verlauf" x1="86.22" y1="-1158.38" x2="161.22" y2="-1158.38" gradientTransform="translate(-88.22 -933.38) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b8ccf1" stop-opacity=".1"/>
+      <stop offset="1" stop-color="#6e97e2" stop-opacity=".1"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_2" data-name="Unbenannter Verlauf 2" x1="86.22" y1="-1168.91" x2="161.22" y2="-1168.91" gradientTransform="translate(-88.22 -933.38) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fcfdfe" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#98aae7" stop-opacity=".4"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_3" data-name="Unbenannter Verlauf 3" x1="116.39" y1="-1158.35" x2="161.22" y2="-1158.43" gradientTransform="translate(-88.22 -933.38) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#91ade6"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_4" data-name="Unbenannter Verlauf 4" x1="232.75" y1="-1976.82" x2="258.55" y2="-1959.03" gradientTransform="translate(-128.3 -591.69) scale(.58 -.42)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#d5d2d9"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".33"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_5" data-name="Unbenannter Verlauf 5" x1="105.63" y1="-1524.47" x2="131.43" y2="-1506.68" gradientTransform="translate(-44.14 -693.82) scale(.81 -.62)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#d5d2d9"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".33"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_6" data-name="Unbenannter Verlauf 6" x1="232.75" y1="-1976.82" x2="258.55" y2="-1959.03" gradientTransform="translate(-124.12 -586.72) scale(.58 -.42)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#d5d2d9"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".33"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_7" data-name="Unbenannter Verlauf 7" x1="310.2" y1="-1773.71" x2="282.03" y2="-1735.4" gradientTransform="translate(-139.23 -646.76) scale(.49 -.49)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="1" stop-color="#dbe2eb"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_8" data-name="Unbenannter Verlauf 8" x1="-98.74" y1="-928.62" x2="-98.74" y2="-942.37" gradientTransform="translate(176.9377 -1358.0451) scale(1.7109 -1.6864)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c7b571"/>
+      <stop offset="1" stop-color="#9a9a8f"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_9" data-name="Unbenannter Verlauf 9" x1="313.26" y1="-1738.64" x2="308.53" y2="-1740.91" gradientTransform="translate(-139.23 -646.76) scale(.49 -.49)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4f605c"/>
+      <stop offset="1" stop-color="#dbe2eb" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_10" data-name="Unbenannter Verlauf 10" x1="88.17" y1="-1219.94" x2="91.17" y2="-1223.94" gradientTransform="translate(-66.06 -875.93) scale(.89 -.89)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f4ae5f"/>
+      <stop offset=".42" stop-color="#eec290"/>
+      <stop offset="1" stop-color="#c7700e"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_11" data-name="Unbenannter Verlauf 11" x1="177.76" y1="-1420.65" x2="149.59" y2="-1382.34" gradientTransform="translate(-64.7 -759.15) scale(.66 -.71)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="1" stop-color="#dbe2eb"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_12" data-name="Unbenannter Verlauf 12" x1="-136.95" y1="-825.13" x2="-136.95" y2="-838.87" gradientTransform="translate(358.9588 -1776.6941) scale(2.2925 -2.4123)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c7b571"/>
+      <stop offset="1" stop-color="#9a9a8f"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_13" data-name="Unbenannter Verlauf 13" x1="180.91" y1="-1385.67" x2="176.17" y2="-1387.93" gradientTransform="translate(-64.7 -759.15) scale(.66 -.71)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4f605c"/>
+      <stop offset="1" stop-color="#dbe2eb" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_14" data-name="Unbenannter Verlauf 14" x1="14.62" y1="-1023.79" x2="17.62" y2="-1027.79" gradientTransform="translate(33.3451 -1086.9701) scale(1.1922 -1.2729)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f4ae5f"/>
+      <stop offset=".42" stop-color="#eec290"/>
+      <stop offset="1" stop-color="#c7700e"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_15" data-name="Unbenannter Verlauf 15" x1="310.2" y1="-1773.71" x2="282.03" y2="-1735.4" gradientTransform="translate(-135.23 -641.76) scale(.49 -.49)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="1" stop-color="#dbe2eb"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_16" data-name="Unbenannter Verlauf 16" x1="-98.74" y1="-928.62" x2="-98.74" y2="-942.37" gradientTransform="translate(180.9377 -1353.0491) scale(1.7109 -1.6864)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c7b571"/>
+      <stop offset="1" stop-color="#9a9a8f"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_17" data-name="Unbenannter Verlauf 17" x1="313.26" y1="-1738.64" x2="308.53" y2="-1740.91" gradientTransform="translate(-135.23 -641.76) scale(.49 -.49)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4f605c"/>
+      <stop offset="1" stop-color="#dbe2eb" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_18" data-name="Unbenannter Verlauf 18" x1="88.17" y1="-1219.94" x2="91.17" y2="-1223.94" gradientTransform="translate(-62.06 -870.93) scale(.89 -.89)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f4ae5f"/>
+      <stop offset=".42" stop-color="#eec290"/>
+      <stop offset="1" stop-color="#c7700e"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_19" data-name="Unbenannter Verlauf 19" x1="6" y1="-152.61" x2="15" y2="-152.61" gradientTransform="translate(0 65.89) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_20" data-name="Unbenannter Verlauf 20" x1="9" y1="-157.61" x2="19" y2="-157.61" gradientTransform="translate(0 65.89) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_21" data-name="Unbenannter Verlauf 21" x1="6" y1="-163.61" x2="16" y2="-163.61" gradientTransform="translate(0 65.89) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_22" data-name="Unbenannter Verlauf 22" x1="27.43" y1="-155.96" x2="29.45" y2="-165.31" gradientTransform="translate(.13 65.81) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#68b367"/>
+      <stop offset="1" stop-color="#5eaa6e"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_23" data-name="Unbenannter Verlauf 23" x1="39.11" y1="-1151.36" x2="36.48" y2="-1165.55" gradientTransform="translate(-8.09 -933.45) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c5f0b4"/>
+      <stop offset="1" stop-color="#80c171"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_28" data-name="Unbenannter Verlauf 28" x1="88.22" y1="-1742.38" x2="163.22" y2="-1742.38" gradientTransform="translate(-88.22 -1709.3799) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b8ccf1" stop-opacity=".1"/>
+      <stop offset="1" stop-color="#6e97e2" stop-opacity=".1"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_27" data-name="Unbenannter Verlauf 27" x1="88.22" y1="-1752.91" x2="163.22" y2="-1752.91" gradientTransform="translate(-88.22 -1709.3799) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fcfdfe" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#98aae7" stop-opacity=".4"/>
+    </linearGradient>
+    <linearGradient id="Unbenannter_Verlauf_26" data-name="Unbenannter Verlauf 26" x1="118.39" y1="-1742.35" x2="163.22" y2="-1742.43" gradientTransform="translate(-88.22 -1709.3799) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#91ade6"/>
+    </linearGradient>
+  </defs>
+  <g id="svg2" inkscape:export-xdpi="90" inkscape:export-ydpi="90" inkscape:version="0.91 r13725" sodipodi:docname="refactor_wiz.svg">
+    <sodipodi:namedview id="base" bordercolor="#666666" borderopacity="1.0" inkscape:bbox-nodes="true" inkscape:current-layer="layer1" inkscape:cx="39.500001" inkscape:cy="33" inkscape:document-units="px" inkscape:guide-bbox="true" inkscape:pageopacity="0" inkscape:pageshadow="2" inkscape:snap-bbox="true" inkscape:snap-global="true" inkscape:window-height="1391" inkscape:window-maximized="1" inkscape:window-width="2560" inkscape:window-x="0" inkscape:window-y="1" inkscape:zoom="17.060606" pagecolor="#bcbcbc" showgrid="true" showguides="true">
+      <inkscape:grid id="grid4112" empspacing="5" enabled="true" snapvisiblegridlinesonly="true" type="xygrid" visible="true"/>
+    </sodipodi:namedview>
+    <g id="layer2" inkscape:groupmode="layer" inkscape:label="Background" sodipodi:insensitive="true">
+      <path id="rect4113-1" class="st29" d="M73,192v66H-2c0-24.8,50.01-66,75-66Z" inkscape:connector-curvature="0" sodipodi:nodetypes="cccc"/>
+      <path id="rect4113-1-0" class="st2" d="M73,213.06v44.94H-2c10.62-18.2,43.51-40.56,75-44.94Z" inkscape:connector-curvature="0" sodipodi:nodetypes="cccc"/>
+      <path id="rect4113-1-7" class="st1" d="M73,192v66H28c0-19.85,17.71-56.75,45-66Z" inkscape:connector-curvature="0" sodipodi:nodetypes="cccc"/>
+    </g>
+    <g id="layer1" inkscape:groupmode="layer" inkscape:label="Foreground">
+      <path id="rect4001-3-4-5-8-3" class="st5" d="M14.52,225.61l12.36-.04.96,1.58-12.01,5.06-17.03.04,15.73-6.63Z" inkscape:connector-curvature="0" sodipodi:nodetypes="cccccc"/>
+      <path id="rect4001-3-4-5" class="st3" d="M52.49,237.91l17.31-.06,1.35,2.34-16.83,7.49-23.86.06,22.03-9.83Z" inkscape:connector-curvature="0" sodipodi:nodetypes="cccccc"/>
+      <path id="rect4001-3-4-5-8" class="st0" d="M18.7,230.59l12.36-.04.96,1.58-12.01,5.06-17.03.04,15.73-6.63Z" inkscape:connector-curvature="0" sodipodi:nodetypes="cccccc"/>
+      <g id="g4268-8">
+        <path id="rect4001-3-4-3" class="st22" d="M-.26,208.75l12.65.06,3.79,4.26.25,16.89H-.44l.18-21.21Z" inkscape:connector-curvature="0" sodipodi:nodetypes="cccccc"/>
+        <path id="rect4001-1-1" class="st19" d="M-.5,208.51h12.43s3.17.71,2.25,2.34c-.03.05,2.32,2.71,2.32,2.71v15.94H-.5v-21Z" inkscape:connector-curvature="0" sodipodi:nodetypes="ccscccc"/>
+        <path id="rect4001-3-9-0-0" class="st30" d="M11.64,208.43l4.36,4.98v5.18l-6.54-4.53c.9-1.82,1.55-3.72,2.18-5.63h0Z" inkscape:connector-curvature="0" sodipodi:nodetypes="cccccc"/>
+        <path id="path5675-4-4" class="st11" d="M11.51,208c1.01,1.31,2.22,3.06,1.32,5.92,2.07-1.12,4.17-.48,4.17-.48,0-2.67-3.35-5.56-5.49-5.43Z" inkscape:connector-curvature="0" sodipodi:nodetypes="cccc"/>
+      </g>
+      <path id="rect4001-3-4" class="st27" d="M33.46,214.44l16.29-.2,6.27,7.32.06,23.46-22.5.2-.12-30.78Z" inkscape:connector-curvature="0" sodipodi:nodetypes="cccccc"/>
+      <path id="rect4001-1" class="st18" d="M33.5,214.52h16.07s4.83,1.01,3.61,3.35c-.04.07,3.32,3.98,3.32,3.98v23.64h-23v-30.96Z" inkscape:connector-curvature="0" sodipodi:nodetypes="ccscccc"/>
+      <path id="rect4001-3-9-0" class="st37" d="M49.75,214.5l6.25,7.13v7.41l-9.17-6.48c1.2-2.6,2.07-5.31,2.92-8.06h0Z" inkscape:connector-curvature="0" sodipodi:nodetypes="cccccc"/>
+      <path id="path5675-4" class="st13" d="M49.58,213.99c1.35,1.87,2.97,4.27,1.77,8.36,2.77-1.6,5.65-.75,5.65-.75,0-3.82-4.55-7.78-7.42-7.6h0Z" inkscape:connector-curvature="0" sodipodi:nodetypes="cccc"/>
+      <path id="path4252-6" class="st7" d="M51.62,216.35l1.46,1.38,1.76-1.17-1.4,1.53,1.14,1.71-1.5-1.42-1.72,1.22,1.42-1.54-1.15-1.72Z" inkscape:flatsided="false" inkscape:randomized="-0.017554997" inkscape:rounded="0" inkscape:transform-center-x="-0.015534896" inkscape:transform-center-y="0.22008011" sodipodi:arg1="2.432965" sodipodi:arg2="-3.0800218" sodipodi:cx="4.7729707" sodipodi:cy="1041.2474" sodipodi:r1="3.3255017" sodipodi:r2="0.49178758" sodipodi:sides="4" sodipodi:type="star"/>
+      <path id="path4252-6-3" class="st7" d="M13.06,210.28l1.2,1.13,1.45-.95-1.15,1.25.94,1.39-1.23-1.16-1.42.99,1.17-1.25-.95-1.4Z" inkscape:flatsided="false" inkscape:randomized="-0.017554997" inkscape:rounded="0" inkscape:transform-center-x="-0.012805237" inkscape:transform-center-y="0.19102986" sodipodi:arg1="2.432965" sodipodi:arg2="-3.0800218" sodipodi:cx="4.7729707" sodipodi:cy="1041.2474" sodipodi:r1="3.3255017" sodipodi:r2="0.49178758" sodipodi:sides="4" sodipodi:type="star"/>
+      <g id="g4268-8-5">
+        <path id="rect4001-3-4-3-5" class="st20" d="M3.74,213.74l12.65.06,3.79,4.26.25,16.89H3.56l.18-21.21Z" inkscape:connector-curvature="0" sodipodi:nodetypes="cccccc"/>
+        <path id="rect4001-1-1-6" class="st17" d="M3.5,213.5h12.43s3.17.71,2.25,2.34c-.03.05,2.32,2.71,2.32,2.71v15.94H3.5v-21Z" inkscape:connector-curvature="0" sodipodi:nodetypes="ccscccc"/>
+        <path id="rect4001-3-9-0-0-4" class="st28" d="M15.64,213.43l4.36,4.98v5.18l-6.54-4.53c.9-1.82,1.55-3.72,2.18-5.63h0Z" inkscape:connector-curvature="0" sodipodi:nodetypes="cccccc"/>
+        <path id="path5675-4-4-9" class="st12" d="M15.51,213c1.01,1.31,2.22,3.06,1.32,5.92,2.07-1.12,4.17-.48,4.17-.48,0-2.67-3.35-5.56-5.49-5.43Z" inkscape:connector-curvature="0" sodipodi:nodetypes="cccc"/>
+      </g>
+      <path id="path4252-6-3-4" class="st7" d="M17.06,215.28l1.2,1.13,1.45-.95-1.15,1.25.94,1.39-1.23-1.16-1.42.99,1.17-1.25-.95-1.4Z" inkscape:flatsided="false" inkscape:randomized="-0.017554997" inkscape:rounded="0" inkscape:transform-center-x="-0.012805237" inkscape:transform-center-y="0.19102986" sodipodi:arg1="2.432965" sodipodi:arg2="-3.0800218" sodipodi:cx="4.7729707" sodipodi:cy="1041.2474" sodipodi:r1="3.3255017" sodipodi:r2="0.49178758" sodipodi:sides="4" sodipodi:type="star"/>
+      <path id="rect4645" class="st23" d="M6.5,216.5h8v4H6.5v-4Z" inkscape:connector-curvature="0"/>
+      <path id="rect4645-1" class="st24" d="M9.5,221.5h9v4h-9v-4Z" inkscape:connector-curvature="0"/>
+      <path id="rect4645-5" class="st25" d="M6.5,227.5h9v4H6.5v-4Z" inkscape:connector-curvature="0"/>
+      <path id="path4696" class="st14" d="M36,242h8" inkscape:connector-curvature="0"/>
+      <path id="path4696-5" class="st14" d="M36,239h11" inkscape:connector-curvature="0"/>
+      <path id="path4696-4" class="st14" d="M36,236h12" inkscape:connector-curvature="0"/>
+      <path id="path4696-0" class="st14" d="M36,222h11" inkscape:connector-curvature="0"/>
+      <path id="path4696-9" class="st14" d="M36,225h11" inkscape:connector-curvature="0"/>
+      <path id="path4696-8" class="st14" d="M36,228h11" inkscape:connector-curvature="0"/>
+      <path id="path4696-2" class="st14" d="M36,231h9" inkscape:connector-curvature="0"/>
+      <path id="path4522" class="st10" d="M38.8,218.89c-.24-.74-4.28,4.64-4.28,4.64-11.45-7.94-17.57,1.41-16.63,8.33.29,2.11,2.87-9.55,13.24-4.94,0,0-6.16,4.09-5.46,5.15.39.59,13.01.72,13.73-.03.72-.75-.34-12.34-.61-13.15h0Z" inkscape:connector-curvature="0" sodipodi:nodetypes="scscszs"/>
+      <path id="path4522-3" class="st15" d="M38.58,231.84c.34-3.44-.54-10.85-.56-11.1-.13.14-3.31,4.12-3.31,4.12-13.49-9.45-15.98,3.88-15.94,4.56,0,0,4.16-8.14,14.43-2.6-3.72,2.2-6.36,4.73-6.42,4.87" inkscape:connector-curvature="0" sodipodi:nodetypes="cccscc"/>
+    </g>
+    <g id="svg21" data-name="svg2" inkscape:export-xdpi="90" inkscape:export-ydpi="90" inkscape:version="0.91 r13725" sodipodi:docname="coderefact_wiz.svg">
+      <sodipodi:namedview id="base" bordercolor="#666666" borderopacity="1.0" inkscape:bbox-nodes="true" inkscape:current-layer="layer1" inkscape:cx="38.5" inkscape:cy="33" inkscape:document-units="px" inkscape:guide-bbox="true" inkscape:pageopacity="0" inkscape:pageshadow="2" inkscape:snap-bbox="true" inkscape:snap-global="true" inkscape:window-height="1391" inkscape:window-maximized="0" inkscape:window-width="2560" inkscape:window-x="74" inkscape:window-y="8" inkscape:zoom="17.060606" pagecolor="#404040" showgrid="true" showguides="true">
+        <inkscape:grid id="grid4112" empspacing="5" enabled="true" snapvisiblegridlinesonly="true" type="xygrid" visible="true"/>
+      </sodipodi:namedview>
+      <g id="layer21" data-name="layer2" inkscape:groupmode="layer" inkscape:label="Background" sodipodi:insensitive="true">
+        <path id="rect4113-11" data-name="rect4113-1" class="st33" d="M75,0v66H0C0,41.2,50.01,0,75,0Z" inkscape:connector-curvature="0" sodipodi:nodetypes="cccc"/>
+        <path id="rect4113-1-01" data-name="rect4113-1-0" class="st6" d="M75,21.06v44.94H0C10.63,47.8,43.51,25.44,75,21.06Z" inkscape:connector-curvature="0" sodipodi:nodetypes="cccc"/>
+        <path id="rect4113-1-71" data-name="rect4113-1-7" class="st4" d="M75,0v66H30C30,46.15,47.71,9.25,75,0Z" inkscape:connector-curvature="0" sodipodi:nodetypes="cccc"/>
+      </g>
+      <g>
+        <g>
+          <polygon class="st34" points="19.18 30.32 7.09 30.32 7.09 5.53 26.3 5.53 26.3 23.13 19.18 30.32"/>
+          <g>
+            <polygon class="st32" points="19.18 30.32 16.7 30.32 16.7 5.53 26.3 5.53 26.3 23.13 19.18 30.32"/>
+            <polygon class="st8" points="26.3 23.19 19.18 23.19 19.18 30.32 26.3 23.19"/>
+            <polygon class="st8" points="19.18 23.19 26.3 23.19 26.3 21.13 19.18 23.19"/>
+          </g>
+          <polygon class="st31" points="26.3 23.19 19.18 23.19 19.18 30.32 26.3 23.19"/>
+          <polygon class="st35" points="19.18 23.19 26.3 23.19 26.3 21.13 19.18 23.19"/>
+        </g>
+        <g>
+          <g>
+            <polygon class="st35" points="54.96 58.16 35.31 58.16 35.31 17.84 66.56 17.84 66.56 46.47 54.96 58.16"/>
+            <g>
+              <polygon class="st34" points="54.96 58.16 50.93 58.16 50.93 17.84 66.56 17.84 66.56 46.47 54.96 58.16"/>
+              <polygon class="st8" points="66.56 46.57 54.96 46.57 54.96 58.16 66.56 46.57"/>
+              <polygon class="st8" points="54.96 46.57 66.56 46.57 66.56 43.21 54.96 46.57"/>
+            </g>
+            <polygon class="st31" points="66.56 46.57 54.96 46.57 54.96 58.16 66.56 46.57"/>
+            <polygon class="st35" points="54.96 46.57 66.56 46.57 66.56 43.21 54.96 46.57"/>
+          </g>
+          <g>
+            <rect class="st21" x="44.88" y="26.43" width="16.64" height="1.51"/>
+            <rect class="st21" x="44.88" y="32.47" width="16.64" height="1.51"/>
+            <rect class="st21" x="44.88" y="38.52" width="8.87" height="1.51"/>
+            <rect class="st21" x="40.87" y="32.48" width="1.97" height="1.51"/>
+            <rect class="st21" x="40.87" y="38.52" width="1.97" height="1.51"/>
+            <rect class="st21" x="40.87" y="26.43" width="1.97" height="1.51"/>
+          </g>
+        </g>
+        <g>
+          <polygon class="st35" points="24.09 34.5 12.01 34.5 12.01 9.71 31.22 9.71 31.22 27.31 24.09 34.5"/>
+          <g>
+            <polygon class="st34" points="24.09 34.5 21.61 34.5 21.61 9.71 31.22 9.71 31.22 27.31 24.09 34.5"/>
+            <polygon class="st8" points="31.22 27.37 24.09 27.37 24.09 34.5 31.22 27.37"/>
+            <polygon class="st8" points="24.09 27.37 31.22 27.37 31.22 25.31 24.09 27.37"/>
+          </g>
+          <polygon class="st31" points="31.22 27.37 24.09 27.37 24.09 34.5 31.22 27.37"/>
+          <polygon class="st35" points="24.09 27.37 31.22 27.37 31.22 25.31 24.09 27.37"/>
+        </g>
+        <g>
+          <polygon class="st36" points="18.78 43.53 27.65 43.53 27.65 47.03 33.9 41.26 33.85 41.21 18.78 41.21 18.78 43.53"/>
+          <polygon class="st26" points="27.65 38.99 18.78 38.99 18.78 41.21 33.85 41.21 27.65 35.49 27.65 38.99"/>
+        </g>
+        <rect class="st26" x="18.78" y="35.54" width="4.54" height="4.84"/>
+      </g>
+    </g>
+    <polygon class="st9" points="59.22 61.69 28.41 61.69 35.48 58.22 66.29 58.22 59.22 61.69"/>
+    <polygon class="st9" points="23.72 61.79 5.96 61.79 13.04 58.33 30.79 58.33 23.72 61.79"/>
+    <polygon class="st9" points="22.09 60.03 4.34 60.03 11.41 56.57 29.16 56.57 22.09 60.03"/>
+    <rect class="st16" x="16.07" y="13.91" width="11.53" height="2.39"/>
+    <rect class="st16" x="18.08" y="18.93" width="9.43" height="2.39"/>
+    <rect class="st16" x="15.2" y="23.82" width="7.08" height="2.39"/>
+  </g>
+</svg>

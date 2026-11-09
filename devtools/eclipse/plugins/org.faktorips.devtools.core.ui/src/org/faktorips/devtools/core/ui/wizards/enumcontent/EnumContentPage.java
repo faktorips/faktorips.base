@@ -62,7 +62,7 @@ import org.faktorips.runtime.internal.IpsStringUtils;
 public class EnumContentPage extends AbstractIpsObjectNewWizardPage implements ValueChangeListener {
 
     /** The image for the wizard page. */
-    private static final String PAGE_IMAGE = "wizards/NewEnumContentWizard.png"; //$NON-NLS-1$
+    private static final String PAGE_IMAGE = "wizards/NewEnumContentWizard.svg"; //$NON-NLS-1$
 
     /**
      * The text field to choose the <code>IEnumType</code> on which the new

@@ -141,7 +141,7 @@ public class FixEnumContentStrategy implements TabularContentStrategy<IEnumType,
 
     @Override
     public String getImage() {
-        return "wizards/BrokenEnumWizard.png"; //$NON-NLS-1$
+        return "wizards/BrokenEnumWizard.svg"; //$NON-NLS-1$
     }
 
     @Override

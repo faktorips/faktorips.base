@@ -43,7 +43,8 @@ public final class IpsMoveRefactoringWizard extends IpsRefactoringWizard {
 
     public IpsMoveRefactoringWizard(IIpsCompositeMoveRefactoring refactoring) {
         super(refactoring, WIZARD_BASED_USER_INTERFACE | NO_PREVIEW_PAGE);
-        setDefaultPageImageDescriptor(IpsUIPlugin.getImageHandling().createImageDescriptor("wizards/MoveWizard.png")); //$NON-NLS-1$
+        setDefaultPageImageDescriptor(
+                IpsUIPlugin.getImageHandling().createImageDescriptor("wizards/RefactorWizard.svg")); //$NON-NLS-1$
         setDefaultPageTitle(Messages.IpsMoveRefactoringWizard_title);
     }
 

@@ -60,7 +60,7 @@ public class TableExportWizard extends IpsObjectExportWizard {
     public TableExportWizard() {
         setWindowTitle(Messages.TableExport_title);
         setDefaultPageImageDescriptor(
-                IpsUIPlugin.getImageHandling().createImageDescriptor("wizards/TableExportWizard.png")); //$NON-NLS-1$
+                IpsUIPlugin.getImageHandling().createImageDescriptor("wizards/ExportWizard.svg")); //$NON-NLS-1$
 
         IDialogSettings workbenchSettings = IpsUIPlugin.getDefault().getDialogSettings();
         IDialogSettings section = workbenchSettings.getSection(DIALOG_SETTINGS_KEY);

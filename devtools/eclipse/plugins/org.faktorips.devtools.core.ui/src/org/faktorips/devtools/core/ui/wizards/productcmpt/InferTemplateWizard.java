@@ -46,7 +46,7 @@ public class InferTemplateWizard extends NewProductWizard {
     public InferTemplateWizard() {
         super(new InferTemplatePmo());
         setDefaultPageImageDescriptor(IpsUIPlugin.getImageHandling().createImageDescriptor(
-                "wizards/NewProductTemplateWizard.png")); //$NON-NLS-1$
+                "wizards/NewProductTemplateWizard.svg")); //$NON-NLS-1$
     }
 
     @Override

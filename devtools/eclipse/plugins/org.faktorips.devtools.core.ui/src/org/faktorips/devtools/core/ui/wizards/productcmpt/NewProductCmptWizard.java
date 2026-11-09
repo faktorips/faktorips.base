@@ -19,7 +19,7 @@ public class NewProductCmptWizard extends NewProductWizard {
     public NewProductCmptWizard() {
         super(new NewProductCmptPMO(false));
         setDefaultPageImageDescriptor(IpsUIPlugin.getImageHandling().createImageDescriptor(
-                "wizards/NewProductCmptWizard.png")); //$NON-NLS-1$
+                "wizards/NewProductCmptWizard.svg")); //$NON-NLS-1$
     }
 
     @Override

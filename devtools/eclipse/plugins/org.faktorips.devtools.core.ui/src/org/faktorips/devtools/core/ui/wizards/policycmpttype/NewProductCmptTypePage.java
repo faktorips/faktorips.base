@@ -39,7 +39,7 @@ public class NewProductCmptTypePage extends NewTypePage {
         super(IpsObjectType.PRODUCT_CMPT_TYPE, selection, Messages.NewProductCmptTypePage_title);
         setPageOfAssociatedType(pcTypePage);
         setImageDescriptor(
-                IpsUIPlugin.getImageHandling().createImageDescriptor("wizards/NewProductCmptTypeWizard.png")); //$NON-NLS-1$
+                IpsUIPlugin.getImageHandling().createImageDescriptor("wizards/NewProductCmptTypeWizard.svg")); //$NON-NLS-1$
     }
 
     @Override

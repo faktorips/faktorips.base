@@ -49,7 +49,7 @@ public class MigrationWizard extends Wizard implements IWorkbenchWizard {
         setNeedsProgressMonitor(true);
         setWindowTitle(Messages.MigrationWizard_title);
         setDefaultPageImageDescriptor(IpsUIPlugin.getImageHandling().createImageDescriptor(
-                "wizards/MigrationWizard.png")); //$NON-NLS-1$
+                "wizards/MigrationWizard.svg")); //$NON-NLS-1$
         this.preSelected = preSelected;
     }
 

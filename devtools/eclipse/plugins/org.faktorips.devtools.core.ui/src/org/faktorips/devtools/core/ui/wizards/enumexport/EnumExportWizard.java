@@ -58,7 +58,7 @@ public class EnumExportWizard extends IpsObjectExportWizard {
     public EnumExportWizard() {
         setWindowTitle(Messages.EnumExportWizard_title);
         setDefaultPageImageDescriptor(
-                IpsUIPlugin.getImageHandling().createImageDescriptor("wizards/EnumExportWizard.png")); //$NON-NLS-1$
+                IpsUIPlugin.getImageHandling().createImageDescriptor("wizards/ExportWizard.svg")); //$NON-NLS-1$
 
         IDialogSettings workbenchSettings = IpsUIPlugin.getDefault().getDialogSettings();
         IDialogSettings section = workbenchSettings.getSection(DIALOG_SETTINGS_KEY_ENUM_EXPORT);
