@@ -525,7 +525,14 @@
          </showInPart>
       </perspectiveExtension>
       <perspectiveExtension
+            editorOnboardingImage="$nl$/icons/onboarding_model_perspective.svg"
+            editorOnboardingText="%perspectiveExtension.editorOnboardingText"
             targetID="org.faktorips.devtools.core.modelPerspective">
+         <editorOnboardingCommand id="org.eclipse.ui.window.quickAccess"/>
+         <editorOnboardingCommand id="org.eclipse.ui.window.showKeyAssist"/>
+         <editorOnboardingCommand id="org.eclipse.ui.newWizard"/>
+         <editorOnboardingCommand id="org.faktorips.devtools.core.openIpsObject"/>
+         <editorOnboardingCommand id="org.faktorips.devtools.core.launchIpsTest.run"/>
          <actionSet id="org.faktorips.devtools.actions.EditModeActionSet"/>
          <actionSet id="org.faktorips.devtools.actions.StandardActionSet"/>
          <actionSet
@@ -629,7 +636,14 @@
          </showInPart>
       </perspectiveExtension>
       <perspectiveExtension
+            editorOnboardingImage="$nl$/icons/onboarding_productdefinition_perspective.svg"
+            editorOnboardingText="%perspectiveExtension.editorOnboardingText"
             targetID="org.faktorips.devtools.core.productDefinitionPerspective">
+         <editorOnboardingCommand id="org.eclipse.ui.window.quickAccess"/>
+         <editorOnboardingCommand id="org.eclipse.ui.window.showKeyAssist"/>
+         <editorOnboardingCommand id="org.eclipse.ui.newWizard"/>
+         <editorOnboardingCommand id="org.faktorips.devtools.core.openIpsObject"/>
+         <editorOnboardingCommand id="org.faktorips.devtools.core.launchIpsTest.run"/>
          <view
                closeable="false"
                id="org.faktorips.devtools.core.ui.views.productDefinitionExplorer"
