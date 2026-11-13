@@ -1612,6 +1612,15 @@ public class IpsProject extends IpsElement implements IIpsProject {
             root.delete();
         }
         getCorrespondingResource().delete(null);
+        dispose();
+    }
+
+    /**
+     * Unregisters the caches of this project from the {@link IIpsModel}. Without that the model
+     * keeps this project in memory (through the listeners of the caches), even if the project does
+     * not exist any more. The project must not be used afterwards.
+     */
+    public void dispose() {
         unqualifiedNameCache.dispose();
         runtimeIdCache.dispose();
         tableContentsStructureCache.dispose();

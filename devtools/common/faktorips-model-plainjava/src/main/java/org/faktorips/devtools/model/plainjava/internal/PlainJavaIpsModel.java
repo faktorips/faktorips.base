@@ -57,7 +57,11 @@ public class PlainJavaIpsModel extends IpsModel {
     private void resourceChanged(PlainJavaResourceChange change) {
         PlainJavaResource resource = change.getChangedResource();
         if (resource instanceof PlainJavaProject project) {
-            projectChanged(project);
+            if (Type.REMOVED == change.getType()) {
+                removeIpsProject(project.getName());
+            } else {
+                projectChanged(project);
+            }
         } else if (resource instanceof PlainJavaFile) {
             AProject project = resource.getProject();
             if (project != null && project.isIpsProject()) {

@@ -1179,6 +1179,36 @@ public class IpsModel extends IpsElement implements IIpsModel {
     }
 
     /**
+     * Removes the project with the given name from the model and everything that is cached for it:
+     * the contents of its source files, the validation results, the project data and the caches of
+     * the project itself. Use it when the project does not exist any more (e.g. its directory was
+     * deleted in a plain Java environment), otherwise it stays in memory for the lifetime of the
+     * model. If the project is requested again, a new object is created.
+     *
+     * @param name the name of the project, see {@link IIpsProject#getName()}
+     */
+    public void removeIpsProject(String name) {
+        IpsProject ipsProject;
+        // Removing the project and evicting its cached content must be atomic with respect to
+        // loading content (getIpsSrcFileContent), otherwise a re-created project with the same
+        // name could have its freshly loaded content evicted again.
+        synchronized (lock) {
+            ipsProject = projectMap.remove(name);
+            if (ipsProject == null) {
+                return;
+            }
+            for (IIpsSrcFile srcFile : new ArrayList<>(ipsObjectsMap.keySet())) {
+                if (ipsProject.equals(srcFile.getIpsProject())) {
+                    ipsObjectsMap.remove(srcFile);
+                    validationResultCache.removeStaleData(srcFile);
+                }
+            }
+            clearProjectSpecificCaches(ipsProject);
+        }
+        ipsProject.dispose();
+    }
+
+    /**
      * Removes the content for the given IpsSrcFile.
      */
     public void removeIpsSrcFileContent(IIpsSrcFile file) {
