@@ -118,6 +118,11 @@
                       "old": "method java.lang.String org.faktorips.devtools.model.internal.ipsproject.Messages::bind(java.lang.String, java.lang.String[])",
                       "new": "method java.lang.String org.faktorips.devtools.model.internal.ipsproject.Messages::bind(java.lang.String, java.lang.String[])",
                       "justification": "Weird RevAPI"
+                    },
+                    {
+                      "code": "java.field.addedStaticField",
+                      "new": "field org.faktorips.devtools.model.valueset.IRangeValueSet.MSGCODE_OPEN_BOUNDS_NO_DISCRETE_VALUE",
+                      "justification": "FIPS-15479: New validation message code (warning) for ranges where both bounds are open and no value lies between them, making the range effectively empty."
                     }
                 ]
             }

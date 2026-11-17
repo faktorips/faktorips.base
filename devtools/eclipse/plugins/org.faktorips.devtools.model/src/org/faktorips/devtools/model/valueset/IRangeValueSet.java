@@ -41,10 +41,19 @@ public interface IRangeValueSet extends IValueSet {
     String MSGCODE_STEP_RANGE_MISMATCH = MSGCODE_PREFIX + "stepRangeMissmatch"; //$NON-NLS-1$
 
     /**
-     * Validation message code to indicate that the lower and upper bounds are equal but at least
-     * one bound is open, resulting in an empty range.
+     * Validation message code (warning) to indicate that the lower and upper bounds are equal but
+     * at least one bound is open, resulting in an empty range.
      */
     String MSGCODE_LBOUND_EQUAL_UBOUND_OPEN = MSGCODE_PREFIX + "LBoundEqualUBoundOpen"; //$NON-NLS-1$
+
+    /**
+     * Validation message code (warning) to indicate that both bounds are open and the datatype has
+     * no value between them, resulting in an empty range. For example, the range (22, 23) of an
+     * integer datatype.
+     *
+     * @since 27.1
+     */
+    String MSGCODE_OPEN_BOUNDS_NO_DISCRETE_VALUE = MSGCODE_PREFIX + "openBoundsNoDiscreteValue"; //$NON-NLS-1$
 
     String PROPERTY_UPPERBOUND = "upperBound"; //$NON-NLS-1$
 

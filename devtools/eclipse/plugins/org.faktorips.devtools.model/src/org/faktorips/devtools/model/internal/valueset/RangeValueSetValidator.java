@@ -15,6 +15,7 @@ import static org.faktorips.devtools.model.util.DatatypeUtil.isNullValue;
 import static org.faktorips.devtools.model.valueset.IRangeValueSet.MSGCODE_LBOUND_EQUAL_UBOUND_OPEN;
 import static org.faktorips.devtools.model.valueset.IRangeValueSet.MSGCODE_LBOUND_GREATER_UBOUND;
 import static org.faktorips.devtools.model.valueset.IRangeValueSet.MSGCODE_NOT_NUMERIC_DATATYPE;
+import static org.faktorips.devtools.model.valueset.IRangeValueSet.MSGCODE_OPEN_BOUNDS_NO_DISCRETE_VALUE;
 import static org.faktorips.devtools.model.valueset.IRangeValueSet.MSGCODE_STEP_RANGE_MISMATCH;
 import static org.faktorips.devtools.model.valueset.IRangeValueSet.PROPERTY_LOWERBOUND;
 import static org.faktorips.devtools.model.valueset.IRangeValueSet.PROPERTY_STEP;
@@ -32,6 +33,8 @@ import org.faktorips.runtime.MessageList;
 import org.faktorips.runtime.ObjectProperty;
 
 public class RangeValueSetValidator extends AbstractValueSetValidator<RangeValueSet> {
+
+    private static final String DIFFERENCE_OF_ADJACENT_VALUES = "1"; //$NON-NLS-1$
 
     public RangeValueSetValidator(RangeValueSet valueSet, IValueSetOwner owner, ValueDatatype datatype) {
         super(valueSet, owner, datatype);
@@ -70,8 +73,7 @@ public class RangeValueSetValidator extends AbstractValueSetValidator<RangeValue
         }
 
         if (isNonNull(numDatatype, lowerBound, upperBound)) {
-            validateBoundsOrder(datatypeToValidate, lowerBound, upperBound, messages,
-                    parentObjectProperty, lowerBoundProperty, upperBoundProperty);
+            validateBoundsOrder(numDatatype, lowerBound, upperBound, step, messages);
             if (messages.containsErrorMsg()) {
                 return messages;
             }
@@ -95,14 +97,15 @@ public class RangeValueSetValidator extends AbstractValueSetValidator<RangeValue
         return messages;
     }
 
-    private void validateBoundsOrder(ValueDatatype datatypeToValidate,
+    private void validateBoundsOrder(NumericDatatype numDatatype,
             String lowerBound,
             String upperBound,
-            MessageList messages,
-            ObjectProperty parentObjectProperty,
-            ObjectProperty lowerBoundProperty,
-            ObjectProperty upperBoundProperty) {
-        int lowerToUpperComparison = datatypeToValidate.compare(lowerBound, upperBound);
+            String step,
+            MessageList messages) {
+        ObjectProperty parentObjectProperty = new ObjectProperty(getOwner(), IValueSetOwner.PROPERTY_VALUE_SET);
+        ObjectProperty lowerBoundProperty = new ObjectProperty(getValueSet(), PROPERTY_LOWERBOUND);
+        ObjectProperty upperBoundProperty = new ObjectProperty(getValueSet(), PROPERTY_UPPERBOUND);
+        int lowerToUpperComparison = numDatatype.compare(lowerBound, upperBound);
         if (lowerToUpperComparison > 0) {
             String text = Messages.Range_msgLowerboundGreaterUpperbound;
             messages.newError(MSGCODE_LBOUND_GREATER_UBOUND, text, parentObjectProperty, lowerBoundProperty,
@@ -110,9 +113,31 @@ public class RangeValueSetValidator extends AbstractValueSetValidator<RangeValue
         } else if (lowerToUpperComparison == 0
                 && (getValueSet().isLowerBoundOpen() || getValueSet().isUpperBoundOpen())) {
             String text = Messages.RangeValueSet_msgLowerboundEqualUpperboundOpen;
-            messages.newError(MSGCODE_LBOUND_EQUAL_UBOUND_OPEN, text, parentObjectProperty,
-                    lowerBoundProperty, upperBoundProperty);
+            messages.add(new Message(MSGCODE_LBOUND_EQUAL_UBOUND_OPEN, text, Message.WARNING, parentObjectProperty,
+                    lowerBoundProperty, upperBoundProperty));
+        } else if (lowerToUpperComparison < 0 && isEmptyBetweenOpenBounds(numDatatype, lowerBound, upperBound, step)) {
+            String text = isNonNull(numDatatype, step)
+                    ? MessageFormat.format(Messages.RangeValueSet_msgOpenBoundsNoDiscreteValueWithStep, lowerBound,
+                            upperBound, step)
+                    : MessageFormat.format(Messages.RangeValueSet_msgOpenBoundsNoDiscreteValue, lowerBound,
+                            upperBound);
+            messages.add(new Message(MSGCODE_OPEN_BOUNDS_NO_DISCRETE_VALUE, text, Message.WARNING,
+                    parentObjectProperty, lowerBoundProperty, upperBoundProperty));
         }
+    }
+
+    private boolean isEmptyBetweenOpenBounds(NumericDatatype numDatatype,
+            String lowerBound,
+            String upperBound,
+            String step) {
+        if (!getValueSet().isLowerBoundOpen() || !getValueSet().isUpperBoundOpen()) {
+            return false;
+        }
+        String difference = numDatatype.subtract(upperBound, lowerBound);
+        if (isNonNull(numDatatype, step)) {
+            return numDatatype.compare(difference, step) <= 0;
+        }
+        return !numDatatype.hasDecimalPlaces() && numDatatype.compare(difference, DIFFERENCE_OF_ADJACENT_VALUES) == 0;
     }
 
     private ValueDatatype getDatatypeOrWrapperForPrimitivDatatype(ValueDatatype datatype) {
