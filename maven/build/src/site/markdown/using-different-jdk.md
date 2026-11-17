@@ -8,6 +8,12 @@ There may be up to three different JDKs involved in the excecution of this plugi
 
 The preferable way to use different JDKs in Maven is to use the toolchains mechanism (see [Guide to Using Toolchains](http://maven.apache.org/guides/mini/guide-using-toolchains.html)).
 
+### Maven JDK 26 and the Faktor-IPS archetype
+
+Creating a project from the Faktor-IPS archetype does not work when Maven runs on Java 26. The post-generate step fails with `Unsupported class file major version 70`, because the Groovy version bundled with `maven-archetype-plugin` 3.4.1 cannot read Java 26 class files. Maven 3.10.0 does not bring a newer Groovy version either, and the archetype cannot ship one itself. Start Maven with JDK 21 (or another JDK below 26) when using the archetype.
+
+If Java 26 is required, the caller must provide the newer Groovy version: invoke the archetype plugin from an own POM that overrides the Groovy dependency of `maven-archetype-plugin`. This is a workaround on the caller side and not part of the archetype.
+
 ### Execution Environment
 
 The `executionEnvironment` profile is used to resolve dependencies and run Faktor-IPS. It must be at least JavaSE-21 which is pre-configured. Therefore Maven must be started with an jdk21 and the configured Eclipse version must also support Java 21 or newer. See [Repositories and additional plugins](repositories-additional-plugins.html) for configuring a different Eclipse version.
