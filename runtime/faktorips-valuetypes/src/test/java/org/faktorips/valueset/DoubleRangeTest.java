@@ -96,6 +96,79 @@ public class DoubleRangeTest {
     }
 
     @Test
+    public void testGetValues_Empty() {
+        DoubleRange range = DoubleRange.empty();
+
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_Empty_LowerBoundGreaterThanUpperBound() {
+        DoubleRange range = DoubleRange.valueOf(10.0, 5.0, 1.0);
+
+        assertThat(range.isEmpty(), is(true));
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_Empty_EqualBoundsWithOpenLowerBound() {
+        DoubleRange range = DoubleRange.valueOf(5.0, 5.0, 1.0, false, true, false);
+
+        assertThat(range.isEmpty(), is(true));
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_Empty_EqualBoundsWithOpenUpperBound() {
+        DoubleRange range = DoubleRange.valueOf(5.0, 5.0, 1.0, false, false, true);
+
+        assertThat(range.isEmpty(), is(true));
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_Empty_EqualBoundsWithBothOpenBounds() {
+        DoubleRange range = DoubleRange.valueOf(5.0, 5.0, 1.0, false, true, true);
+
+        assertThat(range.isEmpty(), is(true));
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_EqualClosedBounds_ContainsSingleValue() {
+        DoubleRange range = DoubleRange.valueOf(5.0, 5.0, 1.0, false, false, false);
+
+        assertThat(range.isEmpty(), is(false));
+        assertThat(range.getValues(true), is(Set.of(5.0)));
+    }
+
+    @Test
+    public void testGetValues_Unlimited() {
+        DoubleRange range = DoubleRange.valueOf((Double)null, (Double)null, 1.0);
+
+        assertThrows(IllegalStateException.class, () -> range.getValues(true));
+    }
+
+    @Test
+    public void testGetValues_Unlimited_WithoutLowerBound() {
+        DoubleRange range = DoubleRange.valueOf((Double)null, 10.0, 1.0);
+
+        assertThrows(IllegalStateException.class, () -> range.getValues(true));
+    }
+
+    @Test
+    public void testGetValues_Unlimited_WithoutUpperBound() {
+        DoubleRange range = DoubleRange.valueOf(0.0, (Double)null, 1.0);
+
+        assertThrows(IllegalStateException.class, () -> range.getValues(true));
+    }
+
+    @Test
     public void testGetValues() {
         DoubleRange range = DoubleRange.valueOf(0.0, 100.0, 20.0, false);
 

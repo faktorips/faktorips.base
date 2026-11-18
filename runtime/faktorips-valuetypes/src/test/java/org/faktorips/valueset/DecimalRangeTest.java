@@ -109,6 +109,83 @@ public class DecimalRangeTest {
     }
 
     @Test
+    public void testGetValues_Empty() {
+        DecimalRange range = DecimalRange.empty();
+
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_Empty_LowerBoundGreaterThanUpperBound() {
+        DecimalRange range = DecimalRange.valueOf(Decimal.valueOf(10), Decimal.valueOf(5), Decimal.valueOf(1));
+
+        assertThat(range.isEmpty(), is(true));
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_Empty_EqualBoundsWithOpenLowerBound() {
+        DecimalRange range = DecimalRange.valueOf(Decimal.valueOf(5), Decimal.valueOf(5), Decimal.valueOf(1),
+                false, true, false);
+
+        assertThat(range.isEmpty(), is(true));
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_Empty_EqualBoundsWithOpenUpperBound() {
+        DecimalRange range = DecimalRange.valueOf(Decimal.valueOf(5), Decimal.valueOf(5), Decimal.valueOf(1),
+                false, false, true);
+
+        assertThat(range.isEmpty(), is(true));
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_Empty_EqualBoundsWithBothOpenBounds() {
+        DecimalRange range = DecimalRange.valueOf(Decimal.valueOf(5), Decimal.valueOf(5), Decimal.valueOf(1),
+                false, true, true);
+
+        assertThat(range.isEmpty(), is(true));
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_EqualClosedBounds_ContainsSingleValue() {
+        DecimalRange range = DecimalRange.valueOf(Decimal.valueOf(5), Decimal.valueOf(5), Decimal.valueOf(1),
+                false, false, false);
+
+        assertThat(range.isEmpty(), is(false));
+        assertThat(range.getValues(true), is(Set.of(Decimal.valueOf(5))));
+    }
+
+    @Test
+    public void testGetValues_Unlimited() {
+        DecimalRange range = DecimalRange.valueOf((Decimal)null, (Decimal)null, Decimal.valueOf(1));
+
+        assertThrows(IllegalStateException.class, () -> range.getValues(true));
+    }
+
+    @Test
+    public void testGetValues_Unlimited_WithoutLowerBound() {
+        DecimalRange range = DecimalRange.valueOf((Decimal)null, Decimal.valueOf(10), Decimal.valueOf(1));
+
+        assertThrows(IllegalStateException.class, () -> range.getValues(true));
+    }
+
+    @Test
+    public void testGetValues_Unlimited_WithoutUpperBound() {
+        DecimalRange range = DecimalRange.valueOf(Decimal.valueOf(0), (Decimal)null, Decimal.valueOf(1));
+
+        assertThrows(IllegalStateException.class, () -> range.getValues(true));
+    }
+
+    @Test
     public void testGetValues_NoStep() {
         DecimalRange range = DecimalRange.valueOf(Decimal.valueOf(Integer.valueOf(10)),
                 Decimal.valueOf(Integer.valueOf(100)));

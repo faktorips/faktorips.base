@@ -126,6 +126,79 @@ public class LongRangeTest {
     }
 
     @Test
+    public void testGetValues_Empty() {
+        LongRange range = LongRange.empty();
+
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_Empty_LowerBoundGreaterThanUpperBound() {
+        LongRange range = LongRange.valueOf(10L, 5L, 1L);
+
+        assertThat(range.isEmpty(), is(true));
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_Empty_EqualBoundsWithOpenLowerBound() {
+        LongRange range = LongRange.valueOf(5L, 5L, 1L, false, true, false);
+
+        assertThat(range.isEmpty(), is(true));
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_Empty_EqualBoundsWithOpenUpperBound() {
+        LongRange range = LongRange.valueOf(5L, 5L, 1L, false, false, true);
+
+        assertThat(range.isEmpty(), is(true));
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_Empty_EqualBoundsWithBothOpenBounds() {
+        LongRange range = LongRange.valueOf(5L, 5L, 1L, false, true, true);
+
+        assertThat(range.isEmpty(), is(true));
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_EqualClosedBounds_ContainsSingleValue() {
+        LongRange range = LongRange.valueOf(5L, 5L, 1L, false, false, false);
+
+        assertThat(range.isEmpty(), is(false));
+        assertThat(range.getValues(true), is(Set.of(5L)));
+    }
+
+    @Test
+    public void testGetValues_Unlimited() {
+        LongRange range = LongRange.valueOf((Long)null, (Long)null, 1L);
+
+        assertThrows(IllegalStateException.class, () -> range.getValues(true));
+    }
+
+    @Test
+    public void testGetValues_Unlimited_WithoutLowerBound() {
+        LongRange range = LongRange.valueOf((Long)null, 10L, 1L);
+
+        assertThrows(IllegalStateException.class, () -> range.getValues(true));
+    }
+
+    @Test
+    public void testGetValues_Unlimited_WithoutUpperBound() {
+        LongRange range = LongRange.valueOf(0L, (Long)null, 1L);
+
+        assertThrows(IllegalStateException.class, () -> range.getValues(true));
+    }
+
+    @Test
     public void testGetValues() {
         LongRange range = LongRange.valueOf(100L, 1100L, 200L);
 

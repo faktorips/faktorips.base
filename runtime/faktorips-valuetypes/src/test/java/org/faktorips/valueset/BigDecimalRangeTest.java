@@ -150,6 +150,84 @@ public class BigDecimalRangeTest {
     }
 
     @Test
+    public void testGetValues_Empty() {
+        BigDecimalRange range = BigDecimalRange.empty();
+
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_Empty_LowerBoundGreaterThanUpperBound() {
+        BigDecimalRange range = BigDecimalRange.valueOf(BigDecimal.valueOf(10), BigDecimal.valueOf(5),
+                BigDecimal.ONE);
+
+        assertThat(range.isEmpty(), is(true));
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_Empty_EqualBoundsWithOpenLowerBound() {
+        BigDecimalRange range = BigDecimalRange.valueOf(BigDecimal.valueOf(5), BigDecimal.valueOf(5),
+                BigDecimal.ONE, false, true, false);
+
+        assertThat(range.isEmpty(), is(true));
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_Empty_EqualBoundsWithOpenUpperBound() {
+        BigDecimalRange range = BigDecimalRange.valueOf(BigDecimal.valueOf(5), BigDecimal.valueOf(5),
+                BigDecimal.ONE, false, false, true);
+
+        assertThat(range.isEmpty(), is(true));
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_Empty_EqualBoundsWithBothOpenBounds() {
+        BigDecimalRange range = BigDecimalRange.valueOf(BigDecimal.valueOf(5), BigDecimal.valueOf(5),
+                BigDecimal.ONE, false, true, true);
+
+        assertThat(range.isEmpty(), is(true));
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_EqualClosedBounds_ContainsSingleValue() {
+        BigDecimalRange range = BigDecimalRange.valueOf(BigDecimal.valueOf(5), BigDecimal.valueOf(5),
+                BigDecimal.ONE, false, false, false);
+
+        assertThat(range.isEmpty(), is(false));
+        assertThat(range.getValues(true), is(Set.of(BigDecimal.valueOf(5))));
+    }
+
+    @Test
+    public void testGetValues_Unlimited() {
+        BigDecimalRange range = BigDecimalRange.valueOf((BigDecimal)null, (BigDecimal)null, BigDecimal.ONE);
+
+        assertThrows(IllegalStateException.class, () -> range.getValues(true));
+    }
+
+    @Test
+    public void testGetValues_Unlimited_WithoutLowerBound() {
+        BigDecimalRange range = BigDecimalRange.valueOf((BigDecimal)null, BigDecimal.valueOf(10), BigDecimal.ONE);
+
+        assertThrows(IllegalStateException.class, () -> range.getValues(true));
+    }
+
+    @Test
+    public void testGetValues_Unlimited_WithoutUpperBound() {
+        BigDecimalRange range = BigDecimalRange.valueOf(BigDecimal.ZERO, (BigDecimal)null, BigDecimal.ONE);
+
+        assertThrows(IllegalStateException.class, () -> range.getValues(true));
+    }
+
+    @Test
     public void testGetValues_NoStep() {
         BigDecimalRange range = BigDecimalRange.valueOf(BigDecimal.valueOf(10),
                 BigDecimal.valueOf(100));

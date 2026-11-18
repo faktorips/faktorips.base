@@ -118,6 +118,83 @@ public class MoneyRangeTest {
     }
 
     @Test
+    public void testGetValues_Empty() {
+        MoneyRange range = MoneyRange.empty();
+
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_Empty_LowerBoundGreaterThanUpperBound() {
+        MoneyRange range = MoneyRange.valueOf(Money.euro(10, 0), Money.euro(5, 0), Money.euro(1, 0));
+
+        assertThat(range.isEmpty(), is(true));
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_Empty_EqualBoundsWithOpenLowerBound() {
+        MoneyRange range = MoneyRange.valueOf(Money.euro(5, 0), Money.euro(5, 0), Money.euro(1, 0), false, true,
+                false);
+
+        assertThat(range.isEmpty(), is(true));
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_Empty_EqualBoundsWithOpenUpperBound() {
+        MoneyRange range = MoneyRange.valueOf(Money.euro(5, 0), Money.euro(5, 0), Money.euro(1, 0), false, false,
+                true);
+
+        assertThat(range.isEmpty(), is(true));
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_Empty_EqualBoundsWithBothOpenBounds() {
+        MoneyRange range = MoneyRange.valueOf(Money.euro(5, 0), Money.euro(5, 0), Money.euro(1, 0), false, true,
+                true);
+
+        assertThat(range.isEmpty(), is(true));
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_EqualClosedBounds_ContainsSingleValue() {
+        MoneyRange range = MoneyRange.valueOf(Money.euro(5, 0), Money.euro(5, 0), Money.euro(1, 0), false, false,
+                false);
+
+        assertThat(range.isEmpty(), is(false));
+        assertThat(range.getValues(true), is(Set.of(Money.euro(5, 0))));
+    }
+
+    @Test
+    public void testGetValues_Unlimited() {
+        MoneyRange range = MoneyRange.valueOf((Money)null, (Money)null, Money.euro(1, 0));
+
+        assertThrows(IllegalStateException.class, () -> range.getValues(true));
+    }
+
+    @Test
+    public void testGetValues_Unlimited_WithoutLowerBound() {
+        MoneyRange range = MoneyRange.valueOf((Money)null, Money.euro(10, 0), Money.euro(1, 0));
+
+        assertThrows(IllegalStateException.class, () -> range.getValues(true));
+    }
+
+    @Test
+    public void testGetValues_Unlimited_WithoutUpperBound() {
+        MoneyRange range = MoneyRange.valueOf(Money.euro(0, 0), (Money)null, Money.euro(1, 0));
+
+        assertThrows(IllegalStateException.class, () -> range.getValues(true));
+    }
+
+    @Test
     public void testGetValues() {
         MoneyRange range = MoneyRange.valueOf(Money.euro(10, 0), Money.euro(100, 0), Money.euro(10, 0), false);
 

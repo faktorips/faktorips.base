@@ -181,6 +181,79 @@ public class IntegerRangeTest {
     }
 
     @Test
+    public void testGetValues_Empty() {
+        IntegerRange range = IntegerRange.empty();
+
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_Empty_LowerBoundGreaterThanUpperBound() {
+        IntegerRange range = IntegerRange.valueOf(10, 5, 1);
+
+        assertThat(range.isEmpty(), is(true));
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_Empty_EqualBoundsWithOpenLowerBound() {
+        IntegerRange range = IntegerRange.valueOf("5", "5", "1", false, true, false);
+
+        assertThat(range.isEmpty(), is(true));
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_Empty_EqualBoundsWithOpenUpperBound() {
+        IntegerRange range = IntegerRange.valueOf("5", "5", "1", false, false, true);
+
+        assertThat(range.isEmpty(), is(true));
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_Empty_EqualBoundsWithBothOpenBounds() {
+        IntegerRange range = IntegerRange.valueOf("5", "5", "1", false, true, true);
+
+        assertThat(range.isEmpty(), is(true));
+        assertThat(range.getValues(true), is(Set.of()));
+        assertThat(range.getValues(false), is(Set.of()));
+    }
+
+    @Test
+    public void testGetValues_EqualClosedBounds_ContainsSingleValue() {
+        IntegerRange range = IntegerRange.valueOf("5", "5", "1", false, false, false);
+
+        assertThat(range.isEmpty(), is(false));
+        assertThat(range.getValues(true), is(Set.of(5)));
+    }
+
+    @Test
+    public void testGetValues_Unlimited() {
+        IntegerRange range = IntegerRange.valueOf((Integer)null, null, 1);
+
+        assertThrows(IllegalStateException.class, () -> range.getValues(true));
+    }
+
+    @Test
+    public void testGetValues_Unlimited_WithoutLowerBound() {
+        IntegerRange range = IntegerRange.valueOf(null, 10, 1);
+
+        assertThrows(IllegalStateException.class, () -> range.getValues(true));
+    }
+
+    @Test
+    public void testGetValues_Unlimited_WithoutUpperBound() {
+        IntegerRange range = IntegerRange.valueOf(0, null, 1);
+
+        assertThrows(IllegalStateException.class, () -> range.getValues(true));
+    }
+
+    @Test
     public void testGetValues_WithNull() {
         IntegerRange range = IntegerRange.valueOf(0, 100, 20, true);
 
