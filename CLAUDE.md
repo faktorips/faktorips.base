@@ -209,6 +209,31 @@ Key dependencies:
 - Dependency-Check for security scanning
 - Deploys documentation to https://doc.faktorzehn.org/
 
+### Creating a hotfix branch (e.g. `hotfix/27.1`)
+The quality gates in `.ci/review.Jenkinsfile` and `.ci/release.Jenkinsfile` count issues that are `NEW` compared to a reference build
+(`discoverReferenceBuild referenceJob: "${REFERENCE_JOB}"`). The reference job is not derived from the branch, so after branching:
+- Set `REFERENCE_JOB` in the `environment` block of both files to the CI job of the hotfix branch (e.g. `'FaktorIPS_hotfix_27.1'` instead of `'FaktorIPS_CI'`).
+  Otherwise every difference to `main` counts as new issue, the build becomes UNSTABLE and `uploadRelease` aborts the release
+  with "The build was not successful, aborting" (seen in FaktorIPS_Release #118 on `hotfix/26.7`).
+- Check that the hotfix CI job exists and has a successful build, as `discoverReferenceBuild` requires one.
+- In `.ci/Jenkinsfile`, change `build job: 'FaktorIPS_Integrationtest'` to the hotfix integration test job
+  (e.g. `'FaktorIPS_hotfix_27.1_Integrationtest'`), otherwise the hotfix build triggers the main integration tests.
+
+Further steps seen on every previous hotfix branch (`hotfix/24.7` to `hotfix/26.7`), usually as the first commits ("Create hotfix X branch"):
+- Set the version to `<major>.<minor>.1-SNAPSHOT` everywhere: all `pom.xml` files, `feature.xml` files and `MANIFEST.MF`
+  `Bundle-Version` (`<major>.<minor>.1.qualifier`), the `thirdparty` target reference
+  (`mvn:org.faktorips:thirdparty:<version>:target`) in all `devtools/eclipse/targets/*/*.target` files (and bump their `sequenceNumber`), and
+  the platform BOMs in `devtools/common/bom/*-platform-dependencies` (the release script updates them via `versions:update-parent`).
+- Adapt the workspace location in all `.launch/targets/**/*.launch` files to include the version, e.g.
+  `runtime-FIPSIntegrationtest-27.1-2024-09`, so that hotfix and main workspaces do not clash.
+- Unlike `main`, the hotfix branch is tied to the Eclipse releases that were current at that time. Remove target platforms that
+  are no longer supported from the `eclipse-release` matrix in `.ci/nightly.Jenkinsfile` and `.github/workflows/maven.yml`
+  (e.g. 26.1 dropped `2025-03`).
+- Hotfix branches regularly lag behind `main` in build configuration. Cherry-pick what is needed when the build fails
+  (seen: Checkstyle suppressions `CSOFF`/`CSON`, `mavenCentralRelease` profile, `-Drevapi.skip=true`/Revapi skips for new modules,
+  snapshot deployment to Nexus in `release.Jenkinsfile`, Tycho version in `.mvn/maven.config`).
+  Compare `.ci/`, `.mvn/` and `.github/` with `main` after the first failing build.
+
 ### GitHub Actions
 - **Workflow**: `.github/workflows/maven.yml`
 - Builds against multiple Eclipse versions in parallel (matrix build)
