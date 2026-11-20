@@ -1,7 +1,37 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg id="Ebene_1" data-name="Ebene 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
-  <defs>
-    <style>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   id="Ebene_1"
+   data-name="Ebene 1"
+   viewBox="0 0 16 16"
+   version="1.1"
+   sodipodi:docname="AssociationType-CompositionDetailToMaster.svg"
+   inkscape:version="1.4.3 (0d15f75042, 2025-12-25)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview6"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="74.0625"
+     inkscape:cx="7.9932489"
+     inkscape:cy="8"
+     inkscape:window-width="2509"
+     inkscape:window-height="1403"
+     inkscape:window-x="4531"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="Ebene_1" />
+  <defs
+     id="defs1">
+    <style
+       id="style1">
       .cls-1 {
         fill: #005387;
       }
@@ -15,14 +45,34 @@
       }
     </style>
   </defs>
-  <g>
-    <polygon class="cls-2" points="1 6.3 5.51 6.3 5.51 8.05 9.4 5.82 9.37 5.8 1 5.8 1 6.3"/>
-    <polygon class="cls-1" points="5.51 5.3 1 5.3 1 5.8 9.37 5.8 5.51 3.59 5.51 5.3"/>
+  <g
+     id="g7">
+    <path
+       id="rect4"
+       style="fill:#102c58;fill-opacity:1;stroke-width:8.93405;stroke-linecap:square;paint-order:stroke markers fill"
+       d="m 8.8481397,9.5404354 v 0.00195 H 11.000483 V 12.393951 L 6.8715773,10.026764 h -5.88086 V 9.5404354 Z" />
+    <path
+       id="path5"
+       style="fill:#005388;fill-opacity:1;stroke-width:8.93405;stroke-linecap:square;paint-order:stroke markers fill"
+       d="M 15.976093,9.5414351 11.003437,12.392998 V 9.541435 Z" />
+    <path
+       id="path9"
+       style="fill:#005388;fill-opacity:1;stroke-width:8.93405;stroke-linecap:square;paint-order:stroke markers fill"
+       d="M 11.000483,6.6869198 V 9.5404354 H 8.8481397 6.0258743 0.9907173 V 9.0541073 h 5.882813 z" />
+    <path
+       id="path8"
+       style="fill:#0075b2;fill-opacity:1;stroke-width:8.93405;stroke-linecap:square;paint-order:stroke markers fill"
+       d="m 11.003437,6.6869206 4.972657,2.8535148 -4.972656,-10e-8 z" />
   </g>
-  <g>
-    <polygon class="cls-1" points="11 6.71 6.93 9.05 1 9.05 1 9.5 11 9.5 11 6.71"/>
-    <polygon class="cls-2" points="1 9.5 1 10.05 6.91 10.05 11 12.4 11 9.5 1 9.5"/>
-    <polygon class="cls-3" points="15.91 9.5 11.03 6.7 11 6.71 11 9.5 15.91 9.5"/>
-    <polygon class="cls-1" points="16 9.55 15.91 9.5 11 9.5 11 12.4 11.03 12.41 16 9.55"/>
+  <g
+     id="g2">
+    <polygon
+       class="cls-2"
+       points="1 6.3 5.51 6.3 5.51 8.05 9.4 5.82 9.37 5.8 1 5.8 1 6.3"
+       id="polygon1" />
+    <polygon
+       class="cls-1"
+       points="5.51 5.3 1 5.3 1 5.8 9.37 5.8 5.51 3.59 5.51 5.3"
+       id="polygon2" />
   </g>
 </svg>
