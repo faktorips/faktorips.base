@@ -17,17 +17,22 @@ import static org.hamcrest.MatcherAssert.assertThat;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 import org.eclipse.core.runtime.IPath;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.jface.dialogs.IMessageProvider;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Table;
 import org.faktorips.abstracttest.AbstractIpsPluginTest;
 import org.faktorips.datatype.Datatype;
 import org.faktorips.devtools.core.tableconversion.AbstractExternalTableFormat;
+import org.faktorips.devtools.core.tableconversion.EnumImportPreview;
+import org.faktorips.devtools.core.tableconversion.EnumPreviewColumn;
 import org.faktorips.devtools.core.tableconversion.ITableFormat;
 import org.faktorips.devtools.model.enums.IEnumType;
 import org.faktorips.devtools.model.enums.IEnumValueContainer;
@@ -130,6 +135,20 @@ class ImportPreviewPageTest extends AbstractIpsPluginTest {
     }
 
     @Test
+    void testFillPreview_RowWithNullCell_CellShownEmptyAndPageRemainsComplete() {
+        // a value converter may return null, e.g. for an empty date cell of a blank Excel row
+        tableFormat.setTablePreviewRows(Collections.singletonList(new String[] { "a", null }));
+
+        Table table = showPage(newTwoColumnTableStructure());
+
+        assertThat(table.getItemCount(), is(1));
+        assertThat(table.getItem(0).getText(0), is("a"));
+        assertThat(table.getItem(0).getText(1), is(""));
+        assertThat(page.getErrorMessage(), is(nullValue()));
+        assertThat(page.isPageComplete(), is(true));
+    }
+
+    @Test
     void testFillPreview_RowWithFewerColumnsThanStructure_TrailingCellsFlaggedAsBrokenButPageRemainsComplete() {
         // missing trailing cells can be corrected afterwards in the editor, so it is only a warning
         tableFormat.setTablePreviewRows(Collections.singletonList(new String[] { "a" }));
@@ -186,6 +205,95 @@ class ImportPreviewPageTest extends AbstractIpsPluginTest {
     }
 
     @Test
+    void testFillPreview_EnumWithOneColumnPerLanguage_ColumnsAndHeadersFollowThePreviewColumns() {
+        // newDefaultEnumType() creates [literalName, id (unique), name (unique)]; the file has two
+        // columns for "name", one per language, so it has four columns instead of three
+        EnumType enumType = newDefaultEnumType(ipsProject, "TestEnum");
+        tableFormat.setEnumPreviewColumns(List.of(
+                new EnumPreviewColumn(0, null),
+                new EnumPreviewColumn(1, null),
+                new EnumPreviewColumn(2, Locale.GERMAN),
+                new EnumPreviewColumn(2, Locale.ENGLISH)));
+        tableFormat.setEnumPreviewRows(Collections.singletonList(new String[] { "LITERAL", "anId", "Name", "name" }));
+
+        Table table = showPage(enumType);
+
+        assertThat(table.getColumnCount(), is(4));
+        assertThat(table.getColumn(2).getText().endsWith(" [de]"), is(true));
+        assertThat(table.getColumn(3).getText().endsWith(" [en]"), is(true));
+        assertThat(table.getItem(0).getText(2), is("Name"));
+        assertThat(table.getItem(0).getText(3), is("name"));
+        assertThat(page.getErrorMessage(), is(nullValue()));
+        assertThat(page.isPageComplete(), is(true));
+    }
+
+    /** The label below the preview table that tells how many rows of the file are shown. */
+    private Label getRowCountLabel() {
+        Composite pageControl = (Composite)page.getControl();
+        Composite previewGroup = (Composite)pageControl.getChildren()[1];
+        return (Label)previewGroup.getChildren()[1];
+    }
+
+    @Test
+    void testFillPreview_OneRow_LabelSaysOneRowShown() {
+        tableFormat.setTablePreviewRows(Collections.singletonList(new String[] { "a", "b" }));
+
+        showPage(newTwoColumnTableStructure());
+
+        assertThat(getRowCountLabel().getText(), is(Messages.ImportPreviewPage_oneRowShown));
+    }
+
+    @Test
+    void testFillPreview_FewerRowsThanTheMaximum_LabelShowsNumberOfRows() {
+        tableFormat.setTablePreviewRows(List.of(new String[] { "a", "b" }, new String[] { "c", "d" }));
+
+        showPage(newTwoColumnTableStructure());
+
+        assertThat(getRowCountLabel().getText(), is(NLS.bind(Messages.ImportPreviewPage_rowsShown, 2)));
+    }
+
+    @Test
+    void testFillPreview_ExactlyMaximumNumberOfRows_LabelShowsNumberOfRows() {
+        tableFormat.setTablePreviewRows(Collections.nCopies(ImportPreviewPage.MAX_NUMBER_PREVIEW_ROWS,
+                new String[] { "a", "b" }));
+
+        showPage(newTwoColumnTableStructure());
+
+        assertThat(getRowCountLabel().getText(),
+                is(NLS.bind(Messages.ImportPreviewPage_rowsShown, ImportPreviewPage.MAX_NUMBER_PREVIEW_ROWS)));
+    }
+
+    @Test
+    void testFillPreview_MoreThanMaximumNumberOfRows_LabelSaysFirstRowsShown() {
+        tableFormat.setTablePreviewRows(Collections.nCopies(ImportPreviewPage.MAX_NUMBER_PREVIEW_ROWS + 1,
+                new String[] { "a", "b" }));
+
+        Table table = showPage(newTwoColumnTableStructure());
+
+        assertThat(table.getItemCount(), is(ImportPreviewPage.MAX_NUMBER_PREVIEW_ROWS));
+
+        assertThat(getRowCountLabel().getText(),
+                is(NLS.bind(Messages.ImportPreviewPage_firstRowsShown, ImportPreviewPage.MAX_NUMBER_PREVIEW_ROWS)));
+    }
+
+    @Test
+    void testFillPreview_EnumRows_LabelShowsNumberOfRows() {
+        EnumType enumType = newDefaultEnumType(ipsProject, "TestEnum");
+        tableFormat.setEnumPreviewColumns(List.of(
+                new EnumPreviewColumn(0, null),
+                new EnumPreviewColumn(1, null),
+                new EnumPreviewColumn(2, null)));
+        tableFormat.setEnumPreviewRows(List.of(
+                new String[] { "L1", "i1", "n1" },
+                new String[] { "L2", "i2", "n2" },
+                new String[] { "L3", "i3", "n3" }));
+
+        showPage(enumType);
+
+        assertThat(getRowCountLabel().getText(), is(NLS.bind(Messages.ImportPreviewPage_rowsShown, 3)));
+    }
+
+    @Test
     void testFillPreview_NoRows_ShowsInvalidFileWarning() {
         tableFormat.setTablePreviewRows(List.of());
 
@@ -200,6 +308,7 @@ class ImportPreviewPageTest extends AbstractIpsPluginTest {
 
         private List<String[]> tablePreviewRows = List.of();
         private List<String[]> enumPreviewRows = List.of();
+        private List<EnumPreviewColumn> enumPreviewColumns;
 
         void setTablePreviewRows(List<String[]> rows) {
             tablePreviewRows = rows;
@@ -207,6 +316,24 @@ class ImportPreviewPageTest extends AbstractIpsPluginTest {
 
         void setEnumPreviewRows(List<String[]> rows) {
             enumPreviewRows = rows;
+        }
+
+        void setEnumPreviewColumns(List<EnumPreviewColumn> columns) {
+            enumPreviewColumns = columns;
+        }
+
+        @Override
+        public EnumImportPreview getImportEnumPreviewWithColumns(IEnumType structure,
+                IPath filename,
+                int maxNumberOfRows,
+                boolean ignoreColumnHeaderRow,
+                String nullRepresentationString,
+                boolean includeLiteralName) {
+            if (enumPreviewColumns == null) {
+                return super.getImportEnumPreviewWithColumns(structure, filename, maxNumberOfRows,
+                        ignoreColumnHeaderRow, nullRepresentationString, includeLiteralName);
+            }
+            return new EnumImportPreview(enumPreviewColumns, enumPreviewRows);
         }
 
         @Override

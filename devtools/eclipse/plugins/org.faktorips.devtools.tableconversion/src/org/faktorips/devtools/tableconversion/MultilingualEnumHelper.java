@@ -11,14 +11,20 @@
 package org.faktorips.devtools.tableconversion;
 
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.SequencedMap;
 import java.util.SequencedSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import org.faktorips.devtools.model.IInternationalString;
 import org.faktorips.devtools.model.enums.IEnumAttribute;
 import org.faktorips.devtools.model.enums.IEnumAttributeValue;
+import org.faktorips.devtools.model.ipsproject.IIpsProject;
+import org.faktorips.devtools.model.ipsproject.ISupportedLanguage;
 import org.faktorips.devtools.model.value.IValue;
 import org.faktorips.devtools.model.value.ValueFactory;
 import org.faktorips.runtime.internal.IpsStringUtils;
@@ -29,7 +35,38 @@ import org.faktorips.values.LocalizedString;
  */
 public final class MultilingualEnumHelper {
 
+    private static final Pattern LOCALE_TAG_PATTERN = Pattern
+            .compile("\\[([A-Za-z]{2,}(?:[-_][A-Za-z0-9]+)?)\\]"); //$NON-NLS-1$
+
     private MultilingualEnumHelper() {
+    }
+
+    /**
+     * Returns the languages supported by the given project, in the order they are configured.
+     */
+    public static SequencedSet<Locale> getSupportedLocales(IIpsProject ipsProject) {
+        return ipsProject.getReadOnlyProperties().getSupportedLanguages().stream()
+                .map(ISupportedLanguage::getLocale)
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+    }
+
+    /**
+     * Returns whether the given text is a locale tag as written by {@link #formatLocaleTag}, e.g.
+     * {@code "[de]"} or {@code "[en-US]"}.
+     */
+    public static boolean isLocaleTag(String text) {
+        return text != null && LOCALE_TAG_PATTERN.matcher(text).matches();
+    }
+
+    /**
+     * Parses a locale tag for which {@link #isLocaleTag(String)} is {@code true}.
+     */
+    public static Locale parseLocaleTag(String tag) {
+        Matcher matcher = LOCALE_TAG_PATTERN.matcher(tag);
+        if (!matcher.matches()) {
+            throw new IllegalArgumentException("Not a locale tag: " + tag); //$NON-NLS-1$
+        }
+        return Locale.forLanguageTag(matcher.group(1).replace('_', '-'));
     }
 
     /**

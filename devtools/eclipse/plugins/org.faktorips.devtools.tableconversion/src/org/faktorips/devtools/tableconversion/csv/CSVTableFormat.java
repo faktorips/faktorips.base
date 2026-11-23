@@ -14,6 +14,7 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -31,13 +32,17 @@ import org.faktorips.datatype.Datatype;
 import org.faktorips.devtools.abstraction.exception.IpsException;
 import org.faktorips.devtools.core.IpsPlugin;
 import org.faktorips.devtools.core.tableconversion.AbstractExternalTableFormat;
+import org.faktorips.devtools.core.tableconversion.EnumImportPreview;
+import org.faktorips.devtools.core.tableconversion.ITableFormat;
+import org.faktorips.devtools.model.enums.IEnumAttribute;
 import org.faktorips.devtools.model.enums.IEnumType;
 import org.faktorips.devtools.model.enums.IEnumValueContainer;
-import org.faktorips.devtools.model.ipsobject.IIpsObject;
 import org.faktorips.devtools.model.tablecontents.ITableContents;
 import org.faktorips.devtools.model.tablecontents.ITableRows;
 import org.faktorips.devtools.model.tablestructure.ITableStructure;
 import org.faktorips.devtools.tableconversion.AbstractTableExportOperation;
+import org.faktorips.devtools.tableconversion.EnumColumnLayout;
+import org.faktorips.devtools.tableconversion.MultilingualEnumHelper;
 import org.faktorips.runtime.MessageList;
 
 /**
@@ -142,7 +147,7 @@ public class CSVTableFormat extends AbstractExternalTableFormat {
 
         CSVReader reader = null;
         try {
-            reader = new CSVReader(new FileReader(file));
+            reader = new CSVReader(new FileReader(file, StandardCharsets.UTF_8));
             return hasConstantNumberOfFieldsPerLine(reader);
         } catch (IOException | CsvValidationException e) {
             return false;
@@ -186,12 +191,19 @@ public class CSVTableFormat extends AbstractExternalTableFormat {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public List<String[]> getImportTablePreview(ITableStructure structure,
             IPath filename,
             int maxNumberOfRows,
             boolean ignoreColumnHeaderRow,
             String nullRepresentation) {
-        return getImportPreview(structure, filename, maxNumberOfRows, ignoreColumnHeaderRow, nullRepresentation);
+        try {
+            return getPreviewInternal(getDatatypes(structure), filename, maxNumberOfRows, ignoreColumnHeaderRow,
+                    nullRepresentation);
+        } catch (IpsException e) {
+            IpsPlugin.log(e);
+            return Collections.EMPTY_LIST;
+        }
     }
 
     @Override
@@ -200,50 +212,74 @@ public class CSVTableFormat extends AbstractExternalTableFormat {
             int maxNumberOfRows,
             boolean ignoreColumnHeaderRow,
             String nullRepresentation) {
-        return getImportPreview(structure, filename, maxNumberOfRows, ignoreColumnHeaderRow, nullRepresentation);
+        return getImportEnumPreview(structure, filename, maxNumberOfRows, ignoreColumnHeaderRow, nullRepresentation,
+                true);
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public List<String[]> getImportEnumPreview(IEnumType structure,
             IPath filename,
             int maxNumberOfRows,
             boolean ignoreColumnHeaderRow,
             String nullRepresentation,
             boolean includeLiteralName) {
+        return getImportEnumPreviewWithColumns(structure, filename, maxNumberOfRows, ignoreColumnHeaderRow,
+                nullRepresentation, includeLiteralName).rows();
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The languages of multilingual attributes are read from the header line in the same way as
+     * {@link CSVEnumImportOperation} does, so the preview shows what the import will create.
+     */
+    @Override
+    public EnumImportPreview getImportEnumPreviewWithColumns(IEnumType structure,
+            IPath filename,
+            int maxNumberOfRows,
+            boolean ignoreColumnHeaderRow,
+            String nullRepresentation,
+            boolean includeLiteralName) {
         try {
-            Datatype[] datatypes = getDatatypes(structure, includeLiteralName);
-            return getPreviewInternal(datatypes, filename, maxNumberOfRows, ignoreColumnHeaderRow, nullRepresentation);
+            List<IEnumAttribute> attributes = structure.getEnumAttributesIncludeSupertypeCopies(includeLiteralName);
+            String[] headerLine = ignoreColumnHeaderRow ? readHeaderLine(filename) : null;
+            EnumColumnLayout layout = CSVEnumLayoutResolver.resolve(headerLine, attributes,
+                    MultilingualEnumHelper.getSupportedLocales(structure.getIpsProject()), ignoreColumnHeaderRow);
+            Datatype[] attributeDatatypes = getDatatypes(structure, includeLiteralName);
+            Datatype[] columnDatatypes = layout.getColumns().stream()
+                    .map(column -> attributeDatatypes[column.attributeIndex()])
+                    .toArray(Datatype[]::new);
+            List<String[]> rows = getPreviewInternal(columnDatatypes, filename, maxNumberOfRows,
+                    ignoreColumnHeaderRow, nullRepresentation);
+            return new EnumImportPreview(layout.getColumns(), rows);
         } catch (IpsException e) {
             IpsPlugin.log(e);
-            return Collections.EMPTY_LIST;
+            return new EnumImportPreview(ITableFormat.oneColumnPerAttribute(structure, includeLiteralName),
+                    Collections.emptyList());
         }
     }
 
     /**
-     * @return A preview of the imported data to be imported using the given structure which can be
-     *             an {@link ITableStructure} or an {@link IEnumType}.
+     * Returns the cells of the first line of the file, or {@code null} if it cannot be read or
+     * parsed. A file whose header cannot be read is treated like a file without language tags.
      */
-    @SuppressWarnings("unchecked")
-    private List<String[]> getImportPreview(IIpsObject structure,
-            IPath filename,
-            int maxNumberOfRows,
-            boolean ignoreColumnHeaderRow,
-            String nullRepresentation) {
-        Datatype[] datatypes;
-        try {
-            if (structure instanceof ITableStructure tableStructure) {
-                datatypes = getDatatypes(tableStructure);
-            } else if (structure instanceof IEnumType enumType) {
-                datatypes = getDatatypes(enumType);
-            } else {
-                return Collections.EMPTY_LIST;
-            }
-            return getPreviewInternal(datatypes, filename, maxNumberOfRows, ignoreColumnHeaderRow, nullRepresentation);
-        } catch (IpsException e) {
+    private String[] readHeaderLine(IPath filename) {
+        try (BufferedReader reader = new BufferedReader(
+                new FileReader(filename.toOSString(), StandardCharsets.UTF_8))) {
+            String rawLine = reader.readLine();
+            return rawLine == null ? null : createPreviewParser().parseLine(rawLine);
+        } catch (IOException e) {
             IpsPlugin.log(e);
-            return Collections.EMPTY_LIST;
+            return null;
         }
+    }
+
+    private ICSVParser createPreviewParser() {
+        char fieldDelimiter = ',';
+        if (getProperty(PROPERTY_FIELD_DELIMITER).length() == 1) {
+            fieldDelimiter = getProperty(PROPERTY_FIELD_DELIMITER).charAt(0);
+        }
+        return new CSVParserBuilder().withSeparator(fieldDelimiter).build();
     }
 
     // CSOFF: CyclomaticComplexity
@@ -260,24 +296,19 @@ public class CSVTableFormat extends AbstractExternalTableFormat {
 
         List<String[]> result = new ArrayList<>();
         MessageList ml = new MessageList();
-        char fieldDelimiter = ',';
-        if (getProperty(PROPERTY_FIELD_DELIMITER).length() == 1) {
-            fieldDelimiter = getProperty(PROPERTY_FIELD_DELIMITER).charAt(0);
-        }
         // Every physical line is parsed on its own (instead of using a single CSVReader for the
         // whole file) so that a malformed line (e.g. an unterminated quote) only affects that one
         // line instead of swallowing the rest of the file while searching for a closing quote.
         // Trade-off: an embedded newline is no longer recognized as one logical record.
         //  each of its physical lines is instead reported as a broken cell.
-        ICSVParser parser = new CSVParserBuilder().withSeparator(fieldDelimiter).build();
-        try (BufferedReader reader = new BufferedReader(new FileReader(filename.toOSString()))) {
+        ICSVParser parser = createPreviewParser();
+        try (BufferedReader reader = new BufferedReader(
+                new FileReader(filename.toOSString(), StandardCharsets.UTF_8))) {
 
             String rawLine = (ignoreColumnHeaderRow) ? reader.readLine() : null;
-            int linesLeft = maxNumberOfRows;
-            while ((rawLine = reader.readLine()) != null) {
-                if (linesLeft-- <= 0) {
-                    break;
-                }
+            // like the import, ignore empty lines: they are neither shown nor do they count towards
+            // the maximum number of rows
+            while (result.size() < maxNumberOfRows && (rawLine = reader.readLine()) != null) {
                 String[] line;
                 try {
                     line = parser.parseLine(rawLine);

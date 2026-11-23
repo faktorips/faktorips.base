@@ -15,6 +15,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -129,7 +130,8 @@ public class CSVEnumExportOperation extends AbstractTableExportOperation {
         if (!localMonitor.isCanceled()) {
             char fieldSeparatorChar = getFieldSeparatorCSV(getFormat());
             try (FileOutputStream out = new FileOutputStream(new File(getFilename()));
-                    ICSVWriter writer = new CSVWriterBuilder(new BufferedWriter(new OutputStreamWriter(out)))
+                    ICSVWriter writer = new CSVWriterBuilder(
+                            new BufferedWriter(new OutputStreamWriter(out, StandardCharsets.UTF_8)))
                             .withSeparator(fieldSeparatorChar).build()) {
 
                 exportHeader(writer, isExportColumnHeaderRow());

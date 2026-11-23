@@ -11,6 +11,7 @@
 package org.faktorips.devtools.core.tableconversion;
 
 import java.util.List;
+import java.util.stream.IntStream;
 
 import org.eclipse.core.runtime.IPath;
 import org.eclipse.core.runtime.IProgressMonitor;
@@ -308,6 +309,52 @@ public interface ITableFormat {
             boolean includeLiteralName) {
         return getImportEnumPreview(structure, filename, maxNumberOfRows, ignoreColumnHeaderRow,
                 nullRepresentationString);
+    }
+
+    /**
+     * Computes a preview for the enumeration to be imported, like
+     * {@link #getImportEnumPreview(IEnumType, IPath, int, boolean, String, boolean)}, and also
+     * returns the columns of the preview. The columns are needed because a multilingual enum
+     * attribute is represented by one column per language, so the number of columns in the file
+     * depends on the file and the enum.
+     * <p>
+     * The default implementation assumes one column per enum attribute. Formats that support
+     * multilingual attributes override this method.
+     *
+     * @param structure The enumeration type to use (derive data types) for the preview.
+     * @param filename The filename of the file to be previewed.
+     * @param maxNumberOfRows Limit the number of returned rows to maxNumberOfRows.
+     * @param ignoreColumnHeaderRow <code>true</code> if the first row(s) contain column headers and
+     *            should be ignored <code>false</code> if the to be imported content contains no
+     *            column header row.
+     * @param nullRepresentationString The string to use to replace <code>null</code>.
+     * @param includeLiteralName <code>true</code> if the enumeration's literal name attribute is
+     *            expected as a column in the file to be imported (only relevant when importing
+     *            directly into an {@link IEnumType}, not into a separate {@code IEnumContent}),
+     *            <code>false</code> otherwise.
+     * @return the columns the file is expected to have and its rows. If the preview cannot be
+     *             computed, the rows are empty but the columns are still returned.
+     */
+    default EnumImportPreview getImportEnumPreviewWithColumns(IEnumType structure,
+            IPath filename,
+            int maxNumberOfRows,
+            boolean ignoreColumnHeaderRow,
+            String nullRepresentationString,
+            boolean includeLiteralName) {
+        List<String[]> rows = getImportEnumPreview(structure, filename, maxNumberOfRows, ignoreColumnHeaderRow,
+                nullRepresentationString, includeLiteralName);
+        return new EnumImportPreview(oneColumnPerAttribute(structure, includeLiteralName), rows);
+    }
+
+    /**
+     * Returns one {@link EnumPreviewColumn} per enum attribute of the given enum type, none of them
+     * with a locale.
+     */
+    static List<EnumPreviewColumn> oneColumnPerAttribute(IEnumType structure, boolean includeLiteralName) {
+        int attributeCount = structure.getEnumAttributesCountIncludeSupertypeCopies(includeLiteralName);
+        return IntStream.range(0, attributeCount)
+                .mapToObj(i -> new EnumPreviewColumn(i, null))
+                .toList();
     }
 
 }

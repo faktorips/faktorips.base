@@ -12,21 +12,19 @@ package org.faktorips.devtools.tableconversion.excel;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.SequencedMap;
 import java.util.SequencedSet;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.util.CellRangeAddress;
 import org.eclipse.core.runtime.IProgressMonitor;
 import org.eclipse.core.runtime.NullProgressMonitor;
 import org.eclipse.osgi.util.NLS;
@@ -44,6 +42,7 @@ import org.faktorips.devtools.model.tablecontents.Messages;
 import org.faktorips.devtools.model.value.IValue;
 import org.faktorips.devtools.model.value.ValueFactory;
 import org.faktorips.devtools.tableconversion.DatatypesHelper;
+import org.faktorips.devtools.tableconversion.EnumColumnLayout;
 import org.faktorips.devtools.tableconversion.MultilingualEnumHelper;
 import org.faktorips.runtime.Message;
 import org.faktorips.runtime.MessageList;
@@ -54,9 +53,6 @@ import org.faktorips.values.LocalizedString;
  * attributes.
  */
 public class ExcelEnumImportOperation extends AbstractExcelImportOperation {
-
-    private static final Pattern LOCALE_CELL_PATTERN = Pattern
-            .compile("\\[[A-Za-z]{2,}([-_][A-Za-z0-9]+)?\\]");
 
     private final IEnumValueContainer valueContainer;
     private final SequencedSet<Locale> locales;
@@ -120,9 +116,10 @@ public class ExcelEnumImportOperation extends AbstractExcelImportOperation {
 
     private int getNumberOfExcelRows(Sheet sheet) {
         int numberRows = 0;
-        boolean hasMultilingualAttributes = enumAttributes != null
-                && enumAttributes.stream().anyMatch(IEnumAttribute::isMultilingual);
-        int headerRows = isIgnoreColumnHeaderRow() ? (hasMultilingualAttributes ? 2 : 1) : 0;
+        int headerRows = enumAttributes == null ? (isIgnoreColumnHeaderRow() ? 1 : 0)
+                : ExcelEnumLayoutResolver.resolve(sheet, enumAttributes, locales, isIgnoreColumnHeaderRow())
+                        .map(EnumColumnLayout::getHeaderRows)
+                        .orElse(1);
         for (int i = headerRows;; i++) {
             Row sheetRow = sheet.getRow(i);
             if (sheetRow == null) {
@@ -140,25 +137,16 @@ public class ExcelEnumImportOperation extends AbstractExcelImportOperation {
                     "Cannot import: enum type structure could not be resolved.", Message.ERROR)); //$NON-NLS-1$
             return;
         }
-        boolean hasMultilingualAttributes = enumAttributes.stream().anyMatch(IEnumAttribute::isMultilingual);
-        boolean hasLocaleHeaders = false;
-
-        SequencedMap<Integer, SequencedMap<Integer, Locale>> localesByColumn;
-        if (isIgnoreColumnHeaderRow() && hasMultilingualAttributes && hasMergedLocaleRegions(sheet)) {
-            localesByColumn = readLocalesFromColumnHeaders(sheet);
-            if (localesByColumn.isEmpty()) {
-                getMessageList().add(new Message("",
-                        "Multilingual attributes detected but locale headers are missing or malformed.", //$NON-NLS-1$
-                        Message.ERROR));
-                return;
-            }
-            hasLocaleHeaders = true;
-        } else {
-            localesByColumn = MultilingualEnumHelper.generateLocalesByColumn(enumAttributes, locales);
+        Optional<EnumColumnLayout> layout = ExcelEnumLayoutResolver.resolve(sheet, enumAttributes, locales,
+                isIgnoreColumnHeaderRow());
+        if (layout.isEmpty()) {
+            getMessageList().add(new Message("",
+                    "Multilingual attributes detected but locale headers are missing or malformed.", //$NON-NLS-1$
+                    Message.ERROR));
+            return;
         }
-
-        int headerRows = hasLocaleHeaders ? 2 : 1;
-        int startRow = isIgnoreColumnHeaderRow() ? headerRows : 0;
+        SequencedMap<Integer, SequencedMap<Integer, Locale>> localesByColumn = layout.get().getLocalesByColumn();
+        int startRow = layout.get().getHeaderRows();
 
         for (int i = startRow;; i++) {
             Row sheetRow = sheet.getRow(i);
@@ -192,53 +180,6 @@ public class ExcelEnumImportOperation extends AbstractExcelImportOperation {
         }
         return true;
     }
-
-    private boolean hasMergedLocaleRegions(Sheet sheet) {
-        return sheet.getMergedRegions().stream()
-                .anyMatch(region -> region.getFirstRow() == 0
-                        && region.getLastRow() == 0
-                        && region.getLastColumn() > region.getFirstColumn());
-    }
-
-    // CSOFF: CyclomaticComplexity
-    private LinkedHashMap<Integer, SequencedMap<Integer, Locale>> readLocalesFromColumnHeaders(Sheet sheet) {
-        LinkedHashMap<Integer, SequencedMap<Integer, Locale>> result = new LinkedHashMap<>();
-
-        Row localeHeaderRow = sheet.getRow(1);
-        if (localeHeaderRow == null) {
-            return result;
-        }
-
-        for (CellRangeAddress region : sheet.getMergedRegions()) {
-            if (region.getFirstRow() == 0
-                    && region.getLastRow() == 0
-                    && region.getLastColumn() > region.getFirstColumn()) {
-
-                LinkedHashMap<Integer, Locale> localesForColumns = new LinkedHashMap<>();
-
-                for (int columnIndex = region.getFirstColumn(); columnIndex <= region.getLastColumn(); columnIndex++) {
-                    Cell localeCell = localeHeaderRow.getCell(columnIndex);
-                    if (localeCell == null || localeCell.getCellType() != CellType.STRING) {
-                        return new LinkedHashMap<>();
-                    }
-
-                    String cellValue = localeCell.getStringCellValue();
-                    if (cellValue == null || !LOCALE_CELL_PATTERN.matcher(cellValue).matches()) {
-                        return new LinkedHashMap<>();
-                    }
-
-                    localesForColumns.put(columnIndex,
-                            Locale.forLanguageTag(cellValue.substring(1, cellValue.length() - 1)
-                                    .replace('_', '-')));
-                }
-
-                result.put(region.getFirstColumn(), localesForColumns);
-            }
-        }
-
-        return result;
-    }
-    // CSON: CyclomaticComplexity
 
     private void fillEnumValueAttributes(Row sheetRow,
             IEnumValue enumValue,

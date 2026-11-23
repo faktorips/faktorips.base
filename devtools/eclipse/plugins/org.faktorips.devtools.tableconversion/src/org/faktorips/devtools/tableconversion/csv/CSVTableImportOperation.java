@@ -14,6 +14,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Optional;
 
@@ -112,7 +113,7 @@ public class CSVTableImportOperation extends AbstractTableImportOperation {
     private MessageList fillGeneration(FileInputStream fis) throws IOException, CsvValidationException {
         char fieldSeparator = getFieldSeparator();
 
-        try (CSVReader reader = new CSVReaderBuilder(new InputStreamReader(fis))
+        try (CSVReader reader = new CSVReaderBuilder(new InputStreamReader(fis, StandardCharsets.UTF_8))
                 .withCSVParser(new CSVParserBuilder().withSeparator(fieldSeparator).build()).build()) {
             // row 0 is the header if ignoreColumnHeaderRow is true, otherwise row 0
             // contains data. thus read over header if necessary

@@ -47,5 +47,8 @@ public class Messages extends NLS {
     public static String ImportPreviewPage_brokenCellTooltip;
     public static String ImportPreviewPage_emptyUniqueIdentifierTooltip;
     public static String ImportPreviewPage_invalidValuesFound;
+    public static String ImportPreviewPage_oneRowShown;
+    public static String ImportPreviewPage_rowsShown;
+    public static String ImportPreviewPage_firstRowsShown;
 
 }

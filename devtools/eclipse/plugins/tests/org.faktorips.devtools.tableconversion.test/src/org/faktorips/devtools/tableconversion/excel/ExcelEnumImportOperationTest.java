@@ -496,4 +496,40 @@ public class ExcelEnumImportOperationTest extends AbstractTableTest {
         assertThat(intString2.get(Locale.GERMAN).getValue(), is("Welt"));
         assertThat(intString2.get(Locale.ENGLISH).getValue(), is("World"));
     }
+
+    @Test
+    public void testImportMultilingual_SingleLanguageWithoutHorizontalMerge_LanguageRowIsNotImported()
+            throws Exception {
+        // the layout the export writes if the project has one language: the names are merged over
+        // both header rows, but the multilingual name is not merged horizontally
+        IEnumType enumType = createMultilingualEnumTypeWithValues(ipsProject);
+        enumType.clear();
+        try (HSSFWorkbook wb = new HSSFWorkbook(); FileOutputStream fos = new FileOutputStream(file)) {
+            HSSFSheet sheet = wb.createSheet();
+            HSSFRow header = sheet.createRow(0);
+            header.createCell(0).setCellValue("LITERAL_NAME");
+            header.createCell(1).setCellValue("id");
+            header.createCell(2).setCellValue("description");
+            sheet.addMergedRegion(new org.apache.poi.ss.util.CellRangeAddress(0, 1, 0, 0));
+            sheet.addMergedRegion(new org.apache.poi.ss.util.CellRangeAddress(0, 1, 1, 1));
+            sheet.createRow(1).createCell(2).setCellValue("[en]");
+            HSSFRow data = sheet.createRow(2);
+            data.createCell(0).setCellValue("VAL");
+            data.createCell(1).setCellValue("id");
+            data.createCell(2).setCellValue("Description");
+            wb.write(fos);
+        }
+
+        MessageList importMl = new MessageList();
+        new ExcelEnumImportOperation(enumType, file.getName(), format, "NULL", true, importMl, true)
+                .run(new NullProgressMonitor());
+
+        assertThat(importMl.containsErrorMsg(), is(false));
+        assertThat(enumType.getEnumValuesCount(), is(1));
+        IEnumValue value = enumType.getEnumValues().get(0);
+        IInternationalString description = (IInternationalString)value.getEnumAttributeValues().get(2).getValue()
+                .getContent();
+        assertThat(description.get(Locale.ENGLISH).getValue(), is("Description"));
+    }
+
 }

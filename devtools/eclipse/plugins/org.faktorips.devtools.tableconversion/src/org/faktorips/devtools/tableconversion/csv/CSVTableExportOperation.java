@@ -15,6 +15,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
 import com.opencsv.CSVWriterBuilder;
 import com.opencsv.ICSVWriter;
 
@@ -102,7 +103,8 @@ public class CSVTableExportOperation extends AbstractTableExportOperation {
 
         char fieldSeparatorChar = getFieldSeparatorCSV(getFormat());
         try (FileOutputStream out = new FileOutputStream(new File(getFilename()));
-                ICSVWriter writer = new CSVWriterBuilder(new BufferedWriter(new OutputStreamWriter(out)))
+                ICSVWriter writer = new CSVWriterBuilder(
+                        new BufferedWriter(new OutputStreamWriter(out, StandardCharsets.UTF_8)))
                         .withSeparator(fieldSeparatorChar).build()) {
             if (!localMonitor.isCanceled()) {
                 // FS#1188 Tabelleninhalte exportieren: Checkbox "mit Spaltenueberschrift" und

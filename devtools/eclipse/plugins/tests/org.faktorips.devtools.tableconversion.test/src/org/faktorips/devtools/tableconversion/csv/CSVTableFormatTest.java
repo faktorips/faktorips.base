@@ -18,9 +18,12 @@ import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.List;
+import java.util.Locale;
 
 import org.eclipse.core.runtime.IPath;
 import org.eclipse.core.runtime.Path;
+import org.faktorips.devtools.core.tableconversion.EnumImportPreview;
+import org.faktorips.devtools.core.tableconversion.EnumPreviewColumn;
 import org.faktorips.devtools.core.tableconversion.ITableFormat;
 import org.faktorips.devtools.model.enums.IEnumType;
 import org.faktorips.devtools.model.ipsproject.IIpsProject;
@@ -179,6 +182,73 @@ public class CSVTableFormatTest extends AbstractTableTest {
         assertThat(row[2], equalTo("b"));
         assertThat(row[3], equalTo("c"));
         assertThat(row[4], equalTo(ITableFormat.PREVIEW_ERROR_CELL_MARKER + "extra"));
+    }
+
+    @Test
+    public void testEnumPreview_MultilingualAttribute_ColumnsFollowTheLanguagesOfTheHeader() throws Exception {
+        IEnumType multilingualEnum = createMultilingualEnumTypeWithValues(ipsProject);
+        Files.writeString(file.toPath(), """
+                LITERAL_NAME,id,description[en],description[de]
+                L1,i1,English,Deutsch
+                """, StandardCharsets.UTF_8);
+
+        EnumImportPreview preview = format.getImportEnumPreviewWithColumns(multilingualEnum,
+                new Path(file.getAbsolutePath()), 10, true, "NULL", true);
+
+        assertThat(preview.columns(), equalTo(List.of(
+                new EnumPreviewColumn(0, null),
+                new EnumPreviewColumn(1, null),
+                new EnumPreviewColumn(2, Locale.ENGLISH),
+                new EnumPreviewColumn(2, Locale.GERMAN))));
+        assertThat(preview.rows(), hasSize(1));
+        assertThat(preview.rows().get(0), arrayContaining("L1", "i1", "English", "Deutsch"));
+    }
+
+    @Test
+    public void testEnumPreview_MultilingualAttributeWithoutLanguageTags_LanguagesOfTheProject() throws Exception {
+        IEnumType multilingualEnum = createMultilingualEnumTypeWithValues(ipsProject);
+        Files.writeString(file.toPath(), """
+                LITERAL_NAME,id,description,description
+                L1,i1,Deutsch,English
+                """, StandardCharsets.UTF_8);
+
+        EnumImportPreview preview = format.getImportEnumPreviewWithColumns(multilingualEnum,
+                new Path(file.getAbsolutePath()), 10, true, "NULL", true);
+
+        assertThat(preview.columns().get(2), equalTo(new EnumPreviewColumn(2, Locale.GERMAN)));
+        assertThat(preview.columns().get(3), equalTo(new EnumPreviewColumn(2, Locale.ENGLISH)));
+        assertThat(preview.rows().get(0), arrayContaining("L1", "i1", "Deutsch", "English"));
+    }
+
+    @Test
+    public void testEnumPreview_EnumWithoutMultilingualAttribute_OneColumnPerAttribute() throws Exception {
+        Files.writeString(file.toPath(), """
+                LITERAL_NAME,id0,id1,id2
+                L1,a,b,c
+                """, StandardCharsets.UTF_8);
+
+        EnumImportPreview preview = format.getImportEnumPreviewWithColumns(enumType,
+                new Path(file.getAbsolutePath()), 10, true, "NULL", true);
+
+        assertThat(preview.columns(), hasSize(4));
+        assertThat(preview.rows().get(0), arrayContaining("L1", "a", "b", "c"));
+    }
+
+    @Test
+    public void testEnumPreview_BlankLinesDoNotCountTowardsTheMaximum() throws Exception {
+        Files.writeString(file.toPath(), """
+                LITERAL_NAME,id0,id1,id2
+                L1,a,b,c
+
+
+                L2,a,b,c
+                L3,a,b,c
+                """, StandardCharsets.UTF_8);
+
+        EnumImportPreview preview = format.getImportEnumPreviewWithColumns(enumType,
+                new Path(file.getAbsolutePath()), 3, true, "NULL", true);
+
+        assertThat(preview.rows(), hasSize(3));
     }
 
 }

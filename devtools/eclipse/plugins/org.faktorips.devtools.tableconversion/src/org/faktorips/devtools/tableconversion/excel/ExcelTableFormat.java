@@ -19,6 +19,7 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
@@ -33,12 +34,16 @@ import org.faktorips.datatype.Datatype;
 import org.faktorips.devtools.abstraction.exception.IpsException;
 import org.faktorips.devtools.core.IpsPlugin;
 import org.faktorips.devtools.core.tableconversion.AbstractExternalTableFormat;
+import org.faktorips.devtools.core.tableconversion.EnumImportPreview;
+import org.faktorips.devtools.core.tableconversion.ITableFormat;
+import org.faktorips.devtools.model.enums.IEnumAttribute;
 import org.faktorips.devtools.model.enums.IEnumType;
 import org.faktorips.devtools.model.enums.IEnumValueContainer;
-import org.faktorips.devtools.model.ipsobject.IIpsObject;
 import org.faktorips.devtools.model.tablecontents.ITableContents;
 import org.faktorips.devtools.model.tablecontents.ITableRows;
 import org.faktorips.devtools.model.tablestructure.ITableStructure;
+import org.faktorips.devtools.tableconversion.EnumColumnLayout;
+import org.faktorips.devtools.tableconversion.MultilingualEnumHelper;
 import org.faktorips.runtime.MessageList;
 
 /**
@@ -149,7 +154,15 @@ public class ExcelTableFormat extends AbstractExternalTableFormat {
             int maxNumberOfRows,
             boolean ignoreColumnHeaderRow,
             String nullRepresentation) {
-        return getImportPreview(structure, filename, maxNumberOfRows, ignoreColumnHeaderRow, nullRepresentation);
+        try {
+            Datatype[] datatypes = getDatatypes(structure);
+            Sheet sheet = ExcelHelper.getWorksheetFromWorkbook(filename.toOSString(), 0);
+            return readPreviewRows(sheet, ignoreColumnHeaderRow ? 1 : 0, datatypes, maxNumberOfRows,
+                    nullRepresentation, false);
+        } catch (IOException | IpsException e) {
+            IpsPlugin.log(e);
+            return Collections.emptyList();
+        }
     }
 
     @Override
@@ -158,7 +171,8 @@ public class ExcelTableFormat extends AbstractExternalTableFormat {
             int maxNumberOfRows,
             boolean ignoreColumnHeaderRow,
             String nullRepresentation) {
-        return getImportPreview(structure, filename, maxNumberOfRows, ignoreColumnHeaderRow, nullRepresentation);
+        return getImportEnumPreview(structure, filename, maxNumberOfRows, ignoreColumnHeaderRow, nullRepresentation,
+                true);
     }
 
     @Override
@@ -168,68 +182,95 @@ public class ExcelTableFormat extends AbstractExternalTableFormat {
             boolean ignoreColumnHeaderRow,
             String nullRepresentation,
             boolean includeLiteralName) {
-        try {
-            Datatype[] datatypes = getDatatypes(structure, includeLiteralName);
-            return getPreviewInternal(datatypes, filename, maxNumberOfRows, ignoreColumnHeaderRow, nullRepresentation);
-        } catch (IpsException e) {
-            IpsPlugin.log(e);
-            return Collections.emptyList();
-        }
+        return getImportEnumPreviewWithColumns(structure, filename, maxNumberOfRows, ignoreColumnHeaderRow,
+                nullRepresentation, includeLiteralName).rows();
     }
 
-    private List<String[]> getImportPreview(IIpsObject structure,
+    /**
+     * {@inheritDoc}
+     * <p>
+     * The header rows and the languages of multilingual attributes are read from the sheet in the
+     * same way as {@link ExcelEnumImportOperation} does, so the preview shows what the import will
+     * create.
+     */
+    @Override
+    public EnumImportPreview getImportEnumPreviewWithColumns(IEnumType structure,
             IPath filename,
             int maxNumberOfRows,
             boolean ignoreColumnHeaderRow,
-            String nullRepresentation) {
-        Datatype[] datatypes;
+            String nullRepresentation,
+            boolean includeLiteralName) {
         try {
-            if (structure instanceof ITableStructure tableStructure) {
-                datatypes = getDatatypes(tableStructure);
-            } else if (structure instanceof IEnumType enumType) {
-                datatypes = getDatatypes(enumType);
-            } else {
-                return Collections.emptyList();
+            Sheet sheet = ExcelHelper.getWorksheetFromWorkbook(filename.toOSString(), 0);
+            List<IEnumAttribute> attributes = structure.getEnumAttributesIncludeSupertypeCopies(includeLiteralName);
+            Optional<EnumColumnLayout> layout = ExcelEnumLayoutResolver.resolve(sheet, attributes,
+                    MultilingualEnumHelper.getSupportedLocales(structure.getIpsProject()), ignoreColumnHeaderRow);
+            if (layout.isEmpty()) {
+                return new EnumImportPreview(ITableFormat.oneColumnPerAttribute(structure, includeLiteralName),
+                        Collections.emptyList());
             }
-
-            return getPreviewInternal(datatypes, filename, maxNumberOfRows, ignoreColumnHeaderRow, nullRepresentation);
-        } catch (IpsException e) {
+            Datatype[] attributeDatatypes = getDatatypes(structure, includeLiteralName);
+            Datatype[] columnDatatypes = layout.get().getColumns().stream()
+                    .map(column -> attributeDatatypes[column.attributeIndex()])
+                    .toArray(Datatype[]::new);
+            List<String[]> rows = readPreviewRows(sheet, layout.get().getHeaderRows(), columnDatatypes,
+                    maxNumberOfRows, nullRepresentation, true);
+            return new EnumImportPreview(layout.get().getColumns(), rows);
+        } catch (IOException | IpsException e) {
             IpsPlugin.log(e);
-            return Collections.emptyList();
+            return new EnumImportPreview(ITableFormat.oneColumnPerAttribute(structure, includeLiteralName),
+                    Collections.emptyList());
         }
     }
 
-    private List<String[]> getPreviewInternal(Datatype[] datatypes,
-            IPath filename,
-            int maxNumberOfRows,
-            boolean ignoreColumnHeaderRow,
-            String nullRepresentation) {
-
-        Sheet sheet = null;
-        try {
-            sheet = ExcelHelper.getWorksheetFromWorkbook(filename.toOSString(), 0);
-        } catch (IOException e) {
-            IpsPlugin.log(e);
-            return Collections.emptyList();
+    /**
+     * Decides whether an existing row of the sheet is shown in the preview and counted.
+     * <p>
+     * A row without any cell holds no data and is never read. A row whose cells are all empty is
+     * only skipped if {@code skipBlankRows} is set. This is the case for enums, because
+     * {@link ExcelEnumImportOperation} ignores such rows. The table import creates a row of empty
+     * values for it, so the table preview has to show it as well.
+     */
+    private boolean isRowToRead(Row row, boolean skipBlankRows) {
+        if (row.getLastCellNum() <= 0) {
+            return false;
         }
+        return !skipBlankRows || !isRowBlank(row);
+    }
 
+    private boolean isRowBlank(Row row) {
+        for (int i = 0; i < row.getLastCellNum(); i++) {
+            Cell cell = row.getCell(i);
+            if (cell != null && cell.getCellType() != CellType.BLANK && !cell.toString().isBlank()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Reads the rows below the header rows of the sheet. Each returned row has one entry per
+     * datatype, i.e. one entry per column of the sheet that is expected to hold a value.
+     */
+    private List<String[]> readPreviewRows(Sheet sheet,
+            int headerRows,
+            Datatype[] datatypes,
+            int maxNumberOfRows,
+            String nullRepresentation,
+            boolean skipBlankRows) {
         List<String[]> result = new ArrayList<>();
         MessageList ml = new MessageList();
 
-        // row 0 is the header if ignoreColumnHeaderRow is true,
-        // otherwise row 0 contains data
-        int startRow = ignoreColumnHeaderRow ? 1 : 0;
-
-        // the workbook can contain less rows than requested
-        int linesLeft = Math.min(sheet.getLastRowNum(), maxNumberOfRows);
-        for (int i = startRow;; i++) {
+        // Like the imports, only the end of the data stops the loop: POI returns null for a row
+        // that is not stored in the sheet at all. Rows that are stored but not read (see
+        // isRowToRead), e.g. a row whose content was cleared in Excel, are skipped and the rows
+        // below them are still shown.
+        for (int i = headerRows; result.size() < maxNumberOfRows; i++) {
             Row sheetRow = sheet.getRow(i);
-            if (linesLeft-- <= 0 || sheetRow == null) {
-                // no more rows, we are finished with this sheet.
+            if (sheetRow == null) {
                 break;
             }
-            int numberOfCells = sheetRow.getLastCellNum();
-            if (numberOfCells > 0) {
+            if (isRowToRead(sheetRow, skipBlankRows)) {
                 String[] convertedLine = new String[datatypes.length];
                 for (int j = 0; j < datatypes.length; j++) {
                     Cell cell = sheetRow.getCell(j);

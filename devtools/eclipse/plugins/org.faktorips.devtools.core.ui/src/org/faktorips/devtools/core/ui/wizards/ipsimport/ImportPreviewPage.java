@@ -14,6 +14,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -33,11 +34,14 @@ import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Group;
+import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableColumn;
 import org.eclipse.swt.widgets.TableItem;
 import org.faktorips.devtools.abstraction.exception.IpsException;
 import org.faktorips.devtools.core.IpsPlugin;
+import org.faktorips.devtools.core.tableconversion.EnumImportPreview;
+import org.faktorips.devtools.core.tableconversion.EnumPreviewColumn;
 import org.faktorips.devtools.core.tableconversion.ITableFormat;
 import org.faktorips.devtools.core.ui.IpsUIPlugin;
 import org.faktorips.devtools.core.ui.TableFormatConfigurationCompositeFactory;
@@ -53,6 +57,7 @@ import org.faktorips.devtools.model.tablecontents.ITableContents;
 import org.faktorips.devtools.model.tablestructure.ITableStructure;
 import org.faktorips.runtime.Message;
 import org.faktorips.runtime.MessageList;
+import org.faktorips.runtime.internal.IpsStringUtils;
 import org.faktorips.util.ArgumentCheck;
 
 /**
@@ -85,6 +90,7 @@ public class ImportPreviewPage extends WizardPage implements ValueChangeListener
     private Composite pageControl;
     private Group configurationGroup;
     private Group previewGroup;
+    private Label rowCountLabel;
     private Table previewTable;
 
     private Color errorCellColor;
@@ -151,6 +157,8 @@ public class ImportPreviewPage extends WizardPage implements ValueChangeListener
 
         previewGroup = toolkit.createGroup(pageControl, Messages.ImportPreviewPage_livePreviewGroupTitle);
         createTable(previewGroup, toolkit);
+        rowCountLabel = toolkit.createLabel(previewGroup, IpsStringUtils.EMPTY, SWT.NONE,
+                new GridData(SWT.FILL, SWT.CENTER, true, false));
         if (previewGroup.getLayout() instanceof GridLayout) {
             final GridData layoutData = (GridData)previewGroup.getLayoutData();
             layoutData.grabExcessVerticalSpace = true;
@@ -227,23 +235,34 @@ public class ImportPreviewPage extends WizardPage implements ValueChangeListener
     private void fillPreview() {
         previewTable.removeAll();
         cellToolTipsByItem.clear();
+        showRowCount(0, false);
 
         if (filename == null || tableFormat == null) {
             return;
         }
 
-        handleNumberOfTableColumnsChanged();
-
         String nullRepresentation = ((IpsObjectImportWizard)getWizard()).getNullRepresentation();
         List<String[]> preview = Collections.emptyList();
+        // the columns of an enum are only known after the file has been read, because a
+        // multilingual attribute has one column per language in the file
+        List<EnumPreviewColumn> enumColumns = Collections.emptyList();
         if (structure instanceof ITableStructure tableStructure) {
             preview = tableFormat.getImportTablePreview(tableStructure, new Path(filename),
-                    MAX_NUMBER_PREVIEW_ROWS, ignoreColumnHeaderRow, nullRepresentation);
+                    MAX_NUMBER_PREVIEW_ROWS + 1, ignoreColumnHeaderRow, nullRepresentation);
         } else if (structure instanceof IEnumType enumType) {
-            preview = tableFormat.getImportEnumPreview(enumType, new Path(filename),
-                    MAX_NUMBER_PREVIEW_ROWS, ignoreColumnHeaderRow, nullRepresentation, includeLiteralName);
+            EnumImportPreview enumPreview = tableFormat.getImportEnumPreviewWithColumns(enumType, new Path(filename),
+                    MAX_NUMBER_PREVIEW_ROWS + 1, ignoreColumnHeaderRow, nullRepresentation, includeLiteralName);
+            preview = enumPreview.rows();
+            enumColumns = enumPreview.columns();
         }
 
+        // one row more than shown is requested to find out whether the file has more rows
+        boolean moreRows = preview.size() > MAX_NUMBER_PREVIEW_ROWS;
+        if (moreRows) {
+            preview = preview.subList(0, MAX_NUMBER_PREVIEW_ROWS);
+        }
+
+        handleNumberOfTableColumnsChanged(enumColumns);
         TableColumn[] columns = previewTable.getColumns();
         int columnCount = columns.length;
 
@@ -254,14 +273,12 @@ public class ImportPreviewPage extends WizardPage implements ValueChangeListener
                         .getLocalizedLabel(tableStructure.getColumn(i));
                 columns[i].setText(columnName);
             } else if (structure instanceof IEnumType type) {
-                String columnName = IIpsModel.get().getMultiLanguageSupport()
-                        .getLocalizedLabel(type.getEnumAttributesIncludeSupertypeCopies(includeLiteralName).get(i));
-                columns[i].setText(columnName);
+                columns[i].setText(getEnumColumnHeader(type, enumColumns.get(i)));
             }
         }
 
         Set<Integer> uniqueIdentifierColumns = (structure instanceof IEnumType enumType)
-                ? findUniqueIdentifierColumns(enumType)
+                ? findUniqueIdentifierColumns(enumType, enumColumns)
                 : Set.of();
 
         // only a row with more columns than expected is unrecoverably broken (the file structure
@@ -280,7 +297,9 @@ public class ImportPreviewPage extends WizardPage implements ValueChangeListener
                     cellToolTips.put(col, Messages.ImportPreviewPage_brokenCellTooltip);
                     hasInvalidValues = true;
                 } else {
-                    item.setText(col, row[col]);
+                    // a value converter may return null (e.g. for an empty date cell), but
+                    // TableItem#setText does not accept null
+                    item.setText(col, row[col] == null ? IpsStringUtils.EMPTY : row[col]);
                     if (uniqueIdentifierColumns.contains(col)
                             && (row[col] == null || row[col].isEmpty() || row[col].equals(nullRepresentation))) {
                         item.setBackground(col, errorCellColor);
@@ -305,6 +324,8 @@ public class ImportPreviewPage extends WizardPage implements ValueChangeListener
             cellToolTipsByItem.put(item, cellToolTips);
         }
 
+        showRowCount(previewTable.getItemCount(), moreRows);
+
         if (previewTable.getItemCount() <= 0 && previewTable.getColumnCount() > 0) {
             String warningMsg = NLS.bind(Messages.ImportPreviewPage_warnFileInvalid, filename);
             setMessage(warningMsg, IStatus.WARNING);
@@ -321,32 +342,64 @@ public class ImportPreviewPage extends WizardPage implements ValueChangeListener
     // CSON: CyclomaticComplexity
 
     /**
-     * Returns the column indices of the enum attributes that are used as a unique identifier (see
-     * {@link IEnumAttribute#findIsUnique(IIpsProject)}), taking inherited attributes into account.
-     * An empty value in one of these columns must be flagged, as it would otherwise silently break
-     * the enum's identity.
+     * Tells how many rows are shown. The preview shows only the first rows of the file; if the
+     * file has more rows, this is stated. Shows nothing if there are no rows.
      */
-    private Set<Integer> findUniqueIdentifierColumns(IEnumType enumType) {
+    private void showRowCount(int shownRows, boolean moreRows) {
+        if (rowCountLabel == null) {
+            return;
+        }
+        if (shownRows <= 0) {
+            rowCountLabel.setText(IpsStringUtils.EMPTY);
+        } else if (moreRows) {
+            rowCountLabel.setText(NLS.bind(Messages.ImportPreviewPage_firstRowsShown,
+                    Integer.valueOf(MAX_NUMBER_PREVIEW_ROWS)));
+        } else if (shownRows == 1) {
+            rowCountLabel.setText(Messages.ImportPreviewPage_oneRowShown);
+        } else {
+            rowCountLabel.setText(NLS.bind(Messages.ImportPreviewPage_rowsShown, Integer.valueOf(shownRows)));
+        }
+    }
+
+    /**
+     * Returns the header of a column of an enum preview: the label of the attribute, followed by
+     * the language for the columns of a multilingual attribute.
+     */
+    private String getEnumColumnHeader(IEnumType enumType, EnumPreviewColumn column) {
+        IEnumAttribute attribute = enumType.getEnumAttributesIncludeSupertypeCopies(includeLiteralName)
+                .get(column.attributeIndex());
+        String label = IIpsModel.get().getMultiLanguageSupport().getLocalizedLabel(attribute);
+        Locale locale = column.locale();
+        return locale == null ? label : label + " [" + locale.toLanguageTag() + "]"; //$NON-NLS-1$ //$NON-NLS-2$
+    }
+
+    /**
+     * Returns the indices of the preview columns that belong to an enum attribute that is used as a
+     * unique identifier (see {@link IEnumAttribute#findIsUnique(IIpsProject)}), taking inherited
+     * attributes into account. An empty value in one of these columns must be flagged, as it would
+     * otherwise silently break the enum's identity.
+     */
+    private Set<Integer> findUniqueIdentifierColumns(IEnumType enumType, List<EnumPreviewColumn> enumColumns) {
         IIpsProject ipsProject = enumType.getIpsProject();
         List<IEnumAttribute> attributes = enumType.getEnumAttributesIncludeSupertypeCopies(includeLiteralName);
         Set<Integer> uniqueIdentifierColumns = new HashSet<>();
-        for (int col = 0; col < attributes.size(); col++) {
-            if (attributes.get(col).findIsUnique(ipsProject)) {
+        for (int col = 0; col < enumColumns.size(); col++) {
+            if (attributes.get(enumColumns.get(col).attributeIndex()).findIsUnique(ipsProject)) {
                 uniqueIdentifierColumns.add(col);
             }
         }
         return uniqueIdentifierColumns;
     }
 
-    private void handleNumberOfTableColumnsChanged() {
+    private void handleNumberOfTableColumnsChanged(List<EnumPreviewColumn> enumColumns) {
         int previewTableColumnCount = previewTable.getColumnCount();
 
         int requestedColumns = 1;
 
         if (structure instanceof ITableStructure tableStructure) {
             requestedColumns = tableStructure.getNumOfColumns();
-        } else if (structure instanceof IEnumType enumType) {
-            requestedColumns = enumType.getEnumAttributesCountIncludeSupertypeCopies(includeLiteralName);
+        } else if (structure instanceof IEnumType) {
+            requestedColumns = enumColumns.size();
         }
         if (requestedColumns < previewTableColumnCount) {
             // delete unnecessary columns in preview table
@@ -377,6 +430,7 @@ public class ImportPreviewPage extends WizardPage implements ValueChangeListener
             setPageComplete(false);
             if (previewTable != null) {
                 previewTable.removeAll();
+                showRowCount(0, false);
             }
             return;
         }

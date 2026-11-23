@@ -14,16 +14,14 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.SequencedMap;
 import java.util.SequencedSet;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import com.opencsv.CSVParserBuilder;
@@ -49,6 +47,7 @@ import org.faktorips.devtools.model.plugin.IpsStatus;
 import org.faktorips.devtools.model.value.IValue;
 import org.faktorips.devtools.model.value.ValueFactory;
 import org.faktorips.devtools.tableconversion.DatatypesHelper;
+import org.faktorips.devtools.tableconversion.EnumColumnLayout;
 import org.faktorips.devtools.tableconversion.MultilingualEnumHelper;
 import org.faktorips.runtime.Message;
 import org.faktorips.runtime.MessageList;
@@ -60,9 +59,6 @@ import org.faktorips.values.LocalizedString;
  * attributes.
  */
 public class CSVEnumImportOperation implements ICoreRunnable {
-
-    private static final Pattern LOCALE_HEADER_PATTERN = Pattern
-            .compile("(.+)\\[([A-Za-z]{2,}(?:[-_][A-Za-z0-9]+)?)\\]");
 
     private final IEnumValueContainer valueContainer;
     private final String sourceFile;
@@ -141,23 +137,17 @@ public class CSVEnumImportOperation implements ICoreRunnable {
             return;
         }
         char fieldSeparator = getFieldSeparator();
-        try (CSVReader reader = new CSVReaderBuilder(new InputStreamReader(fis))
+        try (CSVReader reader = new CSVReaderBuilder(new InputStreamReader(fis, StandardCharsets.UTF_8))
                 .withCSVParser(new CSVParserBuilder()
                         .withSeparator(fieldSeparator)
                         .build())
                 .build()) {
 
-            SequencedMap<Integer, SequencedMap<Integer, Locale>> localesByColumn;
-            int expectedFields;
-
-            if (ignoreColumnHeaderRow) {
-                String[] headerLine = reader.readNext();
-                localesByColumn = parseLocaleHeadersFromCSV(headerLine);
-                expectedFields = computeExpectedFields(localesByColumn);
-            } else {
-                localesByColumn = generateLocalesByColumn();
-                expectedFields = computeExpectedFields(localesByColumn);
-            }
+            String[] headerLine = ignoreColumnHeaderRow ? reader.readNext() : null;
+            EnumColumnLayout layout = CSVEnumLayoutResolver.resolve(headerLine, enumAttributes, locales,
+                    ignoreColumnHeaderRow);
+            SequencedMap<Integer, SequencedMap<Integer, Locale>> localesByColumn = layout.getLocalesByColumn();
+            int expectedFields = layout.getColumns().size();
 
             String[] readLine;
             int rowNumber = ignoreColumnHeaderRow ? 2 : 1;
@@ -182,89 +172,6 @@ public class CSVEnumImportOperation implements ICoreRunnable {
             IpsPlugin.log(e);
             messageList.add(new Message("", "CSV parsing error: " + e.getMessage(), Message.ERROR)); //$NON-NLS-1$ //$NON-NLS-2$
         }
-    }
-
-    // CSOFF: CyclomaticComplexity
-    private SequencedMap<Integer, SequencedMap<Integer, Locale>> parseLocaleHeadersFromCSV(String[] headerLine) {
-        LinkedHashMap<Integer, SequencedMap<Integer, Locale>> localesByColumn = new LinkedHashMap<>();
-
-        if (headerLine == null) {
-            return generateLocalesByColumn();
-        }
-
-        boolean hasLocaleHeaders = false;
-        for (String header : headerLine) {
-            if (LOCALE_HEADER_PATTERN.matcher(header).matches()) {
-                hasLocaleHeaders = true;
-                break;
-            }
-        }
-
-        if (!hasLocaleHeaders) {
-            return generateLocalesByColumn();
-        }
-
-        int columnIndex = 0;
-        int attrIndex = 0;
-        while (columnIndex < headerLine.length && attrIndex < enumAttributes.size()) {
-            IEnumAttribute attribute = enumAttributes.get(attrIndex);
-            if (attribute.isMultilingual()) {
-                LinkedHashMap<Integer, Locale> localeColumns = new LinkedHashMap<>();
-                int firstColumn = columnIndex;
-                while (columnIndex < headerLine.length) {
-                    Matcher matcher = LOCALE_HEADER_PATTERN.matcher(headerLine[columnIndex]);
-                    if (matcher.matches()) {
-                        String localeName = matcher.group(1).trim();
-                        if (localeName.equals(attribute.getName())) {
-                            String localeTag = matcher.group(2).replace('_', '-');
-                            localeColumns.put(columnIndex, Locale.forLanguageTag(localeTag));
-                            columnIndex++;
-                        } else {
-                            break;
-                        }
-                    } else {
-                        break;
-                    }
-                }
-                if (!localeColumns.isEmpty()) {
-                    localesByColumn.put(firstColumn, localeColumns);
-                }
-            } else {
-                columnIndex++;
-            }
-            attrIndex++;
-        }
-
-        return localesByColumn;
-    }
-    // CSON: CyclomaticComplexity
-
-    private SequencedMap<Integer, SequencedMap<Integer, Locale>> generateLocalesByColumn() {
-        return MultilingualEnumHelper.generateLocalesByColumn(enumAttributes, locales);
-    }
-
-    private int computeExpectedFields(SequencedMap<Integer, SequencedMap<Integer, Locale>> localesByColumn) {
-        int count = 0;
-        for (IEnumAttribute attribute : enumAttributes) {
-            if (attribute.isMultilingual()) {
-                SequencedMap<Integer, Locale> localeColumns = findLocaleColumnsForAttribute(localesByColumn, count);
-                count += localeColumns != null ? localeColumns.size() : locales.size();
-            } else {
-                count++;
-            }
-        }
-        return count;
-    }
-
-    private SequencedMap<Integer, Locale> findLocaleColumnsForAttribute(
-            SequencedMap<Integer, SequencedMap<Integer, Locale>> localesByColumn,
-            int currentColumnOffset) {
-        for (Map.Entry<Integer, SequencedMap<Integer, Locale>> entry : localesByColumn.entrySet()) {
-            if (entry.getKey() == currentColumnOffset) {
-                return entry.getValue();
-            }
-        }
-        return null;
     }
 
     // CSOFF: CyclomaticComplexity
