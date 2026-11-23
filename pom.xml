@@ -191,6 +191,8 @@
                                 <goal>enforce</goal>
                             </goals>
                             <configuration>
+                                <!-- the rule cache in the Maven session is not thread-safe (ConcurrentModificationException with -T) -->
+                                <ignoreCache>true</ignoreCache>
                                 <rules>
                                     <requireJavaVersion>
                                         <version>${java.version}</version>
