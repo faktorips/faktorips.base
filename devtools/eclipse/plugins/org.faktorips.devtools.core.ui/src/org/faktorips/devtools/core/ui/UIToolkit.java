@@ -91,6 +91,13 @@ public class UIToolkit {
     public static final int ELLIPSIS_BUTTON_HEIGHT = 15;
     public static final String ELLIPSIS_BUTTON_TEXT = "...";
     private static final int DEFAULT_MULTILINE_HEIGHT = 60;
+
+    /**
+     * The preferred height of a table created by {@link #createAndConfigureTable(Composite, int)}.
+     * The table is given the remaining space of its parent, so this is only the minimum it asks
+     * for.
+     */
+    private static final int DEFAULT_TABLE_HEIGHT_HINT = 100;
     private static final String READONLY_FOREGROUND_COLOR = "READONLY_FOREGROUND_COLOR"; //$NON-NLS-1$
     private static final String READONLY_BACKGROUND_COLOR = "READONLY_BACKGROUND_COLOR"; //$NON-NLS-1$
     private static final String DATA_CHANGEABLE = "dataChangeable"; //$NON-NLS-1$
@@ -1070,7 +1077,13 @@ public class UIToolkit {
         // Fill all space.
         GridData tableGridData = new GridData(SWT.FILL, SWT.FILL, true, true);
         tableGridData.widthHint = parent.getClientArea().width;
-        tableGridData.heightHint = parent.getClientArea().height;
+        /*
+         * The preferred height must be small and must not depend on the size of the parent when the
+         * table is created. That size is not known yet (0) and a table without a usable height hint
+         * prefers to be as high as all its rows. With many rows that is more than a widget can be
+         * high (about 32,000 pixels), and the parent would scroll instead of the table.
+         */
+        tableGridData.heightHint = DEFAULT_TABLE_HEIGHT_HINT;
         table.setLayoutData(tableGridData);
 
         return table;

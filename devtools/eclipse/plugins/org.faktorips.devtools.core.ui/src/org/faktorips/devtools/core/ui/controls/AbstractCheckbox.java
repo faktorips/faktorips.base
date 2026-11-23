@@ -11,18 +11,28 @@
 package org.faktorips.devtools.core.ui.controls;
 
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.graphics.GC;
+import org.eclipse.swt.graphics.Point;
+import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.layout.GridData;
-import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Layout;
 import org.eclipse.swt.widgets.Listener;
 import org.faktorips.devtools.core.ui.UIToolkit;
 import org.faktorips.devtools.core.ui.controller.fields.ButtonField;
 
 public abstract class AbstractCheckbox extends ControlComposite {
 
+    /** The minimum height of a check box. */
+    private static final int MIN_HEIGHT = 20;
+
+    /** The space added to the height of the font of the label, above and below together. */
+    private static final int VERTICAL_PADDING = 8;
+
     private Button button;
     private boolean invertValue = false;
+    private int checkboxHeight;
 
     /**
      * Use {@link Button} and {@link ButtonField} instead. {@link ButtonField} also allows inverting
@@ -39,27 +49,29 @@ public abstract class AbstractCheckbox extends ControlComposite {
     protected AbstractCheckbox(Composite parent, UIToolkit toolkit, int checkboxStyle) {
         super(parent, SWT.NONE);
         GridData data = new GridData(SWT.CENTER | GridData.FILL_HORIZONTAL);
-        data.heightHint = 20;
         setLayoutData(data);
-        GridLayout layout = new GridLayout();
-        layout.horizontalSpacing = 0;
-        layout.verticalSpacing = 0;
-        /*
-         * SW 18.11.2011 Reduced height margin from 4 to 0 as the previous value would cut off three
-         * pixels of the check-box' label at the bottom (at least in linux/gnome). Another
-         * possibility would have been to increase the height hint from 20 to 23, but that would
-         * have made the abstract check box too high.
-         */
-        layout.marginHeight = 0;
-        layout.marginWidth = 0;
-        setLayout(layout);
         if (toolkit.getFormToolkit() != null) {
             button = toolkit.getFormToolkit().createButton(this, null, checkboxStyle);
             toolkit.getFormToolkit().adapt(this);
         } else {
             button = new Button(this, checkboxStyle);
         }
-        button.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
+        /*
+         * The height follows the font of the label, so the label is not cut off if a bigger font is
+         * used and no space is wasted if the font is small.
+         */
+        checkboxHeight = Math.max(MIN_HEIGHT, getFontHeight(button) + VERTICAL_PADDING);
+        data.heightHint = checkboxHeight;
+        setLayout(new CenteredButtonLayout());
+    }
+
+    private static int getFontHeight(Button button) {
+        GC gc = new GC(button);
+        try {
+            return gc.getFontMetrics().getHeight();
+        } finally {
+            gc.dispose();
+        }
     }
 
     public Button getButton() {
@@ -112,6 +124,32 @@ public abstract class AbstractCheckbox extends ControlComposite {
     public void setEnabled(boolean enabled) {
         super.setEnabled(enabled);
         button.setEnabled(enabled);
+    }
+
+    /**
+     * Puts the button in the middle of the check box, at its full height and the full width of the
+     * check box.
+     * <p>
+     * Depending on the theme a button is much higher than its label (about 40 pixels for a label
+     * of 17 pixels). A check box is only as high as its label needs, so the button is higher than
+     * the check box, and its label has to be in the middle of the check box and not at its top
+     * which is what a {@link org.eclipse.swt.layout.GridLayout} does: the overflow is cut off at
+     * the bottom only and with it half of the label.
+     */
+    private class CenteredButtonLayout extends Layout {
+
+        @Override
+        protected Point computeSize(Composite composite, int wHint, int hHint, boolean flushCache) {
+            Point buttonSize = button.computeSize(wHint, SWT.DEFAULT, flushCache);
+            return new Point(buttonSize.x, checkboxHeight);
+        }
+
+        @Override
+        protected void layout(Composite composite, boolean flushCache) {
+            Rectangle area = composite.getClientArea();
+            int buttonHeight = button.computeSize(area.width, SWT.DEFAULT, flushCache).y;
+            button.setBounds(0, (area.height - buttonHeight) / 2, area.width, buttonHeight);
+        }
     }
 
 }
