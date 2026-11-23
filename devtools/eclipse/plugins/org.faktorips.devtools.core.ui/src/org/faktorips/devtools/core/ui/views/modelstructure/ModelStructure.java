@@ -100,7 +100,7 @@ public final class ModelStructure extends AbstractShowInSupportingViewPart imple
     private static final String SHOW_ROLENAMES = "show_rolenames"; //$NON-NLS-1$
     private static final String SHOW_PROJECTS = "show_projects"; //$NON-NLS-1$
 
-    private static final String CARDINALITY_IMAGE = "Cardinality.gif"; //$NON-NLS-1$
+    private static final String CARDINALITY_IMAGE = "Cardinality.svg"; //$NON-NLS-1$
     private static final String PROVIDER_SHOW_STATE = "show_state"; //$NON-NLS-1$
     private static final String INITIAL_CONTENT_PROVIDER = "initial_content_provider"; //$NON-NLS-1$
 

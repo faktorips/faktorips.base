@@ -295,7 +295,7 @@ public class ProductStructureExplorer extends AbstractShowInSupportingViewPart
         return new Action(Messages.ProductStructureExplorer_menuShowCardinalities_name, IAction.AS_CHECK_BOX) {
             @Override
             public ImageDescriptor getImageDescriptor() {
-                return IpsUIPlugin.getImageHandling().createImageDescriptor("Cardinality.gif"); //$NON-NLS-1$
+                return IpsUIPlugin.getImageHandling().createImageDescriptor("Cardinality.svg"); //$NON-NLS-1$
             }
 
             @Override
@@ -514,7 +514,7 @@ public class ProductStructureExplorer extends AbstractShowInSupportingViewPart
         if (selectedRef instanceof IProductCmptReference productCmptReference) {
             if (canChangeCardinality(productCmptReference)) {
                 MenuManager cardinalitiesSub = new MenuManager(Messages.ProductStructureExplorer_setCardinalities,
-                        IpsUIPlugin.getImageHandling().createImageDescriptor("Cardinality.gif"), null); //$NON-NLS-1$
+                        IpsUIPlugin.getImageHandling().createImageDescriptor("Cardinality.svg"), null); //$NON-NLS-1$
 
                 // Optional Excluded
                 final IAction cardinalitiesOptionalExcludedAction = cardinalitiesOptionalExcludedAction(
@@ -1026,7 +1026,7 @@ public class ProductStructureExplorer extends AbstractShowInSupportingViewPart
 
     private Action createDummyCardinalityAction() {
         return new Action(Messages.ProductStructureExplorer_setCardinalities,
-                IpsUIPlugin.getImageHandling().createImageDescriptor("Cardinality.gif")) { //$NON-NLS-1$
+                IpsUIPlugin.getImageHandling().createImageDescriptor("Cardinality.svg")) { //$NON-NLS-1$
 
             @Override
             public String getToolTipText() {

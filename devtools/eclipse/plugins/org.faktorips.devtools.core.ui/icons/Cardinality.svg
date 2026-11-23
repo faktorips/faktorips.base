@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   id="Ebene_1"
+   data-name="Ebene 1"
+   viewBox="0 0 16 16"
+   version="1.1"
+   sodipodi:docname="Cardinality.svg"
+   inkscape:version="1.4.3 (0d15f75042, 2025-12-25)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview4"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="74.0625"
+     inkscape:cx="7.9932489"
+     inkscape:cy="8"
+     inkscape:window-width="2509"
+     inkscape:window-height="1371"
+     inkscape:window-x="1971"
+     inkscape:window-y="32"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="Ebene_1" />
+  <defs
+     id="defs1">
+    <style
+       id="style1">
+      .cls-1 {
+        fill: #005387;
+      }
+
+      .cls-2 {
+        fill: #102c58;
+      }
+    </style>
+  </defs>
+  <g
+     id="g4"
+     transform="translate(0,0.945)">
+    <polygon
+       class="cls-2"
+       points="4.25,9.99 4.25,5.11 3,5.11 3,4.11 5.25,4.11 5.25,9.99 "
+       id="polygon1" />
+    <rect
+       class="cls-1"
+       x="10"
+       y="5"
+       width="1"
+       height="5"
+       id="rect1" />
+    <rect
+       class="cls-1"
+       x="7.6999998"
+       y="7"
+       width="5.5999999"
+       height="1"
+       transform="rotate(-26.72,10.49625,7.4969224)"
+       id="rect2" />
+    <rect
+       class="cls-1"
+       x="10"
+       y="4.6999998"
+       width="1"
+       height="5.5999999"
+       transform="rotate(-63.29,10.500797,7.5014051)"
+       id="rect3" />
+  </g>
+</svg>
