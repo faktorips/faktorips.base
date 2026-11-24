@@ -41,7 +41,9 @@ pipeline {
                                         jdkEnv = ["JAVA_HOME=${tool name: 'JDK25', type: 'jdk'}", "PATH+JAVA=${tool name: 'JDK25', type: 'jdk'}/bin"]
                                     }
                                     withEnv(jdkEnv) {
-                                        sh "mvn -U -V -T 8 clean verify -Dtarget-platform=eclipse-${TARGET_PLATFORM} -Drevapi.skip=true"
+                                        withXvfb {
+                                            sh "mvn -U -V -T 8 clean verify -Dtarget-platform=eclipse-${TARGET_PLATFORM} -Drevapi.skip=true"
+                                        }
                                     }
                                 }
                             }
