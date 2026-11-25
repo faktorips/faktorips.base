@@ -9,10 +9,6 @@ pipeline {
         maven 'maven 3.9'
     }
 
-    environment {
-        DISPLAY = ':0'
-    }
-
     stages {
         stage('Setup') {
             matrix {

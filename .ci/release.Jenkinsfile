@@ -64,7 +64,6 @@ pipeline {
     environment {
         REFERENCE_JOB = 'FaktorIPS_CI'
         MAVEN_OPTS = '-Xmx4g'
-        DISPLAY = ':0'
     }
 
     options {

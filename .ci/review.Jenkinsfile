@@ -12,7 +12,6 @@ pipeline {
     environment {
         MAVEN_OPTS = '-Xmx4g'
         MAVEN_REPO = '.repository'
-        DISPLAY = ':0'
         REFERENCE_JOB = 'FaktorIPS_CI'
     }
 
