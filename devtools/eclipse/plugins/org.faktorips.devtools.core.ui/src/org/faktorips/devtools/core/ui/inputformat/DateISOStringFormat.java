@@ -38,6 +38,20 @@ public class DateISOStringFormat extends AbstractDateFormat<String> {
         return dateISOStringFormat;
     }
 
+    /**
+     * Keeps the input as entered if it is parsable as a date but cannot be represented as ISO date
+     * (e.g. a year with more than four digits), so that validation messages show the user's input
+     * instead of a transformed value.
+     */
+    @Override
+    protected String parseInternal(String stringToBeparsed) {
+        String isoDate = super.parseInternal(stringToBeparsed);
+        if (isoDate != null && !DateUtil.isIsoDate(isoDate)) {
+            return stringToBeparsed;
+        }
+        return isoDate;
+    }
+
     @Override
     protected String mapDateToObject(Date date) {
         return DateUtil.dateToIsoDateString(date);

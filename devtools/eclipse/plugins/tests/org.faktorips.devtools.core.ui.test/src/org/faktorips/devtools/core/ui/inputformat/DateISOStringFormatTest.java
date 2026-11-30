@@ -10,6 +10,8 @@
 
 package org.faktorips.devtools.core.ui.inputformat;
 
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Date;
@@ -106,6 +108,15 @@ public class DateISOStringFormatTest extends AbstractIpsPluginTest {
         input = "";
         formated = format.parse(input);
         assertEquals(null, formated);
+    }
+
+    @Test
+    public void testParseGermanLocale_YearWithMoreThanFourDigitsIsKeptAsEntered() throws Exception {
+        DateISOStringFormat format = new DateISOStringFormat();
+        format.initFormat(Locale.GERMANY);
+
+        assertThat(format.parse("20.05.22222"), is("20.05.22222"));
+        assertThat(format.format("20.05.22222"), is("20.05.22222"));
     }
 
     @Test
