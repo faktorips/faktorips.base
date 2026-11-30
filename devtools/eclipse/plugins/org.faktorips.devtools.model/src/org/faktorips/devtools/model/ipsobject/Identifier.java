@@ -43,20 +43,26 @@ import org.faktorips.devtools.model.internal.testcasetype.TestPolicyCmptTypePara
 import org.faktorips.devtools.model.internal.testcasetype.TestRuleParameter;
 import org.faktorips.devtools.model.internal.testcasetype.TestValueParameter;
 import org.faktorips.devtools.model.internal.type.Association;
+import org.faktorips.devtools.model.ipsproject.IIpsProject;
 import org.faktorips.devtools.model.method.IBaseMethod;
 import org.faktorips.devtools.model.method.IParameter;
+import org.faktorips.devtools.model.pctype.persistence.IPersistentAssociationInfo;
+import org.faktorips.devtools.model.pctype.persistence.IPersistentAttributeInfo;
+import org.faktorips.devtools.model.pctype.persistence.IPersistentTypeInfo;
 import org.faktorips.devtools.model.productcmpt.IAttributeValue;
-import org.faktorips.devtools.model.productcmpt.IConfigElement;
 import org.faktorips.devtools.model.productcmpt.IConfiguredDefault;
 import org.faktorips.devtools.model.productcmpt.IConfiguredValueSet;
 import org.faktorips.devtools.model.productcmpt.IExpression;
 import org.faktorips.devtools.model.productcmpt.IFormula;
 import org.faktorips.devtools.model.productcmpt.IProductCmptLink;
 import org.faktorips.devtools.model.productcmpt.ITableContentUsage;
+import org.faktorips.devtools.model.productcmpt.IValidationRuleConfig;
 import org.faktorips.devtools.model.productcmpttype.ITableStructureUsage;
+import org.faktorips.devtools.model.tablecontents.ITableRows;
 import org.faktorips.devtools.model.tablestructure.ColumnRangeType;
 import org.faktorips.devtools.model.tablestructure.IColumnRange;
 import org.faktorips.devtools.model.tablestructure.IKey;
+import org.faktorips.devtools.model.testcase.ITestAttributeValue;
 import org.faktorips.devtools.model.testcase.ITestPolicyCmpt;
 import org.faktorips.devtools.model.testcase.ITestValue;
 import org.faktorips.devtools.model.testcasetype.ITestParameter;
@@ -64,6 +70,8 @@ import org.faktorips.devtools.model.testcasetype.TestParameterType;
 import org.faktorips.devtools.model.type.IAssociation;
 import org.faktorips.devtools.model.type.IMethod;
 import org.faktorips.devtools.model.util.XmlUtil;
+import org.faktorips.devtools.model.valueset.IValueSet;
+import org.faktorips.devtools.model.valueset.ValueSetType;
 import org.faktorips.runtime.internal.IpsStringUtils;
 import org.faktorips.runtime.internal.ValueToXmlHelper;
 import org.w3c.dom.Element;
@@ -87,6 +95,7 @@ public interface Identifier {
             case IDescription description -> new DescriptionIdentifier(description.getLocale());
             case IColumnRange columnRange -> ColumnRangeIdentifier.of(columnRange);
             case ITestValue testValue -> TestValueIdentifier.of(testValue);
+            case ITestAttributeValue testAttributeValue -> TestAttributeValueIdentifier.of(testAttributeValue);
             case IAttributeValue attributeValue -> AttributeValueIdentifier.of(attributeValue);
             case IConfiguredDefault configuredDefault -> ConfiguredDefaultIdentifier.of(configuredDefault);
             case IConfiguredValueSet configuredValueSet -> ConfiguredValueSetIdentifier.of(configuredValueSet);
@@ -106,6 +115,14 @@ public interface Identifier {
             case IEnumValue enumValue -> EmumValueIdentifier.of(enumValue);
             case IEnumLiteralNameAttributeValue enumLiteralNameAttributeValue -> new ByTypeIdentifier(
                     IEnumLiteralNameAttributeValue.XML_TAG);
+            case IPersistentTypeInfo persistentTypeInfo -> new ByTypeIdentifier(IPersistentTypeInfo.XML_TAG);
+            case IPersistentAttributeInfo persistentAttributeInfo -> new ByTypeIdentifier(
+                    IPersistentAttributeInfo.XML_TAG);
+            case IPersistentAssociationInfo persistentAssociationInfo -> new ByTypeIdentifier(
+                    IPersistentAssociationInfo.XML_TAG);
+            case IValueSet valueSet -> ValueSetIdentifier.of(valueSet);
+            case ITableRows tableRows -> new ByTypeIdentifier(ITableRows.TAG_NAME);
+            case IValidationRuleConfig ruleConfig -> new NamedIdentifier(ruleConfig.getName());
             case IPartIdentifiedByIndex indexedPart -> new IndexedIdentifier(index.getAndIncrement());
             default -> getIdProviders().stream()
                     .map(idProvider -> idProvider.getIdentity(part))
@@ -140,9 +157,8 @@ public interface Identifier {
         return switch (partEl.getNodeName()) {
             case ILabel.XML_TAG_NAME -> LabelIdentifier.of(partEl);
             case IDescription.XML_TAG_NAME -> DescriptionIdentifier.of(partEl);
-            case IColumnRange.PROPERTY_NAME -> ColumnRangeIdentifier.of(partEl);
+            case IColumnRange.XML_TAG_NAME -> ColumnRangeIdentifier.of(partEl);
             case TestValue.TAG_NAME -> TestValueIdentifier.of(partEl);
-            case IAttributeValue.TAG_NAME -> AttributeValueIdentifier.of(partEl);
             case IConfiguredDefault.TAG_NAME -> ConfiguredDefaultIdentifier.of(partEl);
             case IConfiguredValueSet.TAG_NAME -> ConfiguredValueSetIdentifier.of(partEl);
             case Association.TAG_NAME -> AssociationIdentifier.of(partEl);
@@ -152,18 +168,24 @@ public interface Identifier {
             case ForeignKey.TAG_NAME, Index.TAG_NAME, "UniqueKey" -> KeyIdentifier.of(partEl);
             case IIpsObjectGeneration.TAG_NAME -> GenerationIdentifier.of(partEl);
             case IExpression.TAG_NAME -> FormulaIdentifier.of(partEl);
-            case IProductCmptLink.TAG_NAME -> {
-                if (TestPolicyCmpt.TAG_NAME.equals(partEl.getParentNode().getNodeName())) {
-                    yield TestPolicyCmptLinkIdentifier.of(partEl);
-                }
-                yield LinkIdentifier.of(partEl);
-            }
+            case IAttributeValue.TAG_NAME -> partEl.hasAttribute(ITestAttributeValue.PROPERTY_ATTRIBUTE)
+                    ? TestAttributeValueIdentifier.of(partEl)
+                    : AttributeValueIdentifier.of(partEl);
+            case IProductCmptLink.TAG_NAME -> TestPolicyCmpt.TAG_NAME.equals(partEl.getParentNode().getNodeName())
+                    ? TestPolicyCmptLinkIdentifier.of(partEl)
+                    : LinkIdentifier.of(partEl);
             case BaseMethod.XML_ELEMENT_NAME -> MethodIdentifier.of(partEl);
             case TestPolicyCmpt.TAG_NAME -> TestPolicyCmptIdentifier.of(partEl);
             case TestPolicyCmptTypeParameter.TAG_NAME, TestRuleParameter.TAG_NAME, TestValueParameter.TAG_NAME -> TestParameterIdentifier
                     .of(partEl);
             case IEnumValue.XML_TAG -> EmumValueIdentifier.of(partEl, (IEnumValueContainer)container);
-            case IEnumLiteralNameAttributeValue.XML_TAG -> new ByTypeIdentifier(IEnumAttributeValue.XML_TAG);
+            case IEnumLiteralNameAttributeValue.XML_TAG -> new ByTypeIdentifier(IEnumLiteralNameAttributeValue.XML_TAG);
+            case IPersistentTypeInfo.XML_TAG, IPersistentAttributeInfo.XML_TAG,
+                    IPersistentAssociationInfo.XML_TAG -> new ByTypeIdentifier(partEl.getNodeName());
+            case ValueToXmlHelper.XML_TAG_VALUE_SET -> ValueSetIdentifier.of(partEl);
+            case ITableRows.TAG_NAME -> new ByTypeIdentifier(ITableRows.TAG_NAME);
+            case IValidationRuleConfig.TAG_NAME -> new NamedIdentifier(
+                    getAttribute(partEl, IValidationRuleConfig.TAG_NAME_RULE_NAME));
             case Row.TAG_NAME, IEnumAttributeValue.XML_TAG -> new IndexedIdentifier(index.getAndIncrement());
             default -> getIdProviders().stream()
                     .map(idProvider -> idProvider.getIdentity(partEl))
@@ -224,6 +246,21 @@ public interface Identifier {
                     .toArray(String[]::new);
             return new KeyIdentifier(keyItemNames);
         }
+
+        @Override
+        public boolean equals(Object obj) {
+            return obj instanceof KeyIdentifier other && Arrays.equals(keyItemNames, other.keyItemNames);
+        }
+
+        @Override
+        public int hashCode() {
+            return Arrays.hashCode(keyItemNames);
+        }
+
+        @Override
+        public String toString() {
+            return "KeyIdentifier" + Arrays.toString(keyItemNames); //$NON-NLS-1$
+        }
     }
 
     record EmumValueIdentifier(String idAttributeValue) implements Identifier {
@@ -245,7 +282,7 @@ public interface Identifier {
             return enumType == null
                     ? Optional.empty()
                     : enumType
-                            .getEnumAttributes(false).stream()
+                            .getEnumAttributesIncludeSupertypeCopies(false).stream()
                             .filter(a -> a.findIsIdentifier(enumValueContainer.getIpsProject()))
                             .findFirst();
         }
@@ -253,7 +290,7 @@ public interface Identifier {
         static Identifier of(Element partEl, IEnumValueContainer enumValueContainer) {
             int indexOfIdAttribute;
             if (enumValueContainer instanceof EnumType enumType) {
-                indexOfIdAttribute = findIdAttributeIndex(partEl);
+                indexOfIdAttribute = findIdAttributeIndex(partEl, enumType);
             } else {
                 indexOfIdAttribute = findIdAttribute(enumValueContainer)
                         .map(idAttribute -> enumValueContainer.findEnumType(enumValueContainer.getIpsProject())
@@ -268,16 +305,33 @@ public interface Identifier {
             return new EmumValueIdentifier(idAttributeValue);
         }
 
-        private static int findIdAttributeIndex(Element partEl) {
+        private static int findIdAttributeIndex(Element partEl, EnumType enumType) {
             Node enumTypeNode = partEl.getParentNode();
             List<Element> attributeElements = org.faktorips.runtime.internal.XmlUtil.getChildElements(enumTypeNode,
                     IEnumAttribute.XML_TAG);
             for (int i = 0; i < attributeElements.size(); i++) {
-                if (XmlUtil.getBooleanAttributeOrFalse(attributeElements.get(i), IEnumAttribute.PROPERTY_IDENTIFIER)) {
+                if (isIdentifier(attributeElements.get(i), enumType)) {
                     return i;
                 }
             }
             return -1;
+        }
+
+        private static boolean isIdentifier(Element attributeElement, EnumType enumType) {
+            if (XmlUtil.getBooleanAttributeOrFalse(attributeElement, IEnumAttribute.PROPERTY_IDENTIFIER)) {
+                return true;
+            }
+            // an inherited attribute does not necessarily repeat the flag, it is defined by the super type
+            if (XmlUtil.getBooleanAttributeOrFalse(attributeElement, IEnumAttribute.PROPERTY_INHERITED)) {
+                IIpsProject ipsProject = enumType.getIpsProject();
+                IEnumType superType = enumType.findSuperEnumType(ipsProject);
+                if (superType != null) {
+                    IEnumAttribute superAttribute = superType.findEnumAttributeIncludeSupertypeOriginals(ipsProject,
+                            attributeElement.getAttribute(IIpsElement.PROPERTY_NAME));
+                    return superAttribute != null && superAttribute.findIsIdentifier(ipsProject);
+                }
+            }
+            return false;
         }
     }
 
@@ -516,7 +570,8 @@ public interface Identifier {
 
         static LabelIdentifier of(Element partEl) {
             String localeCode = getAttribute(partEl, ILabel.PROPERTY_LOCALE);
-            return new LabelIdentifier(IpsStringUtils.isNotEmpty(localeCode) ? Locale.forLanguageTag(localeCode) : null);
+            return new LabelIdentifier(
+                    IpsStringUtils.isNotEmpty(localeCode) ? Locale.forLanguageTag(localeCode) : null);
         }
     }
 
@@ -528,7 +583,24 @@ public interface Identifier {
 
         static DescriptionIdentifier of(Element partEl) {
             String localeCode = getAttribute(partEl, IDescription.PROPERTY_LOCALE);
-            return new DescriptionIdentifier(IpsStringUtils.isNotEmpty(localeCode) ? Locale.forLanguageTag(localeCode) : null);
+            return new DescriptionIdentifier(
+                    IpsStringUtils.isNotEmpty(localeCode) ? Locale.forLanguageTag(localeCode) : null);
+        }
+    }
+
+    /**
+     * A container holds at most one value set, but the concrete {@link IValueSet} implementation
+     * depends on the {@link ValueSetType}. Including the type makes sure an existing instance is
+     * only reused while the type is unchanged.
+     */
+    record ValueSetIdentifier(ValueSetType valueSetType) implements Identifier {
+
+        static ValueSetIdentifier of(IValueSet valueSet) {
+            return new ValueSetIdentifier(valueSet.getValueSetType());
+        }
+
+        static ValueSetIdentifier of(Element partEl) {
+            return new ValueSetIdentifier(ValueSetType.findValueSetType(partEl));
         }
     }
 
@@ -566,6 +638,25 @@ public interface Identifier {
             String associationName = getAttribute(partEl, IProductCmptLink.PROPERTY_ASSOCIATION);
             String targetRuntimeId = getAttribute(partEl, IProductCmptLink.PROPERTY_TARGET_RUNTIME_ID);
             return new LinkIdentifier(associationName, targetRuntimeId);
+        }
+    }
+
+    record TestAttributeValueIdentifier(String testAttributeName) implements Identifier {
+
+        public TestAttributeValueIdentifier(String testAttributeName) {
+            this.testAttributeName = IpsStringUtils.isBlank(testAttributeName) ? "" : testAttributeName;
+        }
+
+        static TestAttributeValueIdentifier of(ITestAttributeValue testAttributeValue) {
+            String name = testAttributeValue.getTestAttribute();
+            if (IpsStringUtils.isNotBlank(name)) {
+                return new TestAttributeValueIdentifier(name);
+            }
+            return new TestAttributeValueIdentifier(testAttributeValue.getId());
+        }
+
+        static TestAttributeValueIdentifier of(Element partEl) {
+            return new TestAttributeValueIdentifier(getAttribute(partEl, ITestAttributeValue.PROPERTY_ATTRIBUTE));
         }
     }
 
