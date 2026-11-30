@@ -2,7 +2,7 @@ library 'f10-jenkins-library@1.1_patches'
 library 'fips-jenkins-library@main'
 
 pipeline {
-    agent any
+    agent { label 'linux' }
 
     tools {
         jdk 'AdoptiumJDK17'
@@ -34,10 +34,14 @@ pipeline {
                     sh 'rm -rf $HOME/.m2/repository/p2'
                 }
 
+                // JDK11/JDK8 are needed for runtime modules whose java.version is still 11/1.8
+                createToolchain jdk: ['AdoptiumJDK17', 'JDK11', 'JDK8'], outputFile: 'toolchains.xml'
                 withMaven(mavenLocalRepo: "${env.MAVEN_REPO}", publisherStrategy: 'EXPLICIT') {
                     sh "mvn -U -V -fae -e clean install -f codequality-config -Dmaven.repo.local=$MAVEN_REPO"
                     sh "mvn -U -V -T 8 -fae -e clean install -DskipTests=true -Dmaven.skip.tests=true -pl :targets -am -Dtycho.localArtifacts=ignore -Dmaven.repo.local=$MAVEN_REPO"
-                    sh "mvn -U -V -T 8 -fae -e clean install site -Dtycho.localArtifacts=ignore -Dmaven.repo.local=$MAVEN_REPO"
+                    withXvfb {
+                        sh "mvn -U -V -T 8 -fae -e clean install site -Dtycho.localArtifacts=ignore -Dmaven.repo.local=$MAVEN_REPO -t toolchains.xml"
+                    }
                 }
             }
         }

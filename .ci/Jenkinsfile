@@ -10,7 +10,7 @@ def xsdDeployFolderTmpl = '/var/www/doc.faktorzehn.org/schema/faktor-ips/{0}.{1}
 def lib = library('fips-jenkins-library@main').org.faktorips.jenkins
 
 pipeline {
-    agent any
+    agent { label 'linux' }
 
     tools {
         jdk 'AdoptiumJDK17'
@@ -36,12 +36,16 @@ pipeline {
                     sh 'rm -rf $HOME/.m2/repository/p2'
                 }
                 
-                osSpecificMaven commands: [
-                    "mvn -U -V -fae -e clean install -f codequality-config",
-                    "mvn -U -V -T 8 -fae -e clean install -DskipTests=true -Dmaven.skip.tests=true -pl :targets -am -Dtycho.localArtifacts=ignore",
-                    "mvn -U -V -T 8 -fae -e clean deploy site -Dtycho.localArtifacts=ignore",
-                    "mvn -V -T 8 -fae -e site:stage -f maven"
-                ]
+                // JDK11/JDK8 are needed for runtime modules whose java.version is still 11/1.8
+                createToolchain jdk: ['AdoptiumJDK17', 'JDK11', 'JDK8'], outputFile: 'toolchains.xml'
+                withXvfb {
+                    osSpecificMaven commands: [
+                        "mvn -U -V -fae -e clean install -f codequality-config",
+                        "mvn -U -V -T 8 -fae -e clean install -DskipTests=true -Dmaven.skip.tests=true -pl :targets -am -Dtycho.localArtifacts=ignore",
+                        "mvn -U -V -T 8 -fae -e clean deploy site -Dtycho.localArtifacts=ignore -t toolchains.xml",
+                        "mvn -V -T 8 -fae -e site:stage -f maven"
+                    ]
+                }
             }
         }
         stage('Dependency-Check') {

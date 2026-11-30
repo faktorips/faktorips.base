@@ -16,7 +16,7 @@ pipeline {
     stages {
         stage('Setup') {
             matrix {
-                agent any
+                agent { label 'linux' }
 
                 axes {
                     axis {
@@ -34,9 +34,13 @@ pipeline {
                                 sh 'rm -rf $HOME/.m2/repository/p2'
                             }
 
-                            osSpecificMaven commands: [
-                                "mvn -U -V -T 8 clean verify"
-                            ]
+                            // JDK11/JDK8 are needed for runtime modules whose java.version is still 11/1.8
+                            createToolchain jdk: ['AdoptiumJDK17', 'JDK11', 'JDK8'], outputFile: 'toolchains.xml'
+                            withXvfb {
+                                osSpecificMaven commands: [
+                                    "mvn -U -V -T 8 clean verify -t toolchains.xml"
+                                ]
+                            }
                         }
                         post {
                             always {

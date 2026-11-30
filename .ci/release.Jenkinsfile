@@ -24,7 +24,7 @@ def securityFile = 'dd6909da-2649-4604-9b32-74fc1f86d72f'
 def lib = library('fips-jenkins-library@main').org.faktorips.jenkins
 
 pipeline {
-    agent any
+    agent { label 'linux' }
 
     parameters {
         string description: '''Die zu veröffentlichte Version. Sollte nach dem <a href="https://wiki.faktorzehn.at/display/PRODEV/Benennung+von+Versionen">im Wiki</a> beschriebenen Schema aufgebaut sein.
@@ -112,12 +112,16 @@ pipeline {
                     sh 'rm -rf $HOME/.m2/repository/.cache'
                     sh 'rm -rf $HOME/.m2/repository/p2'
                 }
-                osSpecificMaven commands: [
-                    "mvn -U -V -fae -e clean install -f codequality-config",
-                    "mvn -U -V -T 8 -fae -e clean install -DskipTests=true -Dmaven.skip.tests=true -pl :targets -am -Dtycho.localArtifacts=ignore",
-                    "mvn -U -V -T 8 -P release clean install site -Dtycho.localArtifacts=ignore",
-                    "mvn -V -T 8 -fae -e site:stage -f maven"
-                ]
+                // JDK11/JDK8 are needed for runtime modules whose java.version is still 11/1.8
+                createToolchain jdk: ['AdoptiumJDK17', 'JDK11', 'JDK8'], outputFile: 'toolchains.xml'
+                withXvfb {
+                    osSpecificMaven commands: [
+                        "mvn -U -V -fae -e clean install -f codequality-config",
+                        "mvn -U -V -T 8 -fae -e clean install -DskipTests=true -Dmaven.skip.tests=true -pl :targets -am -Dtycho.localArtifacts=ignore",
+                        "mvn -U -V -T 8 -P release clean install site -Dtycho.localArtifacts=ignore -t toolchains.xml",
+                        "mvn -V -T 8 -fae -e site:stage -f maven"
+                    ]
+                }
                 postPublisher targetBranch: '$BRANCH',  tools: [java(), javaDoc(), spotBugs(), checkStyle(), eclipse()], coverageSourceDirectories: [
                         [path: 'devtools/common/faktorips-abstraction/src/main/java'],
                         [path: 'devtools/common/faktorips-abstraction-plainjava/src/main/java'],
