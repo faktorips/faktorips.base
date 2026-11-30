@@ -54,7 +54,7 @@ def parseVersion() {
 }
 
 pipeline {
-    agent any
+    agent { label 'linux' }
 
     tools {
         jdk 'JDK21'

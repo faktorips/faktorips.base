@@ -12,7 +12,7 @@ pipeline {
     stages {
         stage('Setup') {
             matrix {
-                agent any
+                agent { label 'linux' }
 
                 axes {
                     axis {

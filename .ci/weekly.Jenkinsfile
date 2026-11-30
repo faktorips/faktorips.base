@@ -1,7 +1,7 @@
 library 'f10-jenkins-library@1.1_patches'
 
 pipeline {
-    agent any
+    agent { label 'linux' }
 
     tools {
         jdk 'JDK21'
