@@ -53,7 +53,7 @@ def pomString = """<?xml version="1.0" encoding="UTF-8"?>
 """
 
 pipeline {
-    agent any
+    agent { label 'linux' }
 
     parameters {
         string description: 'Eclipse Version z.B: 2023-12', name: 'eclipseVersion'
@@ -75,9 +75,11 @@ pipeline {
                 script {
                     sh "mkdir -p /tmp/mirror/${eclipseVersion}"
                     writeFile encoding: 'UTF-8', file: "/tmp/mirror/${eclipseVersion}/mirror.pom.xml", text: "${pomString}"
-                    osSpecificMaven commands: [
-                        "mvn -U -V tycho-p2-extras:mirror -f /tmp/mirror/${eclipseVersion}/mirror.pom.xml -Dmirror.destination=/tmp/mirror/${eclipseVersion}"
-                    ]
+                    createToolchain jdk: 'JDK21', outputFile: 'toolchains.xml'
+
+                    withMaven(publisherStrategy: 'EXPLICIT') {
+                        sh "mvn -U -V tycho-p2-extras:mirror -f /tmp/mirror/${eclipseVersion}/mirror.pom.xml -Dmirror.destination=/tmp/mirror/${eclipseVersion} -t toolchains.xml"
+                    }
                 }
             }
         }

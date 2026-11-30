@@ -10,7 +10,7 @@ def xsdDeployFolderTmpl = '/var/www/doc.faktorzehn.org/schema/faktor-ips/{0}.{1}
 def lib = library('fips-jenkins-library@main').org.faktorips.jenkins
 
 pipeline {
-    agent any
+    agent { label 'linux' }
 
     tools {
         jdk 'AdoptiumJDK17'
@@ -36,12 +36,16 @@ pipeline {
                     sh 'rm -rf $HOME/.m2/repository/p2'
                 }
                 
-                osSpecificMaven commands: [
-                    "mvn -U -V -fae -e clean install -f codequality-config",
-                    "mvn -U -V -T 8 -fae -e clean install -DskipTests=true -Dmaven.skip.tests=true -pl :targets -am -Dtycho.localArtifacts=ignore",
-                    "mvn -U -V -T 8 -fae -e clean deploy site -Dtycho.localArtifacts=ignore",
-                    "mvn -V -T 8 -fae -e site:stage -f maven"
-                ]
+                withXvfb {
+                    createToolchain jdk: 'AdoptiumJDK17', outputFile: 'toolchains.xml'
+
+                    withMaven(publisherStrategy: 'EXPLICIT') {
+                        sh "mvn -U -V -fae -e clean install -f codequality-config -t toolchains.xml"
+                        sh "mvn -U -V -T 8 -fae -e clean install -DskipTests=true -Dmaven.skip.tests=true -pl :targets -am -Dtycho.localArtifacts=ignore -t toolchains.xml"
+                        sh "mvn -U -V -T 8 -fae -e clean deploy site -Dtycho.localArtifacts=ignore -t toolchains.xml"
+                        sh "mvn -V -T 8 -fae -e site:stage -f maven -t toolchains.xml"
+                    }
+                }
             }
         }
         stage('Dependency-Check') {

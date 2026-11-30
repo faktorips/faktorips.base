@@ -16,7 +16,7 @@ pipeline {
     stages {
         stage('Setup') {
             matrix {
-                agent any
+                agent { label 'linux' }
 
                 axes {
                     axis {
@@ -34,9 +34,13 @@ pipeline {
                                 sh 'rm -rf $HOME/.m2/repository/p2'
                             }
 
-                            osSpecificMaven commands: [
-                                "mvn -U -V -T 8 clean verify"
-                            ]
+                            withXvfb {
+                                createToolchain jdk: 'AdoptiumJDK17', outputFile: 'toolchains.xml'
+
+                                withMaven(publisherStrategy: 'EXPLICIT') {
+                                    sh "mvn -U -V -T 8 clean verify -t toolchains.xml"
+                                }
+                            }
                         }
                         post {
                             always {

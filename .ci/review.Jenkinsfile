@@ -2,7 +2,7 @@ library 'f10-jenkins-library@1.1_patches'
 library 'fips-jenkins-library@main'
 
 pipeline {
-    agent any
+    agent { label 'linux' }
     
     tools {
         jdk 'AdoptiumJDK17'
@@ -27,10 +27,14 @@ pipeline {
                     currentBuild.displayName = "#${env.BUILD_NUMBER}.${env.GIT_BRANCH}-${env.GERRIT_TOPIC}"
                 }
 
+                createToolchain jdk: 'AdoptiumJDK17', outputFile: 'toolchains.xml'
+
                 withMaven(mavenLocalRepo: "${env.MAVEN_REPO}", publisherStrategy: 'EXPLICIT') {
                     sh "mvn -U -V -fae -e clean install -f codequality-config -Dmaven.repo.local=$MAVEN_REPO"
                     sh "mvn -U -V -T 8 -fae -e clean install -DskipTests=true -Dmaven.skip.tests=true -pl :targets -am -Dtycho.localArtifacts=ignore -Dmaven.repo.local=$MAVEN_REPO"
-                    sh "mvn -U -V -T 8 -fae -e clean install site -Dtycho.localArtifacts=ignore -Dmaven.repo.local=$MAVEN_REPO"
+                    withXvfb {
+                        sh "mvn -U -V -T 8 -fae -e -t toolchains.xml clean install site -Dtycho.localArtifacts=ignore -Dmaven.repo.local=$MAVEN_REPO"
+                    }
                 }
             }
         }

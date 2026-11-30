@@ -24,7 +24,7 @@ def securityFile = 'dd6909da-2649-4604-9b32-74fc1f86d72f'
 def lib = library('fips-jenkins-library@main').org.faktorips.jenkins
 
 pipeline {
-    agent any
+    agent { label 'linux' }
 
     parameters {
         string description: '''Die zu veröffentlichte Version. Sollte nach dem <a href="https://wiki.faktorzehn.at/display/PRODEV/Benennung+von+Versionen">im Wiki</a> beschriebenen Schema aufgebaut sein.
@@ -78,20 +78,24 @@ pipeline {
 
         stage('Set versions') {
             steps {
-                osSpecificMaven commands: [
-                    "mvn -V org.eclipse.tycho:tycho-versions-plugin:set-version -DnewVersion=${releaseVersion} -DgenerateBackupPoms=false -Dartifacts=base,codequality-config,faktorips-coverage,faktorips-schemas"
-                ]
+                createToolchain jdk: 'AdoptiumJDK17', outputFile: 'toolchains.xml'
+
+                withMaven(publisherStrategy: 'EXPLICIT') {
+                    sh "mvn -V org.eclipse.tycho:tycho-versions-plugin:set-version -DnewVersion=${releaseVersion} -DgenerateBackupPoms=false -Dartifacts=base,codequality-config,faktorips-coverage,faktorips-schemas -t toolchains.xml"
+                }
                 // see https://github.com/eclipse-tycho/tycho/issues/1677
                 sh "find devtools/eclipse/targets/ -type f -name 'eclipse-*.target' -exec sed -i 's/${oldVersion}/${releaseVersion}/' {} \\;"
                 sh "git add . && git commit -m '[release] prepare release ${params.RELEASE_VERSION}' && git tag -a -m ${params.RELEASE_VERSION} v${params.RELEASE_VERSION}"
 
-                osSpecificMaven commands: [
+                createToolchain jdk: 'AdoptiumJDK17', outputFile: 'toolchains.xml'
+
+                withMaven(publisherStrategy: 'EXPLICIT') {
                     // install codequality-config, as it is used as an extension and setting the versions back won't work if it is missing
-                    "mvn -V install -f codequality-config",
+                    sh "mvn -V install -f codequality-config -t toolchains.xml"
                     // install targets, as they are resolved by tycho when setting the versions back, which won't work if they are missing
-                    "mvn -U -V -T 8 -fae -e clean install -DskipTests=true -Dmaven.skip.tests=true -pl :targets -am -Dtycho.localArtifacts=ignore",
-                    "mvn -V org.eclipse.tycho:tycho-versions-plugin:set-version -DnewVersion=${params.DEVELOPMENT_VERSION}-SNAPSHOT -DgenerateBackupPoms=false -Dartifacts=base,codequality-config,faktorips-coverage,faktorips-schemas"
-                ]
+                    sh "mvn -U -V -T 8 -fae -e clean install -DskipTests=true -Dmaven.skip.tests=true -pl :targets -am -Dtycho.localArtifacts=ignore -t toolchains.xml"
+                    sh "mvn -V org.eclipse.tycho:tycho-versions-plugin:set-version -DnewVersion=${params.DEVELOPMENT_VERSION}-SNAPSHOT -DgenerateBackupPoms=false -Dartifacts=base,codequality-config,faktorips-coverage,faktorips-schemas -t toolchains.xml"
+                }
                  // see https://github.com/eclipse-tycho/tycho/issues/1677
                 sh "find devtools/eclipse/targets/ -type f -name 'eclipse-*.target' -exec sed -i 's/${releaseVersion}/${params.DEVELOPMENT_VERSION}-SNAPSHOT/' {} \\;"
                 sh "git add . && git commit -m '[release] prepare for next development iteration'"
@@ -112,12 +116,16 @@ pipeline {
                     sh 'rm -rf $HOME/.m2/repository/.cache'
                     sh 'rm -rf $HOME/.m2/repository/p2'
                 }
-                osSpecificMaven commands: [
-                    "mvn -U -V -fae -e clean install -f codequality-config",
-                    "mvn -U -V -T 8 -fae -e clean install -DskipTests=true -Dmaven.skip.tests=true -pl :targets -am -Dtycho.localArtifacts=ignore",
-                    "mvn -U -V -T 8 -P release clean install site -Dtycho.localArtifacts=ignore",
-                    "mvn -V -T 8 -fae -e site:stage -f maven"
-                ]
+                withXvfb {
+                    createToolchain jdk: 'AdoptiumJDK17', outputFile: 'toolchains.xml'
+
+                    withMaven(publisherStrategy: 'EXPLICIT') {
+                        sh "mvn -U -V -fae -e clean install -f codequality-config -t toolchains.xml"
+                        sh "mvn -U -V -T 8 -fae -e clean install -DskipTests=true -Dmaven.skip.tests=true -pl :targets -am -Dtycho.localArtifacts=ignore -t toolchains.xml"
+                        sh "mvn -U -V -T 8 -P release clean install site -Dtycho.localArtifacts=ignore -t toolchains.xml"
+                        sh "mvn -V -T 8 -fae -e site:stage -f maven -t toolchains.xml"
+                    }
+                }
                 postPublisher targetBranch: '$BRANCH',  tools: [java(), javaDoc(), spotBugs(), checkStyle(), eclipse()], coverageSourceDirectories: [
                         [path: 'devtools/common/faktorips-abstraction/src/main/java'],
                         [path: 'devtools/common/faktorips-abstraction-plainjava/src/main/java'],

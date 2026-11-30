@@ -5,7 +5,7 @@ import java.text.MessageFormat
 def lib = library('fips-jenkins-library@main').org.faktorips.jenkins
 
 pipeline {
-    agent any
+    agent { label 'linux' }
 
     parameters {
         string description: 'Die nächste Version, z.B. 22.12.1 (-SNAPSHOT wird automatisch hinzugefügt)', name: 'NEW_VERSION'
@@ -47,9 +47,11 @@ pipeline {
 
         stage('Update versions') {
             steps {
-                osSpecificMaven commands: [
-                    "mvn -V org.eclipse.tycho:tycho-versions-plugin:set-version -DnewVersion=${newVersion} -DgenerateBackupPoms=false -Dartifacts=base,codequality-config,faktorips-coverage,faktorips-schemas"
-                ]
+                createToolchain jdk: 'AdoptiumJDK17', outputFile: 'toolchains.xml'
+
+                withMaven(publisherStrategy: 'EXPLICIT') {
+                    sh "mvn -V org.eclipse.tycho:tycho-versions-plugin:set-version -DnewVersion=${newVersion} -DgenerateBackupPoms=false -Dartifacts=base,codequality-config,faktorips-coverage,faktorips-schemas -t toolchains.xml"
+                }
                 // see https://github.com/eclipse-tycho/tycho/issues/1677
                 sh "find devtools/eclipse/targets/ -type f -name 'eclipse-*.target' -exec sed -i 's/${oldVersion}/${newVersion}/' {} \\;"
                 sh "git add . && git commit -m 'Update version to ${newVersion}'"
