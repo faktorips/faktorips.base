@@ -1,9 +1,9 @@
 /*******************************************************************************
  * Copyright (c) Faktor Zehn GmbH - faktorzehn.org
- * 
+ *
  * This source code is available under the terms of the AGPL Affero General Public License version
  * 3.
- * 
+ *
  * Please see LICENSE.txt for full license terms, including the additional permissions and
  * restrictions as well as the possibility of alternative license terms.
  *******************************************************************************/
@@ -24,7 +24,9 @@ import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.layout.GridData;
+import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.Text;
@@ -36,16 +38,23 @@ import org.faktorips.devtools.core.ui.table.InternationalStringTraversalStrategy
 import org.faktorips.devtools.core.ui.table.IpsCellEditor;
 import org.faktorips.devtools.core.ui.table.LocalizedStringCellEditor;
 import org.faktorips.devtools.core.ui.table.TableViewerTraversalStrategy;
+import org.faktorips.devtools.model.ContentChangeEvent;
 import org.faktorips.devtools.model.IInternationalString;
 import org.faktorips.devtools.model.IIpsModel;
+import org.faktorips.devtools.model.enums.IEnumAttributeValue;
+import org.faktorips.devtools.model.internal.IpsModel;
+import org.faktorips.devtools.model.internal.productcmpt.SingleValueHolder;
+import org.faktorips.devtools.model.internal.value.InternationalStringValue;
 import org.faktorips.devtools.model.ipsobject.IIpsObjectPart;
 import org.faktorips.devtools.model.ipsproject.IIpsProject;
 import org.faktorips.devtools.model.ipsproject.ISupportedLanguage;
+import org.faktorips.devtools.model.productcmpt.IAttributeValue;
+import org.faktorips.devtools.model.productcmpt.IValueHolder;
 import org.faktorips.values.LocalizedString;
 
 /**
  * A dialog to edit different locales of an attribute.
- * 
+ *
  * @author Bouillon
  */
 public class InternationalStringDialog extends IpsPartEditDialog2 {
@@ -63,7 +72,20 @@ public class InternationalStringDialog extends IpsPartEditDialog2 {
         setShellStyle(getShellStyle() | SWT.RESIZE);
     }
 
+    @SuppressWarnings("restriction")
     private IInternationalString getInternationalString() {
+        // directly return the internationalString from its parent, saving may change the parent
+        // but not the cached internationalString see concept of
+        // org.faktorips.devtools.model.ipsobject.Identifier
+        if (ipsObjectPart instanceof IEnumAttributeValue eav) {
+            return (IInternationalString)eav.getValue().getContent();
+        }
+        if (ipsObjectPart instanceof IAttributeValue av) {
+            final IValueHolder<?> valueHolder = av.getValueHolder();
+            if (valueHolder instanceof SingleValueHolder) {
+                return ((InternationalStringValue)valueHolder.getValue()).getContent();
+            }
+        }
         return internationalString;
     }
 
@@ -84,6 +106,16 @@ public class InternationalStringDialog extends IpsPartEditDialog2 {
          * opened in browse mode, the Multi-Value button next to the attribute value's field is
          * disabled in that case.
          */
+    }
+
+    @Override
+    protected void okPressed() {
+        // make sure to trigger the focusLost Event before closing the dialog
+        if (tableViewer != null && tableViewer.isCellEditorActive()) {
+            tableViewer.getControl().forceFocus();
+            tableViewer.getControl().getDisplay().readAndDispatch();
+        }
+        super.okPressed();
     }
 
     @Override
@@ -135,6 +167,10 @@ public class InternationalStringDialog extends IpsPartEditDialog2 {
                     @Override
                     public void setValue(LocalizedString element, LocalizedString value) {
                         getInternationalString().add(value);
+                        ContentChangeEvent event = ContentChangeEvent.newWholeContentChangedEvent(
+                                ipsObjectPart.getIpsSrcFile());
+                        ((IpsModel)ipsObjectPart.getIpsModel())
+                                .ipsSrcFileContentHasChanged(event);
                     }
                 });
 
@@ -167,9 +203,8 @@ public class InternationalStringDialog extends IpsPartEditDialog2 {
 
         @Override
         public Object[] getElements(Object input) {
-            if (input instanceof IInternationalString) {
+            if (input instanceof IInternationalString inputString) {
                 ArrayList<LocalizedString> localizedStringInput = new ArrayList<>();
-                IInternationalString inputString = (IInternationalString)input;
                 for (ISupportedLanguage language : ipsProject.getReadOnlyProperties().getSupportedLanguages()) {
                     LocalizedString localizedString = inputString.get(language.getLocale());
                     localizedStringInput.add(localizedString);

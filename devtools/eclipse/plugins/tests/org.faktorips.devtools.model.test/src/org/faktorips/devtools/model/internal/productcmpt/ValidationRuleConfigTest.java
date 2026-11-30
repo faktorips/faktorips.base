@@ -1,9 +1,9 @@
 /*******************************************************************************
  * Copyright (c) Faktor Zehn GmbH - faktorzehn.org
- * 
+ *
  * This source code is available under the terms of the AGPL Affero General Public License version
  * 3.
- * 
+ *
  * Please see LICENSE.txt for full license terms, including the additional permissions and
  * restrictions as well as the possibility of alternative license terms.
  *******************************************************************************/
@@ -19,7 +19,11 @@ import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 import org.faktorips.abstracttest.AbstractIpsPluginTest;
+import org.faktorips.devtools.model.internal.ipsobject.IpsObjectPartContainer;
+import org.faktorips.devtools.model.ipsobject.Identifier;
 import org.faktorips.devtools.model.ipsproject.IIpsProject;
 import org.faktorips.devtools.model.pctype.IPolicyCmptType;
 import org.faktorips.devtools.model.pctype.IValidationRule;
@@ -184,6 +188,16 @@ public class ValidationRuleConfigTest extends AbstractIpsPluginTest {
         assertThat(ruleConfig.isActive(), is(true));
     }
 
+    @Test
+    public void testIdentifier_XmlAndPartAreEqual() {
+        Element el = ruleConfig.toXml(newDocument());
+
+        Identifier xmlIdentifier = Identifier.of(el, (IpsObjectPartContainer)generation, new AtomicInteger());
+        Identifier partIdentifier = Identifier.of(ruleConfig, new AtomicInteger());
+
+        assertThat(xmlIdentifier, is(partIdentifier));
+    }
+
     private IValidationRuleConfig addTemplateRuleConfig() {
         IProductCmpt template = newProductTemplate(productCmptType, "Template");
         IProductCmptGeneration templateGen = template.getProductCmptGeneration(0);
@@ -193,5 +207,4 @@ public class ValidationRuleConfigTest extends AbstractIpsPluginTest {
         ruleConfig.setTemplateValueStatus(TemplateValueStatus.INHERITED);
         return templateRuleConfig;
     }
-
 }
