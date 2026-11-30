@@ -54,7 +54,7 @@ def parseVersion() {
 }
 
 pipeline {
-    agent any
+    agent { label 'linux' }
 
     tools {
         jdk 'JDK21'
@@ -64,7 +64,6 @@ pipeline {
     environment {
         REFERENCE_JOB = 'FaktorIPS_hotfix_26.7'
         MAVEN_OPTS = '-Xmx4g'
-        DISPLAY = ':0'
     }
 
     options {
@@ -93,11 +92,13 @@ pipeline {
 
                     withMaven(publisherStrategy: 'EXPLICIT') {
                         sh "mvn -U -V -T 8 -fae -e clean install -DskipTests=true -Dmaven.skip.tests=true -pl :targets -am -Dtycho.localArtifacts=ignore"
-                        if (isAlpha) {
-                            sh "mvn -U -V -T 8 clean install site checkstyle:checkstyle -Dtycho.localArtifacts=ignore"
-                        } else {
-                            // gpg signing of artifacts for maven central
-                            sh "mvn -U -V -T 8 -P mavenCentralRelease clean install site checkstyle:checkstyle -Dtycho.localArtifacts=ignore"
+                        withXvfb {
+                            if (isAlpha) {
+                                sh "mvn -U -V -T 8 clean install site checkstyle:checkstyle -Dtycho.localArtifacts=ignore"
+                            } else {
+                                // gpg signing of artifacts for maven central
+                                sh "mvn -U -V -T 8 -P mavenCentralRelease clean install site checkstyle:checkstyle -Dtycho.localArtifacts=ignore"
+                            }
                         }
                         sh "mvn -V -T 8 -fae -e site:stage -f maven"
                     }
