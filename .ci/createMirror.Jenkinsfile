@@ -51,7 +51,7 @@ def pomString = """<?xml version="1.0" encoding="UTF-8"?>
 """
 
 pipeline {
-    agent any
+    agent { label 'linux' }
 
     parameters {
         string description: 'Eclipse Version z.B: 2024-09', name: 'eclipseVersion'

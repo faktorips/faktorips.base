@@ -1,7 +1,7 @@
 library 'f10-jenkins-library@1.1_patches'
 
 pipeline {
-    agent any
+    agent { label 'linux' }
 
     parameters {
         string description: 'Die nächste Version, z.B. 22.12.1 (-SNAPSHOT wird automatisch hinzugefügt)', name: 'NEW_VERSION'

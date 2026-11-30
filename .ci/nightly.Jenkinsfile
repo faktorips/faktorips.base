@@ -9,14 +9,10 @@ pipeline {
         maven 'maven 3.9'
     }
 
-    environment {
-        DISPLAY = ':0'
-    }
-
     stages {
         stage('Setup') {
             matrix {
-                agent any
+                agent { label 'linux' }
 
                 axes {
                     axis {
@@ -35,7 +31,9 @@ pipeline {
                             }
 
                             withMaven(publisherStrategy: 'EXPLICIT') {
-                                sh "mvn -U -V -T 8 clean verify -Dtarget-platform=eclipse-${TARGET_PLATFORM} -Drevapi.skip=true"
+                                withXvfb {
+                                    sh "mvn -U -V -T 8 clean verify -Dtarget-platform=eclipse-${TARGET_PLATFORM} -Drevapi.skip=true"
+                                }
                             }
                         }
                         post {
