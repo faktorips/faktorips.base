@@ -2,7 +2,7 @@ library 'f10-jenkins-library@1.1_patches'
 library 'maven-central-release-library@main'
 
 pipeline {
-    agent any
+    agent { label 'linux' }
 
     parameters {
         string description: 'The UUID of the deployment request', name: 'DEPLOYMENT_ID'

@@ -2,7 +2,7 @@ library 'f10-jenkins-library@1.1_patches'
 library 'fips-jenkins-library@main'
 
 pipeline {
-    agent any
+    agent { label 'linux' }
 
     tools {
         jdk 'JDK21'
@@ -12,7 +12,6 @@ pipeline {
     environment {
         MAVEN_OPTS = '-Xmx4g'
         MAVEN_REPO = '.repository'
-        DISPLAY = ':0'
         REFERENCE_JOB = 'FaktorIPS_hotfix_24.1'
     }
 
@@ -31,7 +30,9 @@ pipeline {
                 withMaven(mavenLocalRepo: "${env.MAVEN_REPO}", publisherStrategy: 'EXPLICIT') {
                     sh "mvn -U -V -fae -e clean install -f codequality-config"
                     sh "mvn -U -V -T 8 -fae -e clean install -DskipTests=true -Dmaven.skip.tests=true -pl :targets -am -Dtycho.localArtifacts=ignore"
-                    sh "mvn -U -V -T 8 -fae -e clean install site checkstyle:checkstyle -Dtycho.localArtifacts=ignore -t toolchains.xml"
+                    withXvfb {
+                        sh "mvn -U -V -T 8 -fae -e clean install site checkstyle:checkstyle -Dtycho.localArtifacts=ignore -t toolchains.xml"
+                    }
                 }
             }
         }

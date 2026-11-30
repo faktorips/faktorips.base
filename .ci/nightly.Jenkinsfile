@@ -9,14 +9,10 @@ pipeline {
         maven 'maven 3.9'
     }
 
-    environment {
-        DISPLAY = ':0'
-    }
-
     stages {
         stage('Setup') {
             matrix {
-                agent any
+                agent { label 'linux' }
 
                 axes {
                     axis {
@@ -39,7 +35,9 @@ pipeline {
                             // JDK11/JDK8 are needed for runtime modules whose java.version is still 11/1.8
                             createToolchain jdk: ['AdoptiumJDK17', 'JDK11', 'JDK8'], outputFile: 'toolchains.xml'
                             withMaven(publisherStrategy: 'EXPLICIT') {
-                                sh "mvn -U -V -T 8 clean verify -Dtarget-platform=eclipse-${TARGET_PLATFORM} -Drevapi.skip=true -t toolchains.xml"
+                                withXvfb {
+                                    sh "mvn -U -V -T 8 clean verify -Dtarget-platform=eclipse-${TARGET_PLATFORM} -Drevapi.skip=true -t toolchains.xml"
+                                }
                             }
                         }
                         post {
