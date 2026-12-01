@@ -46,7 +46,7 @@ pipeline {
 
         stage('Build Integrationtest'){
             steps {
-                build quietPeriod: 10, job: 'FaktorIPS_hotfix_25.7_Integrationtest'
+                build job: 'FaktorIPS_hotfix_25.7_Integrationtest', wait: false
             }
         }
     }
