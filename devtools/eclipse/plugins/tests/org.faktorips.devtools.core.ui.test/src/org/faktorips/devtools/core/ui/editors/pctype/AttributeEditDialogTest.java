@@ -16,13 +16,17 @@ import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.CoreMatchers.not;
 import static org.hamcrest.CoreMatchers.notNullValue;
 import static org.hamcrest.CoreMatchers.nullValue;
+import static org.hamcrest.CoreMatchers.sameInstance;
 import static org.hamcrest.MatcherAssert.assertThat;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Event;
 import org.faktorips.datatype.Datatype;
+import org.faktorips.datatype.joda.LocalDateDatatype;
 import org.faktorips.devtools.core.ui.editors.AbstractAttributeEditDialogTest;
 import org.faktorips.devtools.model.enums.IEnumType;
 import org.faktorips.devtools.model.internal.pctype.PolicyCmptType;
@@ -58,7 +62,7 @@ import org.junit.jupiter.api.Test;
  * </ul>
  */
 public class AttributeEditDialogTest extends AbstractAttributeEditDialogTest {
-
+    
     private IIpsProject ipsProject;
     private IPolicyCmptTypeAttribute attribute;
     private AttributeEditDialog dialog;
@@ -381,5 +385,144 @@ public class AttributeEditDialogTest extends AbstractAttributeEditDialogTest {
 
         assertThat(attribute.findDatatype(ipsProject), is(notNullValue()));
         assertThat(valueSetType(), is(ValueSetType.ENUM));
+    }
+
+    private Control defaultValueControl() {
+        return dialog.getDefaultValueField().getControl();
+    }
+
+    private void enableLocalDateDatatype() {
+        setProjectProperty(ipsProject, properties -> {
+            List<String> usedDatatypes = new ArrayList<>(List.of(properties.getPredefinedDatatypesUsed()));
+            usedDatatypes.add(LocalDateDatatype.DATATYPE.getName());
+            properties.setPredefinedDatatypesUsed(usedDatatypes.toArray(new String[0]));
+        });
+    }
+
+    @Test
+    public void testChangingDefaultValue_keepsDefaultValueControl() {
+        Control controlBeforeChange = defaultValueControl();
+
+        attribute.setDefaultValue("2");
+
+        assertThat(defaultValueControl(), is(sameInstance(controlBeforeChange)));
+        assertThat(controlBeforeChange.isDisposed(), is(false));
+    }
+
+    @Test
+    public void testChangingDefaultValueOfMoneyAttribute_keepsDefaultValueControl() {
+        attribute.setValueSetType(ValueSetType.UNRESTRICTED);
+        attribute.setDatatype(Datatype.MONEY.getQualifiedName());
+        Control controlBeforeChange = defaultValueControl();
+
+        attribute.setDefaultValue("1.50 EUR");
+
+        assertThat(defaultValueControl(), is(sameInstance(controlBeforeChange)));
+        assertThat(controlBeforeChange.isDisposed(), is(false));
+    }
+
+    @Test
+    public void testChangingUnrelatedProperty_keepsDefaultValueControl() {
+        Control controlBeforeChange = defaultValueControl();
+
+        attribute.setName("renamedAttribute");
+
+        assertThat(defaultValueControl(), is(sameInstance(controlBeforeChange)));
+    }
+
+    @Test
+    public void testChangingDatatype_recreatesDefaultValueControl() {
+        Control controlBeforeChange = defaultValueControl();
+
+        attribute.setDatatype(Datatype.STRING.getQualifiedName());
+
+        assertThat(defaultValueControl(), is(not(sameInstance(controlBeforeChange))));
+        assertThat(controlBeforeChange.isDisposed(), is(true));
+    }
+
+    @Test
+    public void testChangingValueSetType_recreatesDefaultValueControl() {
+        Control controlBeforeChange = defaultValueControl();
+
+        attribute.setValueSetType(ValueSetType.UNRESTRICTED);
+
+        assertThat(defaultValueControl(), is(not(sameInstance(controlBeforeChange))));
+        assertThat(controlBeforeChange.isDisposed(), is(true));
+    }
+
+    @Test
+    public void testSettingUnresolvableDatatype_keepsDisabledDefaultValueControl() {
+        Control controlBeforeChange = defaultValueControl();
+
+        attribute.setDatatype("Zahlweis");
+
+        assertThat(defaultValueControl(), is(sameInstance(controlBeforeChange)));
+        assertThat(defaultValueControl().isEnabled(), is(false));
+    }
+
+    @Test
+    public void testChangingDefaultValueOfLocalDateAttribute_keepsDefaultValueControl() {
+        enableLocalDateDatatype();
+        attribute.setValueSetType(ValueSetType.UNRESTRICTED);
+        attribute.setDatatype(LocalDateDatatype.DATATYPE.getQualifiedName());
+        assertThat(attribute.findDatatype(ipsProject), is(notNullValue()));
+        Control controlBeforeChange = defaultValueControl();
+
+        attribute.setDefaultValue("2027-01-01");
+
+        assertThat(defaultValueControl(), is(sameInstance(controlBeforeChange)));
+        assertThat(controlBeforeChange.isDisposed(), is(false));
+    }
+
+    @Test
+    public void testLeavingAndReturningToSameDatatype_keepsDefaultValueControl() {
+        Control controlBeforeChange = defaultValueControl();
+
+        attribute.setDatatype("Zahlweis");
+        attribute.setDatatype(Datatype.INTEGER.getQualifiedName());
+
+        assertThat(defaultValueControl(), is(sameInstance(controlBeforeChange)));
+        assertThat(controlBeforeChange.isDisposed(), is(false));
+        assertThat(defaultValueControl().isEnabled(), is(true));
+    }
+
+    @Test
+    public void testAddingValueToEnumValueSet_keepsDefaultValueControl() {
+        Control controlBeforeChange = defaultValueControl();
+
+        ((IEnumValueSet)attribute.getValueSet()).addValue("24");
+
+        assertThat(defaultValueControl(), is(sameInstance(controlBeforeChange)));
+        assertThat(controlBeforeChange.isDisposed(), is(false));
+    }
+
+    @Test
+    public void testReplacingValueSetByDifferentCopy_recreatesDefaultValueControl() {
+        IPolicyCmptTypeAttribute otherAttribute = attribute.getPolicyCmptType()
+                .newPolicyCmptTypeAttribute("otherAttribute");
+        otherAttribute.setDatatype(Datatype.INTEGER.getQualifiedName());
+        otherAttribute.setValueSetType(ValueSetType.UNRESTRICTED);
+        Control controlBeforeChange = defaultValueControl();
+
+        attribute.setValueSetCopy(otherAttribute.getValueSet());
+
+        assertThat(defaultValueControl(), is(not(sameInstance(controlBeforeChange))));
+        assertThat(controlBeforeChange.isDisposed(), is(true));
+    }
+
+    @Test
+    public void testReopeningDialogWithUnresolvableDatatype_createsDisabledDefaultValueControl() {
+        attribute.setDatatype("Zahlweis");
+        dialog.close();
+        dialog = null;
+        AttributeEditDialog reopenedDialog = new AttributeEditDialog(attribute, shell);
+        try {
+            reopenedDialog.create();
+
+            assertThat(reopenedDialog.getDefaultValueField(), is(notNullValue()));
+            assertThat(reopenedDialog.getDefaultValueField().getControl().isEnabled(), is(false));
+        } finally {
+            reopenedDialog.close();
+        }
     }
 }
