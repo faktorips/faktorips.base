@@ -45,6 +45,9 @@ import org.faktorips.devtools.model.internal.testcasetype.TestValueParameter;
 import org.faktorips.devtools.model.internal.type.Association;
 import org.faktorips.devtools.model.method.IBaseMethod;
 import org.faktorips.devtools.model.method.IParameter;
+import org.faktorips.devtools.model.pctype.persistence.IPersistentAssociationInfo;
+import org.faktorips.devtools.model.pctype.persistence.IPersistentAttributeInfo;
+import org.faktorips.devtools.model.pctype.persistence.IPersistentTypeInfo;
 import org.faktorips.devtools.model.productcmpt.IAttributeValue;
 import org.faktorips.devtools.model.productcmpt.IConfiguredDefault;
 import org.faktorips.devtools.model.productcmpt.IConfiguredValueSet;
@@ -64,6 +67,8 @@ import org.faktorips.devtools.model.testcasetype.TestParameterType;
 import org.faktorips.devtools.model.type.IAssociation;
 import org.faktorips.devtools.model.type.IMethod;
 import org.faktorips.devtools.model.util.XmlUtil;
+import org.faktorips.devtools.model.valueset.IValueSet;
+import org.faktorips.devtools.model.valueset.ValueSetType;
 import org.faktorips.runtime.internal.IpsStringUtils;
 import org.faktorips.runtime.internal.ValueToXmlHelper;
 import org.w3c.dom.Element;
@@ -107,6 +112,12 @@ public interface Identifier {
             case IEnumValue enumValue -> EmumValueIdentifier.of(enumValue);
             case IEnumLiteralNameAttributeValue enumLiteralNameAttributeValue -> new ByTypeIdentifier(
                     IEnumLiteralNameAttributeValue.XML_TAG);
+            case IPersistentTypeInfo persistentTypeInfo -> new ByTypeIdentifier(IPersistentTypeInfo.XML_TAG);
+            case IPersistentAttributeInfo persistentAttributeInfo -> new ByTypeIdentifier(
+                    IPersistentAttributeInfo.XML_TAG);
+            case IPersistentAssociationInfo persistentAssociationInfo -> new ByTypeIdentifier(
+                    IPersistentAssociationInfo.XML_TAG);
+            case IValueSet valueSet -> ValueSetIdentifier.of(valueSet);
             case IPartIdentifiedByIndex indexedPart -> new IndexedIdentifier(index.getAndIncrement());
             default -> getIdProviders().stream()
                     .map(idProvider -> idProvider.getIdentity(part))
@@ -141,7 +152,7 @@ public interface Identifier {
         return switch (partEl.getNodeName()) {
             case ILabel.XML_TAG_NAME -> LabelIdentifier.of(partEl);
             case IDescription.XML_TAG_NAME -> DescriptionIdentifier.of(partEl);
-            case IColumnRange.PROPERTY_NAME -> ColumnRangeIdentifier.of(partEl);
+            case IColumnRange.XML_TAG_NAME -> ColumnRangeIdentifier.of(partEl);
             case TestValue.TAG_NAME -> TestValueIdentifier.of(partEl);
             case IConfiguredDefault.TAG_NAME -> ConfiguredDefaultIdentifier.of(partEl);
             case IConfiguredValueSet.TAG_NAME -> ConfiguredValueSetIdentifier.of(partEl);
@@ -164,6 +175,9 @@ public interface Identifier {
                     .of(partEl);
             case IEnumValue.XML_TAG -> EmumValueIdentifier.of(partEl, (IEnumValueContainer)container);
             case IEnumLiteralNameAttributeValue.XML_TAG -> new ByTypeIdentifier(IEnumAttributeValue.XML_TAG);
+            case IPersistentTypeInfo.XML_TAG, IPersistentAttributeInfo.XML_TAG,
+                    IPersistentAssociationInfo.XML_TAG -> new ByTypeIdentifier(partEl.getNodeName());
+            case ValueToXmlHelper.XML_TAG_VALUE_SET -> ValueSetIdentifier.of(partEl);
             case Row.TAG_NAME, IEnumAttributeValue.XML_TAG -> new IndexedIdentifier(index.getAndIncrement());
             default -> getIdProviders().stream()
                     .map(idProvider -> idProvider.getIdentity(partEl))
@@ -223,6 +237,21 @@ public interface Identifier {
             String[] keyItemNames = itemElements.stream().map(itemElement -> getAttribute(itemElement, "name"))
                     .toArray(String[]::new);
             return new KeyIdentifier(keyItemNames);
+        }
+
+        @Override
+        public boolean equals(Object obj) {
+            return obj instanceof KeyIdentifier other && Arrays.equals(keyItemNames, other.keyItemNames);
+        }
+
+        @Override
+        public int hashCode() {
+            return Arrays.hashCode(keyItemNames);
+        }
+
+        @Override
+        public String toString() {
+            return "KeyIdentifier" + Arrays.toString(keyItemNames); //$NON-NLS-1$
         }
     }
 
@@ -531,6 +560,22 @@ public interface Identifier {
             String localeCode = getAttribute(partEl, IDescription.PROPERTY_LOCALE);
             return new DescriptionIdentifier(
                     IpsStringUtils.isNotEmpty(localeCode) ? Locale.forLanguageTag(localeCode) : null);
+        }
+    }
+
+    /**
+     * A container holds at most one value set, but the concrete {@link IValueSet} implementation
+     * depends on the {@link ValueSetType}. Including the type makes sure an existing instance is
+     * only reused while the type is unchanged.
+     */
+    record ValueSetIdentifier(ValueSetType valueSetType) implements Identifier {
+
+        static ValueSetIdentifier of(IValueSet valueSet) {
+            return new ValueSetIdentifier(valueSet.getValueSetType());
+        }
+
+        static ValueSetIdentifier of(Element partEl) {
+            return new ValueSetIdentifier(ValueSetType.findValueSetType(partEl));
         }
     }
 
