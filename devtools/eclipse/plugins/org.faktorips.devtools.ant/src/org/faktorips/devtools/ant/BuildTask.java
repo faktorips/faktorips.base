@@ -15,6 +15,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.TimeoutException;
 import java.util.stream.Collectors;
 
 import org.eclipse.core.resources.IMarker;
@@ -45,9 +46,13 @@ import org.faktorips.devtools.model.ipsproject.IIpsProject;
  */
 public class BuildTask extends AbstractIpsTask {
 
+    private static final long DEPENDENCY_RESOLUTION_TIMEOUT_MS = 5 * 60 * 1000L;
+    private static final int MAX_DEPENDENCY_REFRESH_ATTEMPTS = 3;
+
     private List<EclipseProject> eclipseProjects = new ArrayList<>();
     private boolean fullBuild = true;
     private boolean ipsOnly = false;
+    private boolean importAsMavenProject = false;
 
     public BuildTask() {
         super("BuildTask");
@@ -73,11 +78,29 @@ public class BuildTask extends AbstractIpsTask {
         this.ipsOnly = ipsOnly;
     }
 
+    public boolean isImportAsMavenProject() {
+        return importAsMavenProject;
+    }
+
+    public void setImportAsMavenProject(boolean importAsMavenProject) {
+        this.importAsMavenProject = importAsMavenProject;
+    }
+
     /**
      * Excecutes the Ant task.
      */
     @Override
-    public void executeInternal() throws Exception {
+    protected void executeInternal() throws Exception {
+        if (importAsMavenProject) {
+            try {
+                ProjectRefreshUtil.waitForDependenciesResolved(this,
+                        DEPENDENCY_RESOLUTION_TIMEOUT_MS, MAX_DEPENDENCY_REFRESH_ATTEMPTS);
+            } catch (TimeoutException e) {
+                System.out.println("ERROR: " + e.getMessage());
+                fail(e.getMessage());
+                return;
+            }
+        }
         WorkspaceJob job = new WorkspaceJob("build") {
             @Override
             public IStatus runInWorkspace(IProgressMonitor monitor) throws CoreException {
@@ -119,24 +142,10 @@ public class BuildTask extends AbstractIpsTask {
                     try {
                         if (fullBuild) {
                             System.out.println("Perform full build");
-                            if (ipsOnly) {
-                                project.build(IncrementalProjectBuilder.FULL_BUILD,
-                                        IpsBuilder.BUILDER_ID,
-                                        Collections.emptyMap(),
-                                        null);
-                            } else {
-                                project.build(IncrementalProjectBuilder.FULL_BUILD, null);
-                            }
+                            buildProject(project, IncrementalProjectBuilder.FULL_BUILD);
                         } else {
                             System.out.println("Perform incremental build");
-                            if (ipsOnly) {
-                                project.build(IncrementalProjectBuilder.INCREMENTAL_BUILD,
-                                        IpsBuilder.BUILDER_ID,
-                                        Collections.emptyMap(),
-                                        null);
-                            } else {
-                                project.build(IncrementalProjectBuilder.INCREMENTAL_BUILD, null);
-                            }
+                            buildProject(project, IncrementalProjectBuilder.INCREMENTAL_BUILD);
                         }
                     } catch (CoreException e) {
                         throw new IpsException(e);
@@ -145,12 +154,22 @@ public class BuildTask extends AbstractIpsTask {
                 } else {
                     logProblem(project, IMarker.SEVERITY_WARNING, "Unable to locate the project " + project.getName()
                             + "within the workspace. The project will be skipped.");
-
                 }
             }
         }
         return existingProjects.toArray(new IProject[existingProjects.size()]);
 
+    }
+
+    private void buildProject(IProject project, int buildType) throws CoreException {
+        if (ipsOnly) {
+            project.build(buildType,
+                    IpsBuilder.BUILDER_ID,
+                    Collections.emptyMap(),
+                    null);
+        } else {
+            project.build(buildType, null);
+        }
     }
 
     private void logProblem(IProject project, Integer severity, String text) {

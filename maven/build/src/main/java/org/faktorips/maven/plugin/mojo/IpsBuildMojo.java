@@ -21,9 +21,9 @@ import java.nio.channels.FileLock;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.text.MessageFormat;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -260,6 +260,7 @@ public class IpsBuildMojo extends AbstractMojo {
      * Kill the forked process after a certain number of seconds. If set to 0, wait forever for the
      * process, never timing out.
      */
+    @Parameter(property = "faktorips.forkedProcessTimeoutInSeconds", defaultValue = "0")
     private int forkedProcessTimeoutInSeconds;
 
     /**
@@ -592,7 +593,7 @@ public class IpsBuildMojo extends AbstractMojo {
     private void createAntScript() {
         try {
             antScriptPath = project.getBuild().getDirectory() + "/importProjects.xml";
-            Files.deleteIfExists(Paths.get(antScriptPath));
+            Files.deleteIfExists(Path.of(antScriptPath));
             FileUtils.forceMkdir(new File(project.getBuild().getDirectory()));
 
             List<String> lines = new ArrayList<>();
@@ -606,7 +607,7 @@ public class IpsBuildMojo extends AbstractMojo {
             lines.add("  </target>");
             lines.add("</project>");
 
-            Files.write(Paths.get(antScriptPath), lines, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+            Files.write(Path.of(antScriptPath), lines, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
         } catch (IOException e) {
             getLog().error("Can't create ant script in " + antScriptPath, e);
         }
@@ -651,7 +652,8 @@ public class IpsBuildMojo extends AbstractMojo {
         }
 
         lines.add(
-                "    <faktorips.build fullBuild=\"${fullBuild}\" ipsOnly=\"${build.ipsOnly}\" statusFile=\"${status.file}\">");
+                "    <faktorips.build fullBuild=\"${fullBuild}\" ipsOnly=\"${build.ipsOnly}\" importAsMavenProject=\""
+                        + importAsMavenProject + "\" statusFile=\"${status.file}\">");
         lines.add("      <EclipseProject name=\"${projectName}\" />");
         lines.add("    </faktorips.build>");
         if (exportHtml) {
@@ -686,7 +688,7 @@ public class IpsBuildMojo extends AbstractMojo {
             return upstreamProjects.stream()
                     .filter(p -> p.getPackaging().equalsIgnoreCase("jar"))
                     .filter(p -> new File(p.getBasedir().getAbsoluteFile(), "pom.xml").exists())
-                    .collect(Collectors.toList());
+                    .toList();
         }
         return List.of();
     }
@@ -715,13 +717,19 @@ public class IpsBuildMojo extends AbstractMojo {
         }
         throw new MojoExecutionException("Could not determine jdkDir");
     }
-
+    
     @Override
     public void execute() throws MojoExecutionException, MojoFailureException {
         if (skip) {
             getLog().info("skipping mojo execution");
             return;
         }
+        if (!isIpsProject()) {
+            getLog().info("Skipping Faktor-IPS build as \"" + project.getBasedir()
+                    + "\" is not a Faktor-IPS project (no .ipsproject file found).");
+            return;
+        }
+
         validate();
 
         if (work == null) {
@@ -961,18 +969,6 @@ public class IpsBuildMojo extends AbstractMojo {
     }
 
     private void executePlatform() throws MojoExecutionException, MojoFailureException {
-        // no need to clean as the IpsCleanMojo deleted the parent directory in the clean phase
-        boolean clearWorkspaceBeforeLaunch = false;
-        EclipseRunMojo eclipseRunMojo;
-
-        if (isInDebugMode() || LoggingMode.original == loggingMode) {
-            eclipseRunMojo = createOriginalEclipseRunMojo(clearWorkspaceBeforeLaunch);
-        } else {
-            eclipseRunMojo = createLoggingEclipseRunMojo(clearWorkspaceBeforeLaunch);
-        }
-
-        removeIncompatibleTychoProjectsFromContextCache();
-
         // Two-level locking: JVM-synchronized prevents OverlappingFileLockException within one
         // JVM; FileLock blocks separate OS processes from sharing the same workspace concurrently.
         File lockFile = WorkingDirectory.lockFileFor(work);
@@ -981,7 +977,27 @@ public class IpsBuildMojo extends AbstractMojo {
             try (FileChannel lockChannel = FileChannel.open(lockFile.toPath(),
                     StandardOpenOption.CREATE, StandardOpenOption.WRITE);
                     FileLock ignored = lockChannel.lock()) {
-                eclipseRunMojo.execute();
+                Path sentinel = WorkingDirectory.sentinelFileFor(work).toPath();
+                boolean clearWorkspaceBeforeLaunch = Files.exists(sentinel);
+                if (clearWorkspaceBeforeLaunch) {
+                    getLog().warn("The previous Faktor-IPS build was killed before it could finish. "
+                            + "Discarding its workspace to avoid building against inconsistent metadata.");
+                }
+                EclipseRunMojo eclipseRunMojo;
+                if (isInDebugMode() || LoggingMode.original == loggingMode) {
+                    eclipseRunMojo = createOriginalEclipseRunMojo(clearWorkspaceBeforeLaunch);
+                } else {
+                    eclipseRunMojo = createLoggingEclipseRunMojo(clearWorkspaceBeforeLaunch);
+                }
+
+                removeIncompatibleTychoProjectsFromContextCache();
+
+                Files.writeString(sentinel, project.getId() + " started at " + Instant.now());
+                try {
+                    eclipseRunMojo.execute();
+                } finally {
+                    Files.deleteIfExists(sentinel);
+                }
             } catch (MojoExecutionException | MojoFailureException e) {
                 throw e;
             } catch (IOException e) {
@@ -1080,7 +1096,7 @@ public class IpsBuildMojo extends AbstractMojo {
 
         // add path to localRepository to user settings if maven.repo.local is set
         if (localRepository != null) {
-            if (!Paths.get(localRepository).isAbsolute()) {
+            if (!Path.of(localRepository).isAbsolute()) {
                 localRepository = separatorsToSystem(
                         session.getSystemProperties().get("user.dir") + "\\" + localRepository)
                                 .replace("\\", "\\\\");
@@ -1103,7 +1119,7 @@ public class IpsBuildMojo extends AbstractMojo {
                             + "<\\/localRepository>");
                 }
 
-                Files.writeString(Paths.get(copyUserSettingsPath), userSettings, StandardOpenOption.CREATE,
+                Files.writeString(Path.of(copyUserSettingsPath), userSettings, StandardOpenOption.CREATE,
                         StandardOpenOption.WRITE);
 
                 userSettingsPath = copyUserSettingsPath;
@@ -1238,7 +1254,7 @@ public class IpsBuildMojo extends AbstractMojo {
                 List<String> loggingOptions = IOUtils.readLines(getClass().getResourceAsStream("/debug_trace"),
                         StandardCharsets.UTF_8);
 
-                Files.write(Paths.get(path), loggingOptions, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+                Files.write(Path.of(path), loggingOptions, StandardOpenOption.CREATE, StandardOpenOption.WRITE);
 
                 return path;
             } catch (IOException e) {
@@ -1264,5 +1280,9 @@ public class IpsBuildMojo extends AbstractMojo {
     @Override
     public String toString() {
         return getClass().getSimpleName() + " building " + project;
+    }
+
+    private boolean isIpsProject() {
+        return new File(project.getBasedir(), ".ipsproject").exists();
     }
 }

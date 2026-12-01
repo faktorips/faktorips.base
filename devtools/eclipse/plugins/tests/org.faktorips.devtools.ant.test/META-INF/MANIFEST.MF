@@ -15,4 +15,5 @@ Import-Package: org.faktorips.abstracttest,
  org.faktorips.devtools.model,
  org.faktorips.devtools.model.ipsobject,
  org.faktorips.devtools.model.ipsproject,
- org.junit
+ org.junit,
+ org.junit.function
