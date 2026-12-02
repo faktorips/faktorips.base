@@ -18,13 +18,19 @@ import static org.hamcrest.CoreMatchers.notNullValue;
 import static org.hamcrest.CoreMatchers.nullValue;
 import static org.hamcrest.CoreMatchers.sameInstance;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
+import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.widgets.Shell;
 import org.faktorips.datatype.Datatype;
 import org.faktorips.datatype.joda.LocalDateDatatype;
 import org.faktorips.devtools.core.ui.editors.AbstractAttributeEditDialogTest;
@@ -62,7 +68,7 @@ import org.junit.jupiter.api.Test;
  * </ul>
  */
 public class AttributeEditDialogTest extends AbstractAttributeEditDialogTest {
-    
+
     private IIpsProject ipsProject;
     private IPolicyCmptTypeAttribute attribute;
     private AttributeEditDialog dialog;
@@ -523,6 +529,85 @@ public class AttributeEditDialogTest extends AbstractAttributeEditDialogTest {
             assertThat(reopenedDialog.getDefaultValueField().getControl().isEnabled(), is(false));
         } finally {
             reopenedDialog.close();
+        }
+    }
+
+    /**
+     * Gives the default value field the focus. The tests relying on this skip themselves when the
+     * environment does not grant focus to the opened shell (see
+     * {@link #createDialogWhileEditingDatatype()} for why this cannot be taken for granted).
+     */
+    private void focusDefaultValueField() {
+        dialog.getShell().open();
+        defaultValueControl().setFocus();
+        assumeTrue(defaultValueControl().isFocusControl(), "the environment grants no focus to the dialog");
+    }
+
+    private Label findVisibleLabel(Composite composite) {
+        for (Control child : composite.getChildren()) {
+            if (child instanceof Label label && label.isVisible()) {
+                return label;
+            }
+            if (child instanceof Composite childComposite) {
+                Label found = findVisibleLabel(childComposite);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
+    private void mouseDownOn(Control control) {
+        control.notifyListeners(SWT.MouseDown, new Event());
+    }
+
+    @Test
+    public void testClickOnBackground_releasesFocusOfDefaultValueField() {
+        focusDefaultValueField();
+        Label label = findVisibleLabel(dialog.getShell());
+        assertThat(label, is(notNullValue()));
+
+        mouseDownOn(label);
+
+        assertThat(defaultValueControl().isFocusControl(), is(false));
+    }
+
+    @Test
+    public void testClickOnInputField_keepsFocusOfDefaultValueField() {
+        focusDefaultValueField();
+
+        mouseDownOn(defaultValueControl());
+
+        assertThat(defaultValueControl().isFocusControl(), is(true));
+    }
+
+    @Test
+    public void testClickOnBackgroundOfOtherShell_keepsFocusOfDefaultValueField() {
+        focusDefaultValueField();
+        Shell otherShell = new Shell(Display.getCurrent());
+        try {
+            Label otherLabel = new Label(otherShell, SWT.NONE);
+
+            mouseDownOn(otherLabel);
+
+            assertThat(defaultValueControl().isFocusControl(), is(true));
+        } finally {
+            otherShell.dispose();
+        }
+    }
+
+    @Test
+    public void testClickOnBackgroundAfterClosingDialog_isIgnored() {
+        Shell otherShell = new Shell(Display.getCurrent());
+        try {
+            Label otherLabel = new Label(otherShell, SWT.NONE);
+            dialog.close();
+            dialog = null;
+
+            assertDoesNotThrow(() -> mouseDownOn(otherLabel));
+        } finally {
+            otherShell.dispose();
         }
     }
 }

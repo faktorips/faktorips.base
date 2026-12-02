@@ -28,9 +28,12 @@ import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Group;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Link;
+import org.eclipse.swt.widgets.Listener;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.TabFolder;
 import org.eclipse.swt.widgets.TabItem;
@@ -103,7 +106,7 @@ import org.faktorips.util.memento.Memento;
  * @author Jan Ortmann
  */
 public class AttributeEditDialog extends IpsPartEditDialog2 {
-    
+
     /** the attribute being edited. */
     private final IPolicyCmptTypeAttribute attribute;
 
@@ -200,6 +203,7 @@ public class AttributeEditDialog extends IpsPartEditDialog2 {
     @Override
     protected Composite createWorkAreaThis(Composite parent) {
         tabFolder = (TabFolder)parent;
+        registerFocusReleaseOnBackgroundClick(parent);
 
         TabItem page = new TabItem(tabFolder, SWT.NONE);
         page.setText(Messages.AttributeEditDialog_propertiesTitle);
@@ -1053,6 +1057,39 @@ public class AttributeEditDialog extends IpsPartEditDialog2 {
         getToolkit().setDataChangeable(scaleField.getControl(), hasDecimalPlaces);
         getToolkit().setDataChangeable(sizeField.getControl(), hasLength);
         getToolkit().setDataChangeable(temporalMappingField.getControl(), needsTemporalType);
+    }
+
+    /**
+     * Releases the focus of an input field when the user clicks on the dialog's background.
+     * <p>
+     * A display filter is used deliberately: a mouse down on a {@link Label} or a plain
+     * {@link Composite} is not propagated to its parents, and many of the dialog's controls (for
+     * example the default value field and the value set editing area) are disposed and recreated
+     * when the datatype or the value set type changes. Listeners attached to the existing controls
+     * would therefore miss exactly the controls the user interacts with. The filter ignores every
+     * event outside this dialog's shell and is removed together with the dialog's work area.
+     */
+    private void registerFocusReleaseOnBackgroundClick(Composite parent) {
+        final Display display = parent.getDisplay();
+        final Listener mouseDownFilter = this::releaseFocusOnBackgroundClick;
+        display.addFilter(SWT.MouseDown, mouseDownFilter);
+        parent.addDisposeListener(event -> display.removeFilter(SWT.MouseDown, mouseDownFilter));
+    }
+
+    void releaseFocusOnBackgroundClick(Event event) {
+        if (!(event.widget instanceof Control clicked) || clicked.isDisposed() || !isBackground(clicked)
+                || clicked.getShell() != tabFolder.getShell()) {
+            return;
+        }
+        Control target = clicked;
+        while (target != null && !target.forceFocus()) {
+            target = target.getParent();
+        }
+    }
+
+    private static boolean isBackground(Control control) {
+        return control instanceof Label || control instanceof Group
+                || control.getClass() == Composite.class;
     }
 
     @Override
