@@ -106,7 +106,7 @@
                                         <url>https://update.faktorzehn.org/faktorips/v${major}_${minor}</url>
                                     </repository>
                                     <outputLocation>${project.basedir}/org.faktorips.p2repository/target/composite-out/v${major}_${minor}</outputLocation>
-                                    <repositoryName>Faktor-IPS ${major}.${minor} Updates</repositoryName>
+                                    <repositoryName>${p2.composite.name}</repositoryName>
                                     <childrenToAdd>
                                         <child>./${release.version}</child>
                                     </childrenToAdd>
@@ -137,7 +137,7 @@
                                         <url>https://update.faktorzehn.org/faktorips/all</url>
                                     </repository>
                                     <outputLocation>${project.basedir}/org.faktorips.p2repository/target/composite-out/all</outputLocation>
-                                    <repositoryName>Faktor-IPS all Versions and Addons</repositoryName>
+                                    <repositoryName>${p2.composite.name}</repositoryName>
                                     <childrenToAdd>
                                         <child>../v${major}_${minor}</child>
                                     </childrenToAdd>
