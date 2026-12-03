@@ -25,6 +25,8 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 import org.eclipse.jface.action.Action;
@@ -1324,7 +1326,9 @@ public class TestCaseTypeSection extends IpsSection {
         updateDetailButtonStatus(null);
         Collection<AttributeDetails> allAttributeDetails = objectCache.getAllAttributeDetails();
         for (AttributeDetails details : allAttributeDetails) {
-            toolkit.setEnabled(details.attributesPolicyCmptType, false);
+            if (details != null) {
+                toolkit.setEnabled(details.attributesPolicyCmptType, false);
+            }
         }
     }
 
@@ -1388,7 +1392,7 @@ public class TestCaseTypeSection extends IpsSection {
             if (event.getSelection() instanceof IStructuredSelection selection) {
                 Object firstElement = selection.getFirstElement();
                 if (firstElement instanceof ITestAttribute testAttribute) {
-                    currSelectedDetailObject = updateTestAttribute(testAttribute);
+                    currSelectedDetailObject = updateTestAttributeOrKeep(testAttribute);
                     updateDetailButtonStatus(testAttribute);
                     selectSection(objectCache.getSection(testAttribute));
                     AttributeDetails attributeDetails = objectCache
@@ -1557,8 +1561,10 @@ public class TestCaseTypeSection extends IpsSection {
         if (withFocusChange) {
             // select the corresponding object in the tree
             ITestParameter testParam = updateTestParam(getRootSectionObject(currSelectedDetailObject));
-            treeViewer.setSelection(new StructuredSelection(testParam));
-            updateTreeButtonStatus(testParam);
+            if (testParam != null) {
+                treeViewer.setSelection(new StructuredSelection(testParam));
+                updateTreeButtonStatus(testParam);
+            }
         }
     }
 
@@ -2007,7 +2013,7 @@ public class TestCaseTypeSection extends IpsSection {
         int[] movedAttributesIndexes = testPolicyCmptTypeParameter.moveTestAttributes(selectedAttributesIndexes, up);
         ITestAttribute updateAttribute = testAttribute;
 
-        IIpsElement newTestParam = updateTestAttribute(testAttribute);
+        IIpsElement newTestParam = updateTestAttributeOrKeep(testAttribute);
         IIpsElement newParent = newTestParam.getParent();
         // Yes reference not equals
         if (testPolicyCmptTypeParameter != newParent) {
@@ -2337,14 +2343,29 @@ public class TestCaseTypeSection extends IpsSection {
 
     private ITestAttribute updateTestAttribute(ITestAttribute testAttribute) {
         ITestAttribute updatedTestAttribute = getUpdatedIpsElement(testAttribute);
-        var indx = objectCache.getIdxFromAttribute(testAttribute);
-        objectCache.putAttributeIdx(updatedTestAttribute, indx);
+        if (updatedTestAttribute != null) {
+            Integer indx = objectCache.getIdxFromAttribute(testAttribute);
+            if (indx != null) {
+                objectCache.putAttributeIdx(updatedTestAttribute, indx);
+            }
+        }
 
         return updatedTestAttribute;
     }
 
+    /**
+     * Same as {@link #updateTestAttribute(ITestAttribute)}, but returns the given attribute if no
+     * current instance can be found, so that the selection never becomes <code>null</code>.
+     */
+    private ITestAttribute updateTestAttributeOrKeep(ITestAttribute testAttribute) {
+        return Objects.requireNonNullElse(updateTestAttribute(testAttribute), testAttribute);
+    }
+
     private ITestParameter updateTestParam(ITestParameter testParam) {
-        ITestParameter updatedIpsElement = getUpdatedIpsElement(testParam);
+        if (testParam == null) {
+            return null;
+        }
+        ITestParameter updatedIpsElement = Objects.requireNonNullElse(getUpdatedIpsElement(testParam), testParam);
         if (updatedIpsElement instanceof ITestPolicyCmptTypeParameter updatedTestParameter) {
             objectCache.getAllSectionButtons().forEach(sb -> {
                 if (sb.testParameter == testParam) {
@@ -2352,25 +2373,62 @@ public class TestCaseTypeSection extends IpsSection {
                 }
             });
             var value = objectCache.getAttributeDetails(testParam);
-            objectCache.putAttributeDetails(updatedTestParameter, value);
+            if (value != null) {
+                objectCache.putAttributeDetails(updatedTestParameter, value);
+            }
         }
         return updatedIpsElement;
     }
 
+    /**
+     * Returns the instance of the given element that is currently part of the
+     * {@link #testCaseType}. The UI may still hold outdated instances, for example after the model
+     * was reinitialized from XML. The elements are matched level by level, first by identity, then
+     * by id and finally by name. This way an element that was renamed is still found as long as its
+     * instance or id is unchanged. The id is not stored in the saved file, so the name is the only
+     * fallback after the file was read again.
+     *
+     * @return the current instance or <code>null</code> if the element is <code>null</code>, is not
+     *             part of the test case type or no longer exists
+     */
     private <R extends IIpsElement> R getUpdatedIpsElement(R ipsElement) {
-        Deque<String> path = new LinkedList<>();
+        if (ipsElement == null) {
+            return null;
+        }
+        Deque<IIpsElement> path = new LinkedList<>();
         IIpsElement e = ipsElement;
-        while (e != testCaseType) {
-            path.addFirst(e.getName());
+        while (e != null && e != testCaseType) {
+            path.addFirst(e);
             e = e.getParent();
         }
+        if (e == null) {
+            return null;
+        }
         while (!path.isEmpty() && e != null) {
-            String name = path.poll();
-            e = Arrays.stream(e.getChildren())
-                    .filter(c -> name.equals(c.getName()))
-                    .findFirst().orElse(null);
+            e = findCurrentChild(e, path.poll());
         }
         return castTo(e);
+    }
+
+    private IIpsElement findCurrentChild(IIpsElement currentParent, IIpsElement outdatedChild) {
+        List<IIpsElement> children = Arrays.asList(currentParent.getChildren());
+        return children.stream().filter(c -> c == outdatedChild).findFirst()
+                .or(() -> findChildWithSameId(children, outdatedChild))
+                .or(() -> findChildWithSameName(children, outdatedChild))
+                .orElse(null);
+    }
+
+    private Optional<IIpsElement> findChildWithSameId(List<IIpsElement> children, IIpsElement outdatedChild) {
+        if (outdatedChild instanceof IIpsObjectPart outdatedPart && outdatedPart.getId() != null) {
+            return children.stream()
+                    .filter(c -> c instanceof IIpsObjectPart part && outdatedPart.getId().equals(part.getId()))
+                    .findFirst();
+        }
+        return Optional.empty();
+    }
+
+    private Optional<IIpsElement> findChildWithSameName(List<IIpsElement> children, IIpsElement outdatedChild) {
+        return children.stream().filter(c -> Objects.equals(c.getName(), outdatedChild.getName())).findFirst();
     }
 
     @SuppressWarnings("unchecked")
