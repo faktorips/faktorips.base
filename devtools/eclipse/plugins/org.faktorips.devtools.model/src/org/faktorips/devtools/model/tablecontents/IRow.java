@@ -10,9 +10,9 @@
 
 package org.faktorips.devtools.model.tablecontents;
 
-import org.faktorips.devtools.model.ipsobject.IIpsObjectPart;
+import org.faktorips.devtools.model.ipsobject.IPartIdentifiedByIndex;
 
-public interface IRow extends IIpsObjectPart {
+public interface IRow extends IPartIdentifiedByIndex {
 
     /**
      * Value-Property.

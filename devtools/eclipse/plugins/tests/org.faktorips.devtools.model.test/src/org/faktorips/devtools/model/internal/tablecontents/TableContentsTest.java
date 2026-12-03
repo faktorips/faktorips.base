@@ -17,6 +17,7 @@ import static org.hamcrest.CoreMatchers.hasItem;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.CoreMatchers.not;
 import static org.hamcrest.CoreMatchers.notNullValue;
+import static org.hamcrest.CoreMatchers.sameInstance;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -746,5 +747,24 @@ public class TableContentsTest extends AbstractDependencyTest {
         assertNotNull(row2.getId());
         // check that a new UUID is created for each row
         assertThat(row1.getId(), is(not(row2.getId())));
+    }
+
+    @Test
+    public void testInitFromXml_KeepsRowsOfSameTable() {
+        structure.newColumn();
+        table.setTableStructure(structure.getQualifiedName());
+        table.newColumn("", "");
+        ITableRows tableRows = table.getTableRows();
+        IRow row1 = tableRows.newRow();
+        IRow row2 = tableRows.newRow();
+        row1.setValue(0, "a");
+        row2.setValue(0, "b");
+        Element element = table.toXml(newDocument());
+
+        table.initFromXml(element);
+
+        assertThat(table.getTableRows(), is(sameInstance(tableRows)));
+        assertThat(table.getTableRows().getRows()[0], is(sameInstance(row1)));
+        assertThat(table.getTableRows().getRows()[1], is(sameInstance(row2)));
     }
 }
