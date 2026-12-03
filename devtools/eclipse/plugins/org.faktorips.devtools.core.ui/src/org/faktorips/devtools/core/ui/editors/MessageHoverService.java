@@ -1,9 +1,9 @@
 /*******************************************************************************
  * Copyright (c) Faktor Zehn GmbH - faktorzehn.org
- * 
+ *
  * This source code is available under the terms of the AGPL Affero General Public License version
  * 3.
- * 
+ *
  * Please see LICENSE.txt for full license terms, including the additional permissions and
  * restrictions as well as the possibility of alternative license terms.
  *******************************************************************************/
@@ -60,11 +60,20 @@ public abstract class MessageHoverService {
 
     /**
      * Returns the Element of user-data represented by the control at the given position
-     * 
+     *
      * @param point The position on the screen the element has to be returned from
      * @return The element at the given position or <code>null</code> if no element is there.
      */
     protected abstract Object getElementAt(Point point);
+
+    /**
+     * Returns the remaining space between the right edge of the given monitor area and the right
+     * edge of a hover starting at <code>shellX</code> with the given width. A negative value means
+     * the hover does not fit and by how many pixels it overflows.
+     */
+    static int computeOverflow(Rectangle monitorArea, int shellX, int hoverWidth) {
+        return monitorArea.x + monitorArea.width - shellX - hoverWidth;
+    }
 
     /**
      * @param point The position on the screen the bounds for the representation of the user-data is
@@ -125,10 +134,10 @@ public abstract class MessageHoverService {
             hover.setText(text);
             hover.setLocation(hoverPos);
 
-            // fix the position if hover couldn't be displayed completly on the display
+            // fix the position if hover couldn't be displayed completely on the monitor
             Point extent = hover.getExtent();
-            Rectangle displayBounds = viewerControl.getDisplay().getBounds();
-            int correctedPos = displayBounds.width - hoverPos.x - extent.x;
+            Rectangle monitorArea = getMonitorArea();
+            int correctedPos = computeOverflow(monitorArea, hover.getShellX(hoverPos), extent.x);
             if (correctedPos < 0) {
                 hoverPos.x = hoverPos.x + correctedPos - hover.getDefaultOffsetOfArrow();
                 hover.setVisible(false);
@@ -141,6 +150,13 @@ public abstract class MessageHoverService {
 
             hover.setVisible(true);
 
+        }
+
+        /**
+         * Returns the client area (without task bar) of the monitor the viewer control is shown on.
+         */
+        private Rectangle getMonitorArea() {
+            return viewerControl.getMonitor().getClientArea();
         }
 
         private void hideHover() {
@@ -265,7 +281,14 @@ public abstract class MessageHoverService {
 
         void setLocation(Point position) {
             int height = getExtent().y;
-            fHoverShell.setLocation(position.x + (10 + hw / 2), position.y - height - 5);
+            fHoverShell.setLocation(getShellX(position), position.y - height - 5);
+        }
+
+        /**
+         * Returns the x coordinate the hover shell gets for the given display relative position.
+         */
+        int getShellX(Point position) {
+            return position.x + (10 + hw / 2);
         }
 
         Point getExtent() {
