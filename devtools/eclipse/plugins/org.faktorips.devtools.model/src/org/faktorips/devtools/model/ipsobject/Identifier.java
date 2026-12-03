@@ -24,6 +24,7 @@ import org.faktorips.devtools.model.IIpsModelExtensions;
 import org.faktorips.devtools.model.enums.IEnumAttribute;
 import org.faktorips.devtools.model.enums.IEnumAttributeValue;
 import org.faktorips.devtools.model.enums.IEnumLiteralNameAttributeValue;
+import org.faktorips.devtools.model.enums.IEnumType;
 import org.faktorips.devtools.model.enums.IEnumValue;
 import org.faktorips.devtools.model.enums.IEnumValueContainer;
 import org.faktorips.devtools.model.internal.enums.EnumType;
@@ -42,6 +43,7 @@ import org.faktorips.devtools.model.internal.testcasetype.TestPolicyCmptTypePara
 import org.faktorips.devtools.model.internal.testcasetype.TestRuleParameter;
 import org.faktorips.devtools.model.internal.testcasetype.TestValueParameter;
 import org.faktorips.devtools.model.internal.type.Association;
+import org.faktorips.devtools.model.ipsproject.IIpsProject;
 import org.faktorips.devtools.model.method.IBaseMethod;
 import org.faktorips.devtools.model.method.IParameter;
 import org.faktorips.devtools.model.pctype.persistence.IPersistentAssociationInfo;
@@ -54,7 +56,9 @@ import org.faktorips.devtools.model.productcmpt.IExpression;
 import org.faktorips.devtools.model.productcmpt.IFormula;
 import org.faktorips.devtools.model.productcmpt.IProductCmptLink;
 import org.faktorips.devtools.model.productcmpt.ITableContentUsage;
+import org.faktorips.devtools.model.productcmpt.IValidationRuleConfig;
 import org.faktorips.devtools.model.productcmpttype.ITableStructureUsage;
+import org.faktorips.devtools.model.tablecontents.ITableRows;
 import org.faktorips.devtools.model.tablestructure.ColumnRangeType;
 import org.faktorips.devtools.model.tablestructure.IColumnRange;
 import org.faktorips.devtools.model.tablestructure.IKey;
@@ -166,6 +170,12 @@ public interface Identifier {
         if (part instanceof IValueSet valueSet) {
             return ValueSetIdentifier.of(valueSet);
         }
+        if (part instanceof ITableRows) {
+            return new ByTypeIdentifier(ITableRows.TAG_NAME);
+        }
+        if (part instanceof IValidationRuleConfig ruleConfig) {
+            return new NamedIdentifier(ruleConfig.getName());
+        }
         if (part instanceof IPartIdentifiedByIndex indexedPart) {
             return new IndexedIdentifier(index.getAndIncrement());
         }
@@ -227,10 +237,13 @@ public interface Identifier {
             case TestPolicyCmptTypeParameter.TAG_NAME, TestRuleParameter.TAG_NAME, TestValueParameter.TAG_NAME -> TestParameterIdentifier
                     .of(partEl);
             case IEnumValue.XML_TAG -> EmumValueIdentifier.of(partEl, (IEnumValueContainer)container);
-            case IEnumLiteralNameAttributeValue.XML_TAG -> new ByTypeIdentifier(IEnumAttributeValue.XML_TAG);
+            case IEnumLiteralNameAttributeValue.XML_TAG -> new ByTypeIdentifier(IEnumLiteralNameAttributeValue.XML_TAG);
             case IPersistentTypeInfo.XML_TAG, IPersistentAttributeInfo.XML_TAG,
                     IPersistentAssociationInfo.XML_TAG -> new ByTypeIdentifier(partEl.getNodeName());
             case ValueToXmlHelper.XML_TAG_VALUE_SET -> ValueSetIdentifier.of(partEl);
+            case ITableRows.TAG_NAME -> new ByTypeIdentifier(ITableRows.TAG_NAME);
+            case IValidationRuleConfig.TAG_NAME -> new NamedIdentifier(
+                    getAttribute(partEl, IValidationRuleConfig.TAG_NAME_RULE_NAME));
             case Row.TAG_NAME, IEnumAttributeValue.XML_TAG -> new IndexedIdentifier(index.getAndIncrement());
             default -> getIdProviders().stream()
                     .map(idProvider -> idProvider.getIdentity(partEl))
@@ -324,7 +337,7 @@ public interface Identifier {
 
         private static Optional<IEnumAttribute> findIdAttribute(IEnumValueContainer enumValueContainer) {
             return enumValueContainer.findEnumType(enumValueContainer.getIpsProject())
-                    .getEnumAttributes(false).stream()
+                    .getEnumAttributesIncludeSupertypeCopies(false).stream()
                     .filter(a -> a.findIsIdentifier(enumValueContainer.getIpsProject()))
                     .findFirst();
         }
@@ -332,7 +345,7 @@ public interface Identifier {
         static Identifier of(Element partEl, IEnumValueContainer enumValueContainer) {
             int indexOfIdAttribute;
             if (enumValueContainer instanceof EnumType enumType) {
-                indexOfIdAttribute = findIdAttributeIndex(partEl);
+                indexOfIdAttribute = findIdAttributeIndex(partEl, enumType);
             } else {
                 indexOfIdAttribute = findIdAttribute(enumValueContainer)
                         .map(idAttribute -> enumValueContainer.findEnumType(enumValueContainer.getIpsProject())
@@ -347,16 +360,33 @@ public interface Identifier {
             return new EmumValueIdentifier(idAttributeValue);
         }
 
-        private static int findIdAttributeIndex(Element partEl) {
+        private static int findIdAttributeIndex(Element partEl, EnumType enumType) {
             Node enumTypeNode = partEl.getParentNode();
             List<Element> attributeElements = org.faktorips.runtime.internal.XmlUtil.getChildElements(enumTypeNode,
                     IEnumAttribute.XML_TAG);
             for (int i = 0; i < attributeElements.size(); i++) {
-                if (XmlUtil.getBooleanAttributeOrFalse(attributeElements.get(i), IEnumAttribute.PROPERTY_IDENTIFIER)) {
+                if (isIdentifier(attributeElements.get(i), enumType)) {
                     return i;
                 }
             }
             return -1;
+        }
+
+        private static boolean isIdentifier(Element attributeElement, EnumType enumType) {
+            if (XmlUtil.getBooleanAttributeOrFalse(attributeElement, IEnumAttribute.PROPERTY_IDENTIFIER)) {
+                return true;
+            }
+            // an inherited attribute does not necessarily repeat the flag, it is defined by the super type
+            if (XmlUtil.getBooleanAttributeOrFalse(attributeElement, IEnumAttribute.PROPERTY_INHERITED)) {
+                IIpsProject ipsProject = enumType.getIpsProject();
+                IEnumType superType = enumType.findSuperEnumType(ipsProject);
+                if (superType != null) {
+                    IEnumAttribute superAttribute = superType.findEnumAttributeIncludeSupertypeOriginals(ipsProject,
+                            attributeElement.getAttribute(IIpsElement.PROPERTY_NAME));
+                    return superAttribute != null && superAttribute.findIsIdentifier(ipsProject);
+                }
+            }
+            return false;
         }
     }
 
