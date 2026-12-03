@@ -14,6 +14,7 @@ import static org.hamcrest.CoreMatchers.hasItem;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.CoreMatchers.notNullValue;
 import static org.hamcrest.CoreMatchers.nullValue;
+import static org.hamcrest.CoreMatchers.sameInstance;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.Assert.fail;
 
@@ -1497,6 +1498,38 @@ public class EnumTypeTest extends AbstractIpsEnumPluginTest {
         public void contentsChanged(ContentChangeEvent event) {
             counter++;
         }
+    }
+
+    @Test
+    public void testInitFromXml_KeepsEnumValuesWithInheritedIdentifierAttribute() throws ParserConfigurationException {
+        IEnumType subEnumType = newEnumType(ipsProject, "SubEnumType");
+        subEnumType.setSuperEnumType(genderEnumType.getQualifiedName());
+        subEnumType.inheritEnumAttributes(List.of(genderEnumAttributeId, genderEnumAttributeName));
+        // as saved in the file: the flag is only defined by the super type
+        subEnumType.getEnumAttributeIncludeSupertypeCopies(GENDER_ENUM_ATTRIBUTE_ID_NAME).setIdentifier(false);
+        IEnumValue enumValue = subEnumType.newEnumValue();
+        enumValue.getEnumAttributeValues().get(0).setValue(ValueFactory.createStringValue("id1"));
+        IEnumAttributeValue attributeValue = enumValue.getEnumAttributeValues().get(1);
+        Element xmlElement = subEnumType.toXml(createXmlDocument(IEnumType.XML_TAG));
+
+        subEnumType.initFromXml(xmlElement);
+
+        assertThat(subEnumType.getEnumValues().size(), is(1));
+        assertThat(subEnumType.getEnumValues().get(0), is(sameInstance(enumValue)));
+        assertThat(subEnumType.getEnumValues().get(0).getEnumAttributeValues().get(1),
+                is(sameInstance(attributeValue)));
+    }
+
+    @Test
+    public void testInitFromXml_KeepsEnumValuesWithOwnIdentifierAttribute() throws ParserConfigurationException {
+        IEnumValue enumValue = genderEnumType.newEnumValue();
+        enumValue.getEnumAttributeValues().get(0).setValue(ValueFactory.createStringValue("id1"));
+        Element xmlElement = genderEnumType.toXml(createXmlDocument(IEnumType.XML_TAG));
+
+        genderEnumType.initFromXml(xmlElement);
+
+        assertThat(genderEnumType.getEnumValues().size(), is(1));
+        assertThat(genderEnumType.getEnumValues().get(0), is(sameInstance(enumValue)));
     }
 
 }
