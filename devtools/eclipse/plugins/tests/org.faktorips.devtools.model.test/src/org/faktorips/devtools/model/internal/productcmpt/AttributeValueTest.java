@@ -30,6 +30,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.faktorips.abstracttest.AbstractIpsPluginTest;
 import org.faktorips.datatype.Datatype;
 import org.faktorips.devtools.model.IValidationMsgCodesForInvalidValues;
+import org.faktorips.devtools.model.internal.IpsModel;
+import org.faktorips.devtools.model.internal.ipsobject.IpsSrcFileContent;
 import org.faktorips.devtools.model.internal.value.StringValue;
 import org.faktorips.devtools.model.ipsobject.ILabel;
 import org.faktorips.devtools.model.ipsproject.IIpsProject;
@@ -81,6 +83,44 @@ public class AttributeValueTest extends AbstractIpsPluginTest {
         productCmpt = newProductCmpt(productCmptType, "ProductA");
         generation = productCmpt.getProductCmptGeneration(0);
         attributeValue = generation.newAttributeValue(attribute);
+    }
+
+    /**
+     * FIPS-16012: After a save the cached content can have its modification stamp invalidated
+     * (IpsModel#releaseInCache, e.g. after a refresh of the project). Changing the value must not
+     * trigger a reload from disk before the content is marked as modified, as that would silently
+     * discard the change.
+     */
+    @Test
+    public void testSetValue_ContentStampInvalidatedWhileNotDirty_KeepsValue() {
+        ISingleValueHolder valueHolder = (ISingleValueHolder)attributeValue.getValueHolder();
+        valueHolder.setValue(new StringValue("1"));
+        productCmpt.getIpsSrcFile().save(null);
+        IpsModel ipsModel = (IpsModel)productCmpt.getIpsModel();
+        IpsSrcFileContent content = ipsModel.getIpsSrcFileContent(productCmpt.getIpsSrcFile());
+        // IpsModel#INVALID_MOD_STAMP
+        content.setModificationStamp(-42);
+
+        valueHolder.setValue(new StringValue("2"));
+
+        assertThat(valueHolder.getValue().getContentAsString(), is("2"));
+        assertThat(content.isModified(), is(true));
+        assertThat(content.getModificationStamp(), is(-42L));
+    }
+
+    @Test
+    public void testSetValue_ContentStampInvalidatedWhileNotDirty_ValueSurvivesLookup() {
+        ISingleValueHolder valueHolder = (ISingleValueHolder)attributeValue.getValueHolder();
+        valueHolder.setValue(new StringValue("1"));
+        productCmpt.getIpsSrcFile().save(null);
+        IpsModel ipsModel = (IpsModel)productCmpt.getIpsModel();
+        ipsModel.getIpsSrcFileContent(productCmpt.getIpsSrcFile()).setModificationStamp(-42);
+
+        valueHolder.setValue(new StringValue("2"));
+
+        IProductCmpt lookedUp = (IProductCmpt)productCmpt.getIpsSrcFile().getIpsObject();
+        IAttributeValue lookedUpValue = lookedUp.getProductCmptGeneration(0).getAttributeValue(attribute.getName());
+        assertThat(((ISingleValueHolder)lookedUpValue.getValueHolder()).getValue().getContentAsString(), is("2"));
     }
 
     @Test

@@ -1171,6 +1171,14 @@ public class IpsModel extends IpsElement implements IIpsModel {
      * resource does not exist, the method returns <code>null</code>. If loadCompleteContent is
      * <code>true</code> then the complete content will be read from the source file, if
      * <code>false</code> then only the properties of the IPS object will be read.
+     * <p>
+     * A cached content is reloaded from the file if its modification stamp differs from the one of
+     * the resource. Exception: if the stamp was only invalidated (see {@link #releaseInCache}, e.g.
+     * after a refresh) and the content has unsaved changes, the cached content is returned as it
+     * is. Reloading would discard those changes. As a consequence, a change that was made to the
+     * file externally in the meantime is not picked up while the content is modified; the unsaved
+     * changes take precedence until the content is saved or the changes are discarded (see
+     * {@link IpsSrcFileContent#discardChanges()}).
      *
      * @param file the file to read
      *
@@ -1202,6 +1210,13 @@ public class IpsModel extends IpsElement implements IIpsModel {
         long resourceModStamp = enclResource.getModificationStamp();
         // existing, synchronized content
         if (content.getModificationStamp() == resourceModStamp) {
+            return checkSynchronizedContent(content, loadCompleteContent);
+        }
+
+        // The stamp was only invalidated (see releaseInCache) while the content was not dirty.
+        // If the content has been modified in the meantime, reloading would discard the
+        // unsaved changes (FIPS-16012).
+        if (content.getModificationStamp() == INVALID_MOD_STAMP && content.isModified()) {
             return checkSynchronizedContent(content, loadCompleteContent);
         }
 
@@ -1262,6 +1277,37 @@ public class IpsModel extends IpsElement implements IIpsModel {
     @Override
     public synchronized IpsSrcFileContent getIpsSrcFileContent(IIpsSrcFile file) {
         return getIpsSrcFileContent(file, true);
+    }
+
+    /**
+     * Notifies the {@link IpsSrcFileContent} of the given file that one of its objects has changed.
+     * All code that applies a change to an object and then reports it has to use this method
+     * instead of {@link #getIpsSrcFileContent(IIpsSrcFile)}.
+     * <p>
+     * In contrast to {@link #getIpsSrcFileContent(IIpsSrcFile)} the cached content is used as it is,
+     * even if its modification stamp was invalidated (see {@link #releaseInCache}). The changed
+     * object is part of the loaded content and the change has already been applied to it, so
+     * reloading the content from disk here would silently discard that change (FIPS-16012). If the
+     * content is not cached, it is loaded as usual.
+     *
+     * @return <code>true</code> if the content was notified, <code>false</code> if there is no
+     *             content for the file
+     */
+    public boolean notifyIpsObjectChanged(IIpsSrcFile file, ContentChangeEvent event) {
+        IpsSrcFileContent content;
+        synchronized (this) {
+            content = file == null ? null : ipsObjectsMap.get(file);
+            if (content == null) {
+                content = getIpsSrcFileContent(file);
+            }
+        }
+        if (content == null) {
+            return false;
+        }
+        // Notify outside the lock: the listeners are alien code and must not run while the
+        // model lock is held (deadlock risk).
+        content.ipsObjectChanged(event);
+        return true;
     }
 
     public void ipsSrcFileContentHasChanged(ContentChangeEvent event) {
