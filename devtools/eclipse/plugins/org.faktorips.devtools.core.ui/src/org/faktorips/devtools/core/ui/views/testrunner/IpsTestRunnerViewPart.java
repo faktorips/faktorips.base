@@ -590,6 +590,9 @@ public class IpsTestRunnerViewPart extends ViewPart implements IIpsTestRunListen
             if (isDisposed()) {
                 return;
             }
+            // the update jobs are stopped, so the final state has to be shown here
+            refreshCounters();
+            doShowStatus();
             fTestRunPane.selectFirstFailureOrError();
         });
     }
@@ -759,16 +762,17 @@ public class IpsTestRunnerViewPart extends ViewPart implements IIpsTestRunListen
     @Override
     public void testRunEnded(String elapsedTime) {
         fExecutedTests--;
-        stopUpdateJobs();
-        postEndTestRun();
         long elapsedTimeLong = 0;
         try {
             elapsedTimeLong = Long.parseLong(elapsedTime);
         } catch (NumberFormatException e) {
             // ignore exception of wrong number format
         }
+        // the status has to be set before the end of the run is shown, the update jobs are stopped
         fStatus = NLS.bind(Messages.IpsTestRunnerViewPart_Message_TestFinishedAfterNSeconds,
                 elapsedTimeAsString(elapsedTimeLong));
+        stopUpdateJobs();
+        postEndTestRun();
 
         fStopTestRunAction.setEnabled(false);
         if (fErrorCount + fFailureCount > 0) {
