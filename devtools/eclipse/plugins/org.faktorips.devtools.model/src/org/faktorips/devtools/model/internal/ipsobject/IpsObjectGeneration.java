@@ -100,7 +100,7 @@ public abstract class IpsObjectGeneration extends IpsObjectPart implements IIpsO
         }
         GregorianCalendar now = new GregorianCalendar();
         /*
-         * because now contains the current time incliding hour, minute and second, but validFrom
+         * because now contains the current time including hour, minute and second, but validFrom
          * does not, we have to set the fields for hour, minute, second and millisecond to 0 to get
          * an editable generation which is valid from today. The field AM_PM has to be set to AM,
          * too.

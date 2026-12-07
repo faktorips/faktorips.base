@@ -25,6 +25,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -42,8 +44,11 @@ import org.faktorips.abstracttest.builder.TestIpsArtefactBuilderSet;
 import org.faktorips.datatype.Datatype;
 import org.faktorips.datatype.ValueDatatype;
 import org.faktorips.devtools.abstraction.Abstractions;
+import org.faktorips.devtools.model.internal.IpsModel;
 import org.faktorips.devtools.model.internal.ValueSetNullIncompatibleValidator;
+import org.faktorips.devtools.model.internal.ipsobject.IpsSrcFileContent;
 import org.faktorips.devtools.model.internal.valueset.DelegatingValueSet;
+import org.faktorips.devtools.model.internal.valueset.RangeValueSet;
 import org.faktorips.devtools.model.internal.valueset.UnrestrictedValueSet;
 import org.faktorips.devtools.model.ipsproject.IIpsProject;
 import org.faktorips.devtools.model.ipsproject.IIpsProjectProperties;
@@ -110,6 +115,161 @@ public class ConfiguredValueSetTest extends AbstractIpsPluginTest {
                 .getPropertyValue(attribute.getName(), IConfiguredValueSet.class);
         assertThat(configuredValueSetAfter.getValueSet(), is(sameInstance(valueSetBefore)));
         assertThat(valueSetBefore.isDeleted(), is(false));
+    }
+
+    /**
+     * FIPS-16012: editing a range directly in the text field of the product component editor
+     * replaces the value set several times, each time followed by a save (which strips all ids) and
+     * a reload. Every one of these edits has to survive.
+     */
+    @Test
+    public void testSetValueSet_RepeatedRangeEditsWithReloadInBetween_KeepLatestValue() {
+        configuredValueSet.setValueSetType(ValueSetType.RANGE);
+        setRange(configuredValueSet, "0", "100");
+        saveAndReload();
+
+        for (int upper = 101; upper <= 103; upper++) {
+            configuredValueSet = currentConfiguredValueSet();
+            setRange(configuredValueSet, "0", String.valueOf(upper));
+
+            assertThat(currentRange().getUpperBound(), is(String.valueOf(upper)));
+
+            saveAndReload();
+
+            assertThat(currentRange().getLowerBound(), is("0"));
+            assertThat(currentRange().getUpperBound(), is(String.valueOf(upper)));
+            assertThat(currentRange().isDeleted(), is(false));
+        }
+    }
+
+    /**
+     * A reload of the content that was saved before the latest edit must not leave the model in a
+     * state where the following edit is lost.
+     */
+    @Test
+    public void testSetValueSet_EditAfterReloadOfOlderContent_KeepsEdit() {
+        configuredValueSet.setValueSetType(ValueSetType.RANGE);
+        setRange(configuredValueSet, "0", "101");
+        Element firstSave = productCmpt.toXml(newDocument());
+        org.faktorips.devtools.model.util.XmlUtil.removeIds(firstSave);
+
+        setRange(currentConfiguredValueSet(), "0", "102");
+        productCmpt.initFromXml(firstSave);
+        assertThat(currentRange().getUpperBound(), is("101"));
+
+        setRange(currentConfiguredValueSet(), "0", "102");
+        Element secondSave = productCmpt.toXml(newDocument());
+        org.faktorips.devtools.model.util.XmlUtil.removeIds(secondSave);
+        productCmpt.initFromXml(secondSave);
+
+        assertThat(currentRange().getUpperBound(), is("102"));
+    }
+
+    /**
+     * FIPS-16012: After a save the cached content can have its modification stamp invalidated
+     * (IpsModel#releaseInCache, e.g. after a refresh of the project). The content is not dirty, so
+     * the next access would reload it from disk. That access must not happen between applying an
+     * edit and marking the content as modified, and it must not happen afterwards either, as both
+     * would silently discard the edit.
+     */
+    @Test
+    public void testSetValueSet_ContentStampInvalidatedWhileNotDirty_KeepsEdit() {
+        configuredValueSet.setValueSetType(ValueSetType.RANGE);
+        setRange(configuredValueSet, "0", "100");
+        productCmpt.getIpsSrcFile().save(null);
+        IpsModel ipsModel = (IpsModel)productCmpt.getIpsModel();
+        IpsSrcFileContent content = ipsModel.getIpsSrcFileContent(productCmpt.getIpsSrcFile());
+        // IpsModel#INVALID_MOD_STAMP
+        content.setModificationStamp(-42);
+
+        setRange(configuredValueSet, "0", "101");
+
+        assertThat(currentRange().getUpperBound(), is("101"));
+        assertThat(content.isModified(), is(true));
+        IProductCmpt reloadedLookup = (IProductCmpt)productCmpt.getIpsSrcFile().getIpsObject();
+        assertThat(((IRangeValueSet)reloadedLookup.getProductCmptGeneration(0)
+                .getPropertyValue(attribute.getName(), IConfiguredValueSet.class).getValueSet()).getUpperBound(),
+                is("101"));
+    }
+
+    @Test
+    public void testGetIpsSrcFileContent_StampInvalidatedAndNotModified_ReloadsFromDisk() {
+        configuredValueSet.setValueSetType(ValueSetType.RANGE);
+        setRange(configuredValueSet, "0", "100");
+        productCmpt.getIpsSrcFile().save(null);
+        IpsModel ipsModel = (IpsModel)productCmpt.getIpsModel();
+        IpsSrcFileContent content = ipsModel.getIpsSrcFileContent(productCmpt.getIpsSrcFile());
+        content.setModificationStamp(-42);
+
+        ipsModel.getIpsSrcFileContent(productCmpt.getIpsSrcFile());
+
+        assertThat(content.getModificationStamp(), is(not(-42L)));
+    }
+
+    /**
+     * FIPS-16012: A content with unsaved changes must not be reloaded from disk just because its
+     * modification stamp was invalidated, even if the file was written in the meantime. The unsaved
+     * changes take precedence until the content is saved or discarded.
+     */
+    @Test
+    public void testGetIpsSrcFileContent_StampInvalidatedAndModified_KeepsUnsavedChangesDespiteChangedFile()
+            throws Exception {
+        configuredValueSet.setValueSetType(ValueSetType.RANGE);
+        setRange(configuredValueSet, "0", "100");
+        productCmpt.getIpsSrcFile().save(null);
+        IpsModel ipsModel = (IpsModel)productCmpt.getIpsModel();
+        IpsSrcFileContent content = ipsModel.getIpsSrcFileContent(productCmpt.getIpsSrcFile());
+        setRange(configuredValueSet, "0", "101");
+        // IpsModel#INVALID_MOD_STAMP
+        content.setModificationStamp(-42);
+        // external write: same bytes, but the resource gets a new modification stamp
+        byte[] onDisk;
+        try (InputStream is = productCmpt.getIpsSrcFile().getContentFromEnclosingResource()) {
+            onDisk = is.readAllBytes();
+        }
+        productCmpt.getIpsSrcFile().getCorrespondingFile().setContents(new ByteArrayInputStream(onDisk), true, null);
+
+        IpsSrcFileContent contentAfter = ipsModel.getIpsSrcFileContent(productCmpt.getIpsSrcFile());
+
+        assertThat(contentAfter, is(sameInstance(content)));
+        assertThat(content.isModified(), is(true));
+        assertThat(content.getModificationStamp(), is(-42L));
+        assertThat(currentRange().getUpperBound(), is("101"));
+    }
+
+    @Test
+    public void testSetValueSet_ReplacedInstanceIsNotLeftBehindAsPart() {
+        configuredValueSet.setValueSetType(ValueSetType.RANGE);
+        IValueSet original = configuredValueSet.getValueSet();
+
+        setRange(configuredValueSet, "0", "101");
+
+        assertThat(configuredValueSet.getValueSet(), is(not(sameInstance(original))));
+        assertThat(configuredValueSet.getChildren().length, is(1));
+        assertThat(configuredValueSet.getChildren()[0], is(sameInstance((Object)configuredValueSet.getValueSet())));
+    }
+
+    private void setRange(IConfiguredValueSet target, String lower, String upper) {
+        // same steps as RangeValueSetFormat#parse + ConfiguredValueSet#setValueSet in the text
+        // field
+        RangeValueSet parsed = new RangeValueSet(target, target.getIpsModel().getNextPartId(target), lower,
+                upper, null);
+        target.setValueSet(parsed);
+    }
+
+    private void saveAndReload() {
+        Element element = productCmpt.toXml(newDocument());
+        org.faktorips.devtools.model.util.XmlUtil.removeIds(element);
+        productCmpt.initFromXml(element);
+    }
+
+    private IConfiguredValueSet currentConfiguredValueSet() {
+        return productCmpt.getProductCmptGeneration(0).getPropertyValue(attribute.getName(),
+                IConfiguredValueSet.class);
+    }
+
+    private IRangeValueSet currentRange() {
+        return (IRangeValueSet)currentConfiguredValueSet().getValueSet();
     }
 
     @Test
