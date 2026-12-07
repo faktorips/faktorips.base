@@ -17,7 +17,7 @@ import java.util.UUID;
 import org.apache.commons.lang3.StringUtils;
 import org.faktorips.devtools.abstraction.AResource;
 import org.faktorips.devtools.model.ContentChangeEvent;
-import org.faktorips.devtools.model.IIpsModel;
+import org.faktorips.devtools.model.internal.IpsModel;
 import org.faktorips.devtools.model.ipsobject.IIpsObject;
 import org.faktorips.devtools.model.ipsobject.IIpsObjectPart;
 import org.faktorips.devtools.model.ipsobject.IIpsObjectPartContainer;
@@ -95,22 +95,13 @@ public abstract class IpsObjectPart extends IpsObjectPartContainer implements II
 
     @Override
     protected void objectHasChanged() {
-        IIpsModel model = getIpsModel();
-        ContentChangeEvent event = ContentChangeEvent.newPartChangedEvent(this);
-        IpsSrcFileContent content = model.getIpsSrcFileContent(getIpsSrcFile());
-        if (content != null) {
-            content.ipsObjectChanged(event);
-        }
+        ((IpsModel)getIpsModel()).notifyIpsObjectChanged(getIpsSrcFile(), ContentChangeEvent.newPartChangedEvent(this));
     }
 
     @Override
     protected void objectHasChanged(PropertyChangeEvent propertyChangeEvent) {
-        IIpsModel model = getIpsModel();
-        ContentChangeEvent event = ContentChangeEvent.newPartChangedEvent(this, propertyChangeEvent);
-        IpsSrcFileContent content = model.getIpsSrcFileContent(getIpsSrcFile());
-        if (content != null) {
-            content.ipsObjectChanged(event);
-        }
+        ((IpsModel)getIpsModel()).notifyIpsObjectChanged(getIpsSrcFile(),
+                ContentChangeEvent.newPartChangedEvent(this, propertyChangeEvent));
     }
 
     @Override
