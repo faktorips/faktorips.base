@@ -11,7 +11,7 @@
 package org.faktorips.devtools.model.internal.productcmpt;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doReturn;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
@@ -24,7 +24,6 @@ import org.faktorips.abstracttest.SingletonMockHelper;
 import org.faktorips.devtools.model.ContentChangeEvent;
 import org.faktorips.devtools.model.internal.IpsModel;
 import org.faktorips.devtools.model.internal.ipsobject.IpsObject;
-import org.faktorips.devtools.model.internal.ipsobject.IpsSrcFileContent;
 import org.faktorips.devtools.model.ipsobject.IIpsSrcFile;
 import org.faktorips.devtools.model.productcmpt.IAttributeValue;
 import org.junit.jupiter.api.AfterEach;
@@ -37,7 +36,6 @@ public class AbstractValueHolderTest {
     private IpsModel mockModel;
     private SingletonMockHelper singletonMockHelper;
     private IIpsSrcFile mockIpsSrcFile;
-    private IpsSrcFileContent mockContent;
     private IAttributeValue parentMock;
 
     @BeforeEach
@@ -47,8 +45,6 @@ public class AbstractValueHolderTest {
         singletonMockHelper.setSingletonInstance(IpsModel.class, mockModel);
 
         mockIpsSrcFile = mock(IIpsSrcFile.class);
-        mockContent = mock(IpsSrcFileContent.class);
-        doReturn(mockContent).when(mockModel).getIpsSrcFileContent(mockIpsSrcFile);
 
         parentMock = mock(IAttributeValue.class);
         when(parentMock.getIpsSrcFile()).thenReturn(mockIpsSrcFile);
@@ -70,22 +66,22 @@ public class AbstractValueHolderTest {
         when(abstractValueHolder.getParent()).thenReturn(parentMock);
 
         abstractValueHolder.objectHasChanged(null, null);
-        verifyNoInteractions(mockContent);
+        verifyNoInteractions(mockModel);
 
         abstractValueHolder.objectHasChanged("", "");
-        verifyNoInteractions(mockContent);
+        verifyNoInteractions(mockModel);
 
         abstractValueHolder.objectHasChanged(new ArrayList<>(), new ArrayList<>());
-        verifyNoInteractions(mockContent);
+        verifyNoInteractions(mockModel);
 
         abstractValueHolder.objectHasChanged("", "abc");
-        verify(mockContent).ipsObjectChanged(any(ContentChangeEvent.class));
-        reset(mockContent);
+        verify(mockModel).notifyIpsObjectChanged(eq(mockIpsSrcFile), any(ContentChangeEvent.class));
+        reset(mockModel);
 
         ArrayList<Object> oldValue = new ArrayList<>();
         oldValue.add("as");
         abstractValueHolder.objectHasChanged(oldValue, new ArrayList<>());
-        verify(mockContent).ipsObjectChanged(any(ContentChangeEvent.class));
+        verify(mockModel).notifyIpsObjectChanged(eq(mockIpsSrcFile), any(ContentChangeEvent.class));
     }
 
 }
