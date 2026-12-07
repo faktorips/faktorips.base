@@ -12,7 +12,7 @@ package org.faktorips.devtools.model.internal.productcmpt;
 
 import org.faktorips.devtools.model.ContentChangeEvent;
 import org.faktorips.devtools.model.IIpsModel;
-import org.faktorips.devtools.model.internal.ipsobject.IpsSrcFileContent;
+import org.faktorips.devtools.model.internal.IpsModel;
 import org.faktorips.devtools.model.ipsproject.IIpsProject;
 import org.faktorips.devtools.model.productcmpt.AttributeValueType;
 import org.faktorips.devtools.model.productcmpt.DelegatingValueHolder;
@@ -59,10 +59,7 @@ public abstract class AbstractValueHolder<T> implements IValueHolder<T> {
         // (oldValue == null) ==> (newValue != null) because of last check
         if (oldValue == null || !oldValue.equals(newValue)) {
             ContentChangeEvent event = ContentChangeEvent.newPartChangedEvent(getParent());
-            IpsSrcFileContent content = IIpsModel.get().getIpsSrcFileContent(getParent().getIpsSrcFile());
-            if (content != null) {
-                content.ipsObjectChanged(event);
-            }
+            ((IpsModel)IIpsModel.get()).notifyIpsObjectChanged(getParent().getIpsSrcFile(), event);
         }
     }
 
