@@ -120,11 +120,11 @@ public abstract class IpsObjectPartContainer extends IpsElement implements IIpsO
     private String sinceVersion;
 
     /** Validation start time used for tracing in debug mode */
-    private long validationStartTime;
+    private volatile long validationStartTime;
 
     private IDeprecation deprecation;
 
-    private boolean deprecated = false;
+    private volatile boolean deprecated = false;
 
     public IpsObjectPartContainer(IIpsElement parent, String name) {
         super(parent, name);
@@ -330,13 +330,9 @@ public abstract class IpsObjectPartContainer extends IpsElement implements IIpsO
 
     protected void objectHasChanged(ContentChangeEvent event) {
         IpsModel model = (IpsModel)getIpsModel();
-        IpsSrcFileContent content = model.getIpsSrcFileContent(getIpsSrcFile());
-        if (content != null) {
-            content.ipsObjectChanged(event);
-        } else {
+        if (!model.notifyIpsObjectChanged(getIpsSrcFile(), event)) {
             model.ipsSrcFileContentHasChanged(event);
         }
-
     }
 
     @Override
