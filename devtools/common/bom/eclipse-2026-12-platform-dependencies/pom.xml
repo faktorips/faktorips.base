@@ -22,20 +22,20 @@
         <gson.version>2.15.0</gson.version>
         <httpclient.version>4.5.14</httpclient.version>
         <httpcore.version>4.4.16</httpcore.version>
-        <icu4j.version>78.3</icu4j.version>
+        <icu4j.version>79.1</icu4j.version>
         <jsch.version>0.1.55</jsch.version>
         <jna.version>5.19.1</jna.version>
         <jna-platform.version>5.19.1</jna-platform.version>
         <ant.version>1.10.18</ant.version>
-        <batik-css.version>1.19</batik-css.version>
+        <batik-css.version>1.20</batik-css.version>
         <org-apache-felix-gogo-command.version>1.1.2</org-apache-felix-gogo-command.version>
-        <org-apache-felix-gogo-runtime.version>1.1.6</org-apache-felix-gogo-runtime.version>
+        <org-apache-felix-gogo-runtime.version>1.2.0</org-apache-felix-gogo-runtime.version>
         <org-apache-felix-gogo-shell.version>1.1.4</org-apache-felix-gogo-shell.version>
-        <lucene-core.version>10.5.2</lucene-core.version>
-        <org-eclipse-ant-core.version>3.7.800</org-eclipse-ant-core.version>
-        <org-eclipse-ant-launching.version>1.4.1000</org-eclipse-ant-launching.version>
+        <lucene-core.version>10.6.0</lucene-core.version>
+        <org-eclipse-ant-core.version>3.7.1100</org-eclipse-ant-core.version>
+        <org-eclipse-ant-launching.version>1.5.0</org-eclipse-ant-launching.version>
         <org-eclipse-ant-optional-junit.version>3.3.400</org-eclipse-ant-optional-junit.version>
-        <org-eclipse-ant-ui.version>3.10.400</org-eclipse-ant-ui.version>
+        <org-eclipse-ant-ui.version>3.11.0</org-eclipse-ant-ui.version>
         <org-eclipse-cdt-core-linux.version>6.1.100</org-eclipse-cdt-core-linux.version>
         <org-eclipse-cdt-core-linux-aarch64.version>12.3.0</org-eclipse-cdt-core-linux-aarch64.version>
         <org-eclipse-cdt-core-linux-ppc64le.version>12.3.0</org-eclipse-cdt-core-linux-ppc64le.version>
@@ -46,66 +46,66 @@
         <org-eclipse-cdt-core-win32.version>6.1.300</org-eclipse-cdt-core-win32.version>
         <org-eclipse-cdt-core-win32-aarch64.version>12.3.0</org-eclipse-cdt-core-win32-aarch64.version>
         <org-eclipse-cdt-core-win32-x86_64.version>12.3.0</org-eclipse-cdt-core-win32-x86_64.version>
-        <org-eclipse-compare.version>3.12.0</org-eclipse-compare.version>
+        <org-eclipse-compare.version>3.13.0</org-eclipse-compare.version>
         <org-eclipse-compare-core.version>3.8.900</org-eclipse-compare-core.version>
-        <org-eclipse-compare-win32.version>1.3.700</org-eclipse-compare-win32.version>
-        <org-eclipse-core-commands.version>3.12.500</org-eclipse-core-commands.version>
-        <org-eclipse-core-contenttype.version>3.9.800</org-eclipse-core-contenttype.version>
-        <org-eclipse-core-databinding.version>1.13.700</org-eclipse-core-databinding.version>
-        <org-eclipse-core-databinding-beans.version>1.10.500</org-eclipse-core-databinding-beans.version>
-        <org-eclipse-core-databinding-observable.version>1.13.500</org-eclipse-core-databinding-observable.version>
-        <org-eclipse-core-databinding-property.version>1.10.500</org-eclipse-core-databinding-property.version>
-        <org-eclipse-core-expressions.version>3.9.500</org-eclipse-core-expressions.version>
+        <org-eclipse-compare-win32.version>1.3.1000</org-eclipse-compare-win32.version>
+        <org-eclipse-core-commands.version>3.13.100</org-eclipse-core-commands.version>
+        <org-eclipse-core-contenttype.version>3.9.1000</org-eclipse-core-contenttype.version>
+        <org-eclipse-core-databinding.version>1.13.900</org-eclipse-core-databinding.version>
+        <org-eclipse-core-databinding-beans.version>1.10.600</org-eclipse-core-databinding-beans.version>
+        <org-eclipse-core-databinding-observable.version>1.13.600</org-eclipse-core-databinding-observable.version>
+        <org-eclipse-core-databinding-property.version>1.10.600</org-eclipse-core-databinding-property.version>
+        <org-eclipse-core-expressions.version>3.9.800</org-eclipse-core-expressions.version>
         <org-eclipse-core-externaltools.version>1.3.600</org-eclipse-core-externaltools.version>
-        <org-eclipse-core-filebuffers.version>3.8.600</org-eclipse-core-filebuffers.version>
-        <org-eclipse-core-filesystem.version>1.11.400</org-eclipse-core-filesystem.version>
+        <org-eclipse-core-filebuffers.version>3.9.0</org-eclipse-core-filebuffers.version>
+        <org-eclipse-core-filesystem.version>1.12.0</org-eclipse-core-filesystem.version>
         <org-eclipse-core-filesystem-linux-aarch64.version>1.4.200</org-eclipse-core-filesystem-linux-aarch64.version>
         <org-eclipse-core-filesystem-linux-ppc64le.version>1.4.200</org-eclipse-core-filesystem-linux-ppc64le.version>
         <org-eclipse-core-filesystem-linux-x86_64.version>1.2.500</org-eclipse-core-filesystem-linux-x86_64.version>
         <org-eclipse-core-filesystem-macosx.version>1.3.400</org-eclipse-core-filesystem-macosx.version>
         <org-eclipse-core-jobs.version>3.15.900</org-eclipse-core-jobs.version>
-        <org-eclipse-core-net.version>1.5.900</org-eclipse-core-net.version>
-        <org-eclipse-core-resources.version>3.23.200</org-eclipse-core-resources.version>
-        <org-eclipse-core-runtime.version>3.34.200</org-eclipse-core-runtime.version>
-        <org-eclipse-core-variables.version>3.6.700</org-eclipse-core-variables.version>
-        <org-eclipse-debug-core.version>3.23.200</org-eclipse-debug-core.version>
-        <org-eclipse-debug-ui.version>3.20.0</org-eclipse-debug-ui.version>
-        <org-eclipse-debug-ui-launchview.version>1.2.200</org-eclipse-debug-ui-launchview.version>
-        <org-eclipse-e4-core-commands.version>1.1.800</org-eclipse-e4-core-commands.version>
+        <org-eclipse-core-net.version>1.5.1000</org-eclipse-core-net.version>
+        <org-eclipse-core-resources.version>3.25.0</org-eclipse-core-resources.version>
+        <org-eclipse-core-runtime.version>3.35.100</org-eclipse-core-runtime.version>
+        <org-eclipse-core-variables.version>3.6.1000</org-eclipse-core-variables.version>
+        <org-eclipse-debug-core.version>3.24.100</org-eclipse-debug-core.version>
+        <org-eclipse-debug-ui.version>3.22.100</org-eclipse-debug-ui.version>
+        <org-eclipse-debug-ui-launchview.version>1.2.300</org-eclipse-debug-ui-launchview.version>
+        <org-eclipse-e4-core-commands.version>1.1.900</org-eclipse-e4-core-commands.version>
         <org-eclipse-e4-core-contexts.version>1.13.300</org-eclipse-e4-core-contexts.version>
-        <org-eclipse-e4-core-di.version>1.9.700</org-eclipse-e4-core-di.version>
+        <org-eclipse-e4-core-di.version>1.9.1000</org-eclipse-e4-core-di.version>
         <org-eclipse-e4-core-di-annotations.version>1.8.500</org-eclipse-e4-core-di-annotations.version>
         <org-eclipse-e4-core-di-extensions.version>0.18.300</org-eclipse-e4-core-di-extensions.version>
-        <org-eclipse-e4-core-di-extensions-supplier.version>0.17.1000</org-eclipse-e4-core-di-extensions-supplier.version>
+        <org-eclipse-e4-core-di-extensions-supplier.version>0.17.1300</org-eclipse-e4-core-di-extensions-supplier.version>
         <org-eclipse-e4-core-services.version>2.5.400</org-eclipse-e4-core-services.version>
         <org-eclipse-e4-emf-xpath.version>0.6.100</org-eclipse-e4-emf-xpath.version>
-        <org-eclipse-e4-tools.version>4.11.300</org-eclipse-e4-tools.version>
+        <org-eclipse-e4-tools.version>4.11.400</org-eclipse-e4-tools.version>
         <org-eclipse-e4-tools-compat.version>4.10.0</org-eclipse-e4-tools-compat.version>
         <org-eclipse-e4-tools-compatibility-migration.version>1.2.200</org-eclipse-e4-tools-compatibility-migration.version>
-        <org-eclipse-e4-tools-emf-editor3x.version>4.10.300</org-eclipse-e4-tools-emf-editor3x.version>
-        <org-eclipse-e4-tools-emf-ui.version>4.9.0</org-eclipse-e4-tools-emf-ui.version>
-        <org-eclipse-e4-tools-jdt-templates.version>4.11.100</org-eclipse-e4-tools-jdt-templates.version>
+        <org-eclipse-e4-tools-emf-editor3x.version>4.10.400</org-eclipse-e4-tools-emf-editor3x.version>
+        <org-eclipse-e4-tools-emf-ui.version>4.9.300</org-eclipse-e4-tools-emf-ui.version>
+        <org-eclipse-e4-tools-jdt-templates.version>4.11.200</org-eclipse-e4-tools-jdt-templates.version>
         <org-eclipse-e4-tools-persistence.version>1.2.0</org-eclipse-e4-tools-persistence.version>
         <org-eclipse-e4-tools-services.version>4.11.100</org-eclipse-e4-tools-services.version>
-        <org-eclipse-e4-ui-bindings.version>0.15.0</org-eclipse-e4-ui-bindings.version>
-        <org-eclipse-e4-ui-css-core.version>0.14.600</org-eclipse-e4-ui-css-core.version>
-        <org-eclipse-e4-ui-css-swt.version>0.16.0</org-eclipse-e4-ui-css-swt.version>
-        <org-eclipse-e4-ui-css-swt-theme.version>0.15.0</org-eclipse-e4-ui-css-swt-theme.version>
-        <org-eclipse-e4-ui-di.version>1.5.700</org-eclipse-e4-ui-di.version>
-        <org-eclipse-e4-ui-dialogs.version>1.7.0</org-eclipse-e4-ui-dialogs.version>
-        <org-eclipse-e4-ui-ide.version>3.18.0</org-eclipse-e4-ui-ide.version>
-        <org-eclipse-e4-ui-model-workbench.version>2.4.700</org-eclipse-e4-ui-model-workbench.version>
-        <org-eclipse-e4-ui-progress.version>0.5.100</org-eclipse-e4-ui-progress.version>
-        <org-eclipse-e4-ui-services.version>1.6.700</org-eclipse-e4-ui-services.version>
+        <org-eclipse-e4-ui-bindings.version>0.15.300</org-eclipse-e4-ui-bindings.version>
+        <org-eclipse-e4-ui-css-core.version>0.14.900</org-eclipse-e4-ui-css-core.version>
+        <org-eclipse-e4-ui-css-swt.version>0.17.200</org-eclipse-e4-ui-css-swt.version>
+        <org-eclipse-e4-ui-css-swt-theme.version>0.15.300</org-eclipse-e4-ui-css-swt-theme.version>
+        <org-eclipse-e4-ui-di.version>1.5.800</org-eclipse-e4-ui-di.version>
+        <org-eclipse-e4-ui-dialogs.version>1.7.300</org-eclipse-e4-ui-dialogs.version>
+        <org-eclipse-e4-ui-ide.version>3.18.100</org-eclipse-e4-ui-ide.version>
+        <org-eclipse-e4-ui-model-workbench.version>2.4.1000</org-eclipse-e4-ui-model-workbench.version>
+        <org-eclipse-e4-ui-progress.version>0.5.200</org-eclipse-e4-ui-progress.version>
+        <org-eclipse-e4-ui-services.version>1.6.800</org-eclipse-e4-ui-services.version>
         <org-eclipse-e4-ui-swt-gtk.version>1.2.200</org-eclipse-e4-ui-swt-gtk.version>
         <org-eclipse-e4-ui-swt-win32.version>1.2.300</org-eclipse-e4-ui-swt-win32.version>
-        <org-eclipse-e4-ui-widgets.version>1.5.0</org-eclipse-e4-ui-widgets.version>
-        <org-eclipse-e4-ui-workbench.version>1.18.300</org-eclipse-e4-ui-workbench.version>
-        <org-eclipse-e4-ui-workbench-addons-swt.version>1.6.100</org-eclipse-e4-ui-workbench-addons-swt.version>
-        <org-eclipse-e4-ui-workbench-renderers-swt.version>0.17.0</org-eclipse-e4-ui-workbench-renderers-swt.version>
-        <org-eclipse-e4-ui-workbench-renderers-swt-cocoa.version>0.14.600</org-eclipse-e4-ui-workbench-renderers-swt-cocoa.version>
-        <org-eclipse-e4-ui-workbench-swt.version>0.18.0</org-eclipse-e4-ui-workbench-swt.version>
-        <org-eclipse-e4-ui-workbench3.version>0.18.0</org-eclipse-e4-ui-workbench3.version>
+        <org-eclipse-e4-ui-widgets.version>1.5.100</org-eclipse-e4-ui-widgets.version>
+        <org-eclipse-e4-ui-workbench.version>1.18.400</org-eclipse-e4-ui-workbench.version>
+        <org-eclipse-e4-ui-workbench-addons-swt.version>1.6.200</org-eclipse-e4-ui-workbench-addons-swt.version>
+        <org-eclipse-e4-ui-workbench-renderers-swt.version>0.18.200</org-eclipse-e4-ui-workbench-renderers-swt.version>
+        <org-eclipse-e4-ui-workbench-renderers-swt-cocoa.version>0.14.800</org-eclipse-e4-ui-workbench-renderers-swt-cocoa.version>
+        <org-eclipse-e4-ui-workbench-swt.version>0.18.300</org-eclipse-e4-ui-workbench-swt.version>
+        <org-eclipse-e4-ui-workbench3.version>0.18.100</org-eclipse-e4-ui-workbench3.version>
         <org-eclipse-ecf-console.version>1.4.100</org-eclipse-ecf-console.version>
         <org-eclipse-ecf-discovery.version>5.3.0</org-eclipse-ecf-discovery.version>
         <org-eclipse-ecf-osgi-services-distribution.version>2.2.0</org-eclipse-ecf-osgi-services-distribution.version>
@@ -127,97 +127,97 @@
         <org-eclipse-ecf-provider-filetransfer-httpclient5-win32.version>1.1.200</org-eclipse-ecf-provider-filetransfer-httpclient5-win32.version>
         <org-eclipse-emf-ant.version>2.14.0</org-eclipse-emf-ant.version>
         <org-eclipse-emf-codegen-ecore-xtext.version>1.9.0</org-eclipse-emf-codegen-ecore-xtext.version>
-        <org-eclipse-emf-common.version>2.45.0</org-eclipse-emf-common.version>
-        <org-eclipse-emf-databinding.version>1.9.0</org-eclipse-emf-databinding.version>
-        <org-eclipse-emf-ecore.version>2.42.0</org-eclipse-emf-ecore.version>
+        <org-eclipse-emf-common.version>2.47.0</org-eclipse-emf-common.version>
+        <org-eclipse-emf-databinding.version>1.11.0</org-eclipse-emf-databinding.version>
+        <org-eclipse-emf-ecore.version>2.44.0</org-eclipse-emf-ecore.version>
         <org-eclipse-emf-ecore-change.version>2.18.0</org-eclipse-emf-ecore-change.version>
         <org-eclipse-emf-ecore-xmi.version>2.41.0</org-eclipse-emf-ecore-xmi.version>
-        <org-eclipse-emf-edit.version>2.23.0</org-eclipse-emf-edit.version>
+        <org-eclipse-emf-edit.version>2.25.0</org-eclipse-emf-edit.version>
         <org-eclipse-emf-mapping-ecore2ecore.version>2.14.0</org-eclipse-emf-mapping-ecore2ecore.version>
         <org-eclipse-emf-mapping-ecore2xml.version>2.14.0</org-eclipse-emf-mapping-ecore2xml.version>
         <org-eclipse-emf-mapping-xsd2ecore.version>2.12.0</org-eclipse-emf-mapping-xsd2ecore.version>
-        <org-eclipse-emf-mwe-core.version>1.21.0</org-eclipse-emf-mwe-core.version>
-        <org-eclipse-emf-mwe-utils.version>1.21.0</org-eclipse-emf-mwe-utils.version>
-        <org-eclipse-emf-mwe2-language.version>2.27.0</org-eclipse-emf-mwe2-language.version>
-        <org-eclipse-emf-mwe2-launch.version>2.27.0</org-eclipse-emf-mwe2-launch.version>
-        <org-eclipse-emf-mwe2-lib.version>2.27.0</org-eclipse-emf-mwe2-lib.version>
-        <org-eclipse-emf-mwe2-runtime.version>2.27.0</org-eclipse-emf-mwe2-runtime.version>
-        <org-eclipse-equinox-app.version>1.7.600</org-eclipse-equinox-app.version>
+        <org-eclipse-emf-mwe-core.version>1.22.0</org-eclipse-emf-mwe-core.version>
+        <org-eclipse-emf-mwe-utils.version>1.22.0</org-eclipse-emf-mwe-utils.version>
+        <org-eclipse-emf-mwe2-language.version>2.28.0</org-eclipse-emf-mwe2-language.version>
+        <org-eclipse-emf-mwe2-launch.version>2.28.0</org-eclipse-emf-mwe2-launch.version>
+        <org-eclipse-emf-mwe2-lib.version>2.28.0</org-eclipse-emf-mwe2-lib.version>
+        <org-eclipse-emf-mwe2-runtime.version>2.28.0</org-eclipse-emf-mwe2-runtime.version>
+        <org-eclipse-equinox-app.version>1.7.700</org-eclipse-equinox-app.version>
         <org-eclipse-equinox-bidi.version>1.5.400</org-eclipse-equinox-bidi.version>
         <org-eclipse-equinox-cm.version>1.6.400</org-eclipse-equinox-cm.version>
-        <org-eclipse-equinox-common.version>3.20.300</org-eclipse-equinox-common.version>
+        <org-eclipse-equinox-common.version>3.21.100</org-eclipse-equinox-common.version>
         <org-eclipse-equinox-concurrent.version>1.3.500</org-eclipse-equinox-concurrent.version>
         <org-eclipse-equinox-console.version>1.4.1100</org-eclipse-equinox-console.version>
         <org-eclipse-equinox-console-jaas-fragment.version>1.2.200</org-eclipse-equinox-console-jaas-fragment.version>
-        <org-eclipse-equinox-console-ssh.version>1.3.500</org-eclipse-equinox-console-ssh.version>
+        <org-eclipse-equinox-console-ssh.version>1.3.600</org-eclipse-equinox-console-ssh.version>
         <org-eclipse-equinox-coordinator.version>1.5.500</org-eclipse-equinox-coordinator.version>
         <org-eclipse-equinox-device.version>1.2.300</org-eclipse-equinox-device.version>
         <org-eclipse-equinox-event.version>1.7.300</org-eclipse-equinox-event.version>
         <org-eclipse-equinox-frameworkadmin.version>2.3.600</org-eclipse-equinox-frameworkadmin.version>
-        <org-eclipse-equinox-frameworkadmin-equinox.version>1.3.400</org-eclipse-equinox-frameworkadmin-equinox.version>
-        <org-eclipse-equinox-http-jetty.version>3.9.700</org-eclipse-equinox-http-jetty.version>
-        <org-eclipse-equinox-http-registry.version>1.4.400</org-eclipse-equinox-http-registry.version>
+        <org-eclipse-equinox-frameworkadmin-equinox.version>1.3.500</org-eclipse-equinox-frameworkadmin-equinox.version>
+        <org-eclipse-equinox-http-jetty.version>3.9.800</org-eclipse-equinox-http-jetty.version>
+        <org-eclipse-equinox-http-registry.version>1.4.500</org-eclipse-equinox-http-registry.version>
         <org-eclipse-equinox-http-service-api.version>1.2.202</org-eclipse-equinox-http-service-api.version>
         <org-eclipse-equinox-http-servlet.version>1.8.600</org-eclipse-equinox-http-servlet.version>
         <org-eclipse-equinox-http-servletbridge.version>1.3.200</org-eclipse-equinox-http-servletbridge.version>
         <org-eclipse-equinox-jsp-jasper.version>1.2.400</org-eclipse-equinox-jsp-jasper.version>
         <org-eclipse-equinox-jsp-jasper-registry.version>1.3.300</org-eclipse-equinox-jsp-jasper-registry.version>
         <org-eclipse-equinox-launcher.version>1.8.0</org-eclipse-equinox-launcher.version>
-        <org-eclipse-equinox-launcher-cocoa-macosx-aarch64.version>1.2.1400</org-eclipse-equinox-launcher-cocoa-macosx-aarch64.version>
-        <org-eclipse-equinox-launcher-cocoa-macosx-x86_64.version>1.2.1400</org-eclipse-equinox-launcher-cocoa-macosx-x86_64.version>
-        <org-eclipse-equinox-launcher-gtk-linux-aarch64.version>1.2.1500</org-eclipse-equinox-launcher-gtk-linux-aarch64.version>
-        <org-eclipse-equinox-launcher-gtk-linux-ppc64le.version>1.2.1500</org-eclipse-equinox-launcher-gtk-linux-ppc64le.version>
-        <org-eclipse-equinox-launcher-gtk-linux-riscv64.version>1.2.1500</org-eclipse-equinox-launcher-gtk-linux-riscv64.version>
-        <org-eclipse-equinox-launcher-gtk-linux-x86_64.version>1.2.1500</org-eclipse-equinox-launcher-gtk-linux-x86_64.version>
-        <org-eclipse-equinox-launcher-win32-win32-aarch64.version>1.3.0</org-eclipse-equinox-launcher-win32-win32-aarch64.version>
-        <org-eclipse-equinox-launcher-win32-win32-x86_64.version>1.3.0</org-eclipse-equinox-launcher-win32-win32-x86_64.version>
+        <org-eclipse-equinox-launcher-cocoa-macosx-aarch64.version>1.2.1700</org-eclipse-equinox-launcher-cocoa-macosx-aarch64.version>
+        <org-eclipse-equinox-launcher-cocoa-macosx-x86_64.version>1.2.1700</org-eclipse-equinox-launcher-cocoa-macosx-x86_64.version>
+        <org-eclipse-equinox-launcher-gtk-linux-aarch64.version>1.2.1700</org-eclipse-equinox-launcher-gtk-linux-aarch64.version>
+        <org-eclipse-equinox-launcher-gtk-linux-ppc64le.version>1.2.1700</org-eclipse-equinox-launcher-gtk-linux-ppc64le.version>
+        <org-eclipse-equinox-launcher-gtk-linux-riscv64.version>1.2.1700</org-eclipse-equinox-launcher-gtk-linux-riscv64.version>
+        <org-eclipse-equinox-launcher-gtk-linux-x86_64.version>1.2.1700</org-eclipse-equinox-launcher-gtk-linux-x86_64.version>
+        <org-eclipse-equinox-launcher-win32-win32-aarch64.version>1.3.200</org-eclipse-equinox-launcher-win32-win32-aarch64.version>
+        <org-eclipse-equinox-launcher-win32-win32-x86_64.version>1.3.200</org-eclipse-equinox-launcher-win32-win32-x86_64.version>
         <org-eclipse-equinox-log-stream.version>1.2.100</org-eclipse-equinox-log-stream.version>
         <org-eclipse-equinox-metatype.version>1.6.900</org-eclipse-equinox-metatype.version>
-        <org-eclipse-equinox-p2-artifact-repository.version>1.5.800</org-eclipse-equinox-p2-artifact-repository.version>
+        <org-eclipse-equinox-p2-artifact-repository.version>1.5.1100</org-eclipse-equinox-p2-artifact-repository.version>
         <org-eclipse-equinox-p2-console.version>1.3.700</org-eclipse-equinox-p2-console.version>
-        <org-eclipse-equinox-p2-core.version>2.13.300</org-eclipse-equinox-p2-core.version>
+        <org-eclipse-equinox-p2-core.version>2.13.400</org-eclipse-equinox-p2-core.version>
         <org-eclipse-equinox-p2-director.version>2.6.900</org-eclipse-equinox-p2-director.version>
         <org-eclipse-equinox-p2-director-app.version>1.3.1000</org-eclipse-equinox-p2-director-app.version>
         <org-eclipse-equinox-p2-directorywatcher.version>1.4.800</org-eclipse-equinox-p2-directorywatcher.version>
         <org-eclipse-equinox-p2-discovery.version>1.3.700</org-eclipse-equinox-p2-discovery.version>
         <org-eclipse-equinox-p2-discovery-compatibility.version>1.3.700</org-eclipse-equinox-p2-discovery-compatibility.version>
-        <org-eclipse-equinox-p2-engine.version>2.11.0</org-eclipse-equinox-p2-engine.version>
+        <org-eclipse-equinox-p2-engine.version>2.11.300</org-eclipse-equinox-p2-engine.version>
         <org-eclipse-equinox-p2-extensionlocation.version>1.5.700</org-eclipse-equinox-p2-extensionlocation.version>
         <org-eclipse-equinox-p2-garbagecollector.version>1.3.700</org-eclipse-equinox-p2-garbagecollector.version>
         <org-eclipse-equinox-p2-installer.version>1.5.0</org-eclipse-equinox-p2-installer.version>
         <org-eclipse-equinox-p2-jarprocessor.version>1.3.700</org-eclipse-equinox-p2-jarprocessor.version>
         <org-eclipse-equinox-p2-metadata.version>2.9.800</org-eclipse-equinox-p2-metadata.version>
-        <org-eclipse-equinox-p2-metadata-repository.version>1.5.800</org-eclipse-equinox-p2-metadata-repository.version>
-        <org-eclipse-equinox-p2-operations.version>2.7.800</org-eclipse-equinox-p2-operations.version>
+        <org-eclipse-equinox-p2-metadata-repository.version>1.5.900</org-eclipse-equinox-p2-metadata-repository.version>
+        <org-eclipse-equinox-p2-operations.version>2.7.900</org-eclipse-equinox-p2-operations.version>
         <org-eclipse-equinox-p2-publisher.version>1.9.700</org-eclipse-equinox-p2-publisher.version>
-        <org-eclipse-equinox-p2-publisher-eclipse.version>1.6.900</org-eclipse-equinox-p2-publisher-eclipse.version>
+        <org-eclipse-equinox-p2-publisher-eclipse.version>1.6.1000</org-eclipse-equinox-p2-publisher-eclipse.version>
         <org-eclipse-equinox-p2-reconciler-dropins.version>1.5.800</org-eclipse-equinox-p2-reconciler-dropins.version>
         <org-eclipse-equinox-p2-repository.version>2.9.800</org-eclipse-equinox-p2-repository.version>
-        <org-eclipse-equinox-p2-repository-tools.version>2.4.1000</org-eclipse-equinox-p2-repository-tools.version>
+        <org-eclipse-equinox-p2-repository-tools.version>2.4.1100</org-eclipse-equinox-p2-repository-tools.version>
         <org-eclipse-equinox-p2-touchpoint-eclipse.version>2.4.600</org-eclipse-equinox-p2-touchpoint-eclipse.version>
         <org-eclipse-equinox-p2-touchpoint-natives.version>1.5.900</org-eclipse-equinox-p2-touchpoint-natives.version>
         <org-eclipse-equinox-p2-transport-ecf.version>1.4.800</org-eclipse-equinox-p2-transport-ecf.version>
-        <org-eclipse-equinox-p2-ui.version>2.9.0</org-eclipse-equinox-p2-ui.version>
+        <org-eclipse-equinox-p2-ui.version>2.9.300</org-eclipse-equinox-p2-ui.version>
         <org-eclipse-equinox-p2-ui-admin.version>1.4.200</org-eclipse-equinox-p2-ui-admin.version>
         <org-eclipse-equinox-p2-ui-admin-rcp.version>1.5.100</org-eclipse-equinox-p2-ui-admin-rcp.version>
         <org-eclipse-equinox-p2-ui-discovery.version>1.4.200</org-eclipse-equinox-p2-ui-discovery.version>
         <org-eclipse-equinox-p2-ui-importexport.version>1.5.200</org-eclipse-equinox-p2-ui-importexport.version>
-        <org-eclipse-equinox-p2-ui-sdk.version>1.4.0</org-eclipse-equinox-p2-ui-sdk.version>
+        <org-eclipse-equinox-p2-ui-sdk.version>1.4.300</org-eclipse-equinox-p2-ui-sdk.version>
         <org-eclipse-equinox-p2-ui-sdk-scheduler.version>1.7.200</org-eclipse-equinox-p2-ui-sdk-scheduler.version>
         <org-eclipse-equinox-p2-updatechecker.version>1.4.600</org-eclipse-equinox-p2-updatechecker.version>
         <org-eclipse-equinox-p2-updatesite.version>1.3.900</org-eclipse-equinox-p2-updatesite.version>
-        <org-eclipse-equinox-preferences.version>3.12.100</org-eclipse-equinox-preferences.version>
+        <org-eclipse-equinox-preferences.version>3.12.200</org-eclipse-equinox-preferences.version>
         <org-eclipse-equinox-region.version>1.5.800</org-eclipse-equinox-region.version>
-        <org-eclipse-equinox-registry.version>3.12.600</org-eclipse-equinox-registry.version>
+        <org-eclipse-equinox-registry.version>3.12.700</org-eclipse-equinox-registry.version>
         <org-eclipse-equinox-security.version>1.4.700</org-eclipse-equinox-security.version>
-        <org-eclipse-equinox-security-linux.version>1.1.400</org-eclipse-equinox-security-linux.version>
+        <org-eclipse-equinox-security-linux.version>1.2.0</org-eclipse-equinox-security-linux.version>
         <org-eclipse-equinox-security-macosx.version>1.102.500</org-eclipse-equinox-security-macosx.version>
         <org-eclipse-equinox-security-ui.version>1.4.800</org-eclipse-equinox-security-ui.version>
         <org-eclipse-equinox-security-win32.version>1.3.0</org-eclipse-equinox-security-win32.version>
         <org-eclipse-equinox-servletbridge.version>1.7.300</org-eclipse-equinox-servletbridge.version>
         <org-eclipse-equinox-simpleconfigurator.version>1.5.700</org-eclipse-equinox-simpleconfigurator.version>
         <org-eclipse-equinox-simpleconfigurator-manipulator.version>2.3.700</org-eclipse-equinox-simpleconfigurator-manipulator.version>
-        <org-eclipse-equinox-slf4j.version>1.0.300</org-eclipse-equinox-slf4j.version>
+        <org-eclipse-equinox-slf4j.version>1.0.400</org-eclipse-equinox-slf4j.version>
         <org-eclipse-equinox-supplement.version>1.12.300</org-eclipse-equinox-supplement.version>
         <org-eclipse-equinox-transforms-hook.version>1.4.400</org-eclipse-equinox-transforms-hook.version>
         <org-eclipse-equinox-transforms-xslt.version>1.3.400</org-eclipse-equinox-transforms-xslt.version>
@@ -225,142 +225,142 @@
         <org-eclipse-equinox-weaving-caching.version>1.3.500</org-eclipse-equinox-weaving-caching.version>
         <org-eclipse-equinox-weaving-caching-j9.version>1.3.500</org-eclipse-equinox-weaving-caching-j9.version>
         <org-eclipse-equinox-weaving-hook.version>1.4.500</org-eclipse-equinox-weaving-hook.version>
-        <org-eclipse-help.version>3.11.0</org-eclipse-help.version>
-        <org-eclipse-help-base.version>4.6.0</org-eclipse-help-base.version>
-        <org-eclipse-help-ui.version>4.8.300</org-eclipse-help-ui.version>
-        <org-eclipse-help-webapp.version>3.12.400</org-eclipse-help-webapp.version>
-        <org-eclipse-jdt.version>3.19.1200</org-eclipse-jdt.version>
+        <org-eclipse-help.version>3.11.300</org-eclipse-help.version>
+        <org-eclipse-help-base.version>4.6.300</org-eclipse-help-base.version>
+        <org-eclipse-help-ui.version>4.8.600</org-eclipse-help-ui.version>
+        <org-eclipse-help-webapp.version>3.12.700</org-eclipse-help-webapp.version>
+        <org-eclipse-jdt.version>3.19.1500</org-eclipse-jdt.version>
         <org-eclipse-jdt-annotation.version>2.4.100</org-eclipse-jdt-annotation.version>
-        <org-eclipse-jdt-apt-core.version>3.8.600</org-eclipse-jdt-apt-core.version>
-        <org-eclipse-jdt-apt-pluggable-core.version>1.4.700</org-eclipse-jdt-apt-pluggable-core.version>
-        <org-eclipse-jdt-apt-ui.version>3.8.700</org-eclipse-jdt-apt-ui.version>
-        <org-eclipse-jdt-astview.version>1.7.200</org-eclipse-jdt-astview.version>
-        <org-eclipse-jdt-bcoview.version>1.3.0</org-eclipse-jdt-bcoview.version>
-        <org-eclipse-jdt-core.version>3.45.0</org-eclipse-jdt-core.version>
-        <ecj.version>3.45.0</ecj.version>
-        <org-eclipse-jdt-core-formatterapp.version>1.2.300</org-eclipse-jdt-core-formatterapp.version>
-        <org-eclipse-jdt-core-manipulation.version>1.24.0</org-eclipse-jdt-core-manipulation.version>
-        <org-eclipse-jdt-debug.version>3.25.100</org-eclipse-jdt-debug.version>
-        <org-eclipse-jdt-debug-ui.version>3.15.300</org-eclipse-jdt-debug-ui.version>
-        <org-eclipse-jdt-doc-isv.version>4.39.0</org-eclipse-jdt-doc-isv.version>
-        <org-eclipse-jdt-doc-user.version>3.15.2800</org-eclipse-jdt-doc-user.version>
-        <org-eclipse-jdt-jeview.version>1.6.200</org-eclipse-jdt-jeview.version>
-        <org-eclipse-jdt-junit.version>3.17.400</org-eclipse-jdt-junit.version>
-        <org-eclipse-jdt-junit-core.version>3.14.100</org-eclipse-jdt-junit-core.version>
-        <org-eclipse-jdt-junit-runtime.version>3.8.100</org-eclipse-jdt-junit-runtime.version>
-        <org-eclipse-jdt-junit4-runtime.version>1.4.100</org-eclipse-jdt-junit4-runtime.version>
-        <org-eclipse-jdt-junit5-runtime.version>1.2.100</org-eclipse-jdt-junit5-runtime.version>
-        <org-eclipse-jdt-junit6-runtime.version>1.0.200</org-eclipse-jdt-junit6-runtime.version>
-        <org-eclipse-jdt-launching.version>3.24.100</org-eclipse-jdt-launching.version>
+        <org-eclipse-jdt-apt-core.version>3.8.1000</org-eclipse-jdt-apt-core.version>
+        <org-eclipse-jdt-apt-pluggable-core.version>1.4.800</org-eclipse-jdt-apt-pluggable-core.version>
+        <org-eclipse-jdt-apt-ui.version>3.8.800</org-eclipse-jdt-apt-ui.version>
+        <org-eclipse-jdt-astview.version>1.8.0</org-eclipse-jdt-astview.version>
+        <org-eclipse-jdt-bcoview.version>1.4.0</org-eclipse-jdt-bcoview.version>
+        <org-eclipse-jdt-core.version>3.48.0</org-eclipse-jdt-core.version>
+        <ecj.version>3.47.0</ecj.version>
+        <org-eclipse-jdt-core-formatterapp.version>1.2.400</org-eclipse-jdt-core-formatterapp.version>
+        <org-eclipse-jdt-core-manipulation.version>1.26.0</org-eclipse-jdt-core-manipulation.version>
+        <org-eclipse-jdt-debug.version>3.27.0</org-eclipse-jdt-debug.version>
+        <org-eclipse-jdt-debug-ui.version>3.16.0</org-eclipse-jdt-debug-ui.version>
+        <org-eclipse-jdt-doc-isv.version>4.42.0</org-eclipse-jdt-doc-isv.version>
+        <org-eclipse-jdt-doc-user.version>4.42.0</org-eclipse-jdt-doc-user.version>
+        <org-eclipse-jdt-jeview.version>1.7.0</org-eclipse-jdt-jeview.version>
+        <org-eclipse-jdt-junit.version>3.18.0</org-eclipse-jdt-junit.version>
+        <org-eclipse-jdt-junit-core.version>3.16.0</org-eclipse-jdt-junit-core.version>
+        <org-eclipse-jdt-junit-runtime.version>3.8.200</org-eclipse-jdt-junit-runtime.version>
+        <org-eclipse-jdt-junit4-runtime.version>1.4.200</org-eclipse-jdt-junit4-runtime.version>
+        <org-eclipse-jdt-junit5-runtime.version>1.2.200</org-eclipse-jdt-junit5-runtime.version>
+        <org-eclipse-jdt-junit6-runtime.version>1.0.300</org-eclipse-jdt-junit6-runtime.version>
+        <org-eclipse-jdt-launching.version>3.25.0</org-eclipse-jdt-launching.version>
         <org-eclipse-jdt-launching-macosx.version>3.6.400</org-eclipse-jdt-launching-macosx.version>
         <org-eclipse-jdt-launching-ui-macosx.version>1.4.600</org-eclipse-jdt-launching-ui-macosx.version>
-        <org-eclipse-jdt-ui.version>3.37.0</org-eclipse-jdt-ui.version>
+        <org-eclipse-jdt-ui.version>3.40.0</org-eclipse-jdt-ui.version>
         <org-eclipse-jdt-ui-unittest-junit.version>1.4.0</org-eclipse-jdt-ui-unittest-junit.version>
-        <org-eclipse-jface.version>3.39.0</org-eclipse-jface.version>
-        <org-eclipse-jface-databinding.version>1.16.0</org-eclipse-jface-databinding.version>
-        <org-eclipse-jface-notifications.version>0.8.100</org-eclipse-jface-notifications.version>
-        <org-eclipse-jface-text.version>3.30.0</org-eclipse-jface-text.version>
-        <org-eclipse-jsch-core.version>1.5.700</org-eclipse-jsch-core.version>
-        <org-eclipse-jsch-ui.version>1.6.100</org-eclipse-jsch-ui.version>
-        <org-eclipse-ltk-core-refactoring.version>3.15.100</org-eclipse-ltk-core-refactoring.version>
-        <org-eclipse-ltk-ui-refactoring.version>3.14.0</org-eclipse-ltk-ui-refactoring.version>
-        <org-eclipse-osgi.version>3.24.100</org-eclipse-osgi.version>
-        <org-eclipse-osgi-compatibility-state.version>1.3.0</org-eclipse-osgi-compatibility-state.version>
+        <org-eclipse-jface.version>3.41.0</org-eclipse-jface.version>
+        <org-eclipse-jface-databinding.version>1.16.100</org-eclipse-jface-databinding.version>
+        <org-eclipse-jface-notifications.version>0.8.200</org-eclipse-jface-notifications.version>
+        <org-eclipse-jface-text.version>3.32.0</org-eclipse-jface-text.version>
+        <org-eclipse-jsch-core.version>1.5.900</org-eclipse-jsch-core.version>
+        <org-eclipse-jsch-ui.version>1.6.200</org-eclipse-jsch-ui.version>
+        <org-eclipse-ltk-core-refactoring.version>3.17.0</org-eclipse-ltk-core-refactoring.version>
+        <org-eclipse-ltk-ui-refactoring.version>3.15.0</org-eclipse-ltk-ui-refactoring.version>
+        <org-eclipse-osgi.version>3.25.0</org-eclipse-osgi.version>
+        <org-eclipse-osgi-compatibility-state.version>1.3.100</org-eclipse-osgi-compatibility-state.version>
         <org-eclipse-osgi-services.version>3.12.300</org-eclipse-osgi-services.version>
         <org-eclipse-osgi-util.version>3.7.400</org-eclipse-osgi-util.version>
-        <org-eclipse-pde.version>3.13.3400</org-eclipse-pde.version>
-        <org-eclipse-pde-api-tools.version>1.3.1100</org-eclipse-pde-api-tools.version>
+        <org-eclipse-pde.version>3.13.3700</org-eclipse-pde.version>
+        <org-eclipse-pde-api-tools.version>1.3.1400</org-eclipse-pde-api-tools.version>
         <org-eclipse-pde-api-tools-annotations.version>1.4.100</org-eclipse-pde-api-tools-annotations.version>
-        <org-eclipse-pde-api-tools-ui.version>1.4.300</org-eclipse-pde-api-tools-ui.version>
-        <org-eclipse-pde-bnd-ui.version>1.2.500</org-eclipse-pde-bnd-ui.version>
-        <org-eclipse-pde-build.version>3.12.1000</org-eclipse-pde-build.version>
-        <org-eclipse-pde-core.version>3.21.200</org-eclipse-pde-core.version>
-        <org-eclipse-pde-doc-user.version>3.17.400</org-eclipse-pde-doc-user.version>
-        <org-eclipse-pde-ds-annotations.version>1.4.300</org-eclipse-pde-ds-annotations.version>
+        <org-eclipse-pde-api-tools-ui.version>1.4.400</org-eclipse-pde-api-tools-ui.version>
+        <org-eclipse-pde-bnd-ui.version>1.2.800</org-eclipse-pde-bnd-ui.version>
+        <org-eclipse-pde-build.version>3.12.1100</org-eclipse-pde-build.version>
+        <org-eclipse-pde-core.version>3.21.500</org-eclipse-pde-core.version>
+        <org-eclipse-pde-doc-user.version>3.17.700</org-eclipse-pde-doc-user.version>
+        <org-eclipse-pde-ds-annotations.version>1.4.400</org-eclipse-pde-ds-annotations.version>
         <org-eclipse-pde-ds-core.version>1.3.900</org-eclipse-pde-ds-core.version>
-        <org-eclipse-pde-ds-ui.version>1.4.300</org-eclipse-pde-ds-ui.version>
-        <org-eclipse-pde-genericeditor-extension.version>1.3.300</org-eclipse-pde-genericeditor-extension.version>
-        <org-eclipse-pde-junit-runtime.version>3.8.300</org-eclipse-pde-junit-runtime.version>
-        <org-eclipse-pde-launching.version>3.13.600</org-eclipse-pde-launching.version>
-        <org-eclipse-pde-runtime.version>3.9.100</org-eclipse-pde-runtime.version>
-        <org-eclipse-pde-spy-bundle.version>0.14.100</org-eclipse-pde-spy-bundle.version>
-        <org-eclipse-pde-spy-context.version>1.2.100</org-eclipse-pde-spy-context.version>
-        <org-eclipse-pde-spy-core.version>1.1.500</org-eclipse-pde-spy-core.version>
-        <org-eclipse-pde-spy-css.version>0.14.0</org-eclipse-pde-spy-css.version>
-        <org-eclipse-pde-spy-event.version>1.2.400</org-eclipse-pde-spy-event.version>
-        <org-eclipse-pde-spy-model.version>0.14.100</org-eclipse-pde-spy-model.version>
-        <org-eclipse-pde-spy-preferences.version>0.14.0</org-eclipse-pde-spy-preferences.version>
+        <org-eclipse-pde-ds-ui.version>1.4.400</org-eclipse-pde-ds-ui.version>
+        <org-eclipse-pde-genericeditor-extension.version>1.3.600</org-eclipse-pde-genericeditor-extension.version>
+        <org-eclipse-pde-junit-runtime.version>3.8.400</org-eclipse-pde-junit-runtime.version>
+        <org-eclipse-pde-launching.version>3.14.100</org-eclipse-pde-launching.version>
+        <org-eclipse-pde-runtime.version>3.9.300</org-eclipse-pde-runtime.version>
+        <org-eclipse-pde-spy-bundle.version>0.14.200</org-eclipse-pde-spy-bundle.version>
+        <org-eclipse-pde-spy-context.version>1.2.200</org-eclipse-pde-spy-context.version>
+        <org-eclipse-pde-spy-core.version>1.1.800</org-eclipse-pde-spy-core.version>
+        <org-eclipse-pde-spy-css.version>0.14.300</org-eclipse-pde-spy-css.version>
+        <org-eclipse-pde-spy-event.version>1.2.500</org-eclipse-pde-spy-event.version>
+        <org-eclipse-pde-spy-model.version>0.14.200</org-eclipse-pde-spy-model.version>
+        <org-eclipse-pde-spy-preferences.version>0.14.300</org-eclipse-pde-spy-preferences.version>
         <org-eclipse-pde-ua-core.version>1.3.700</org-eclipse-pde-ua-core.version>
-        <org-eclipse-pde-ua-ui.version>1.4.300</org-eclipse-pde-ua-ui.version>
-        <org-eclipse-pde-ui.version>3.16.400</org-eclipse-pde-ui.version>
-        <org-eclipse-pde-ui-templates.version>3.9.300</org-eclipse-pde-ui-templates.version>
+        <org-eclipse-pde-ua-ui.version>1.4.400</org-eclipse-pde-ua-ui.version>
+        <org-eclipse-pde-ui.version>3.16.700</org-eclipse-pde-ui.version>
+        <org-eclipse-pde-ui-templates.version>3.9.400</org-eclipse-pde-ui-templates.version>
         <org-eclipse-pde-unittest-junit.version>1.2.200</org-eclipse-pde-unittest-junit.version>
-        <org-eclipse-platform.version>4.39.0</org-eclipse-platform.version>
-        <org-eclipse-platform-doc-isv.version>4.39.0</org-eclipse-platform-doc-isv.version>
-        <org-eclipse-platform-doc-user.version>4.39.0</org-eclipse-platform-doc-user.version>
-        <org-eclipse-rcp.version>4.39.0</org-eclipse-rcp.version>
-        <org-eclipse-sdk.version>4.39.0</org-eclipse-sdk.version>
-        <org-eclipse-search.version>3.19.0</org-eclipse-search.version>
-        <org-eclipse-search-core.version>3.16.700</org-eclipse-search-core.version>
-        <org-eclipse-swt.version>3.133.0</org-eclipse-swt.version>
-        <org-eclipse-swt-cocoa-macosx-aarch64.version>3.133.0</org-eclipse-swt-cocoa-macosx-aarch64.version>
-        <org-eclipse-swt-cocoa-macosx-x86_64.version>3.133.0</org-eclipse-swt-cocoa-macosx-x86_64.version>
-        <org-eclipse-swt-gtk-linux-aarch64.version>3.133.0</org-eclipse-swt-gtk-linux-aarch64.version>
-        <org-eclipse-swt-gtk-linux-ppc64le.version>3.133.0</org-eclipse-swt-gtk-linux-ppc64le.version>
-        <org-eclipse-swt-gtk-linux-riscv64.version>3.133.0</org-eclipse-swt-gtk-linux-riscv64.version>
-        <org-eclipse-swt-gtk-linux-x86_64.version>3.133.0</org-eclipse-swt-gtk-linux-x86_64.version>
-        <org-eclipse-swt-svg.version>3.132.0</org-eclipse-swt-svg.version>
-        <org-eclipse-swt-tools.version>3.111.0</org-eclipse-swt-tools.version>
+        <org-eclipse-platform.version>4.42.0</org-eclipse-platform.version>
+        <org-eclipse-platform-doc-isv.version>4.42.0</org-eclipse-platform-doc-isv.version>
+        <org-eclipse-platform-doc-user.version>4.42.0</org-eclipse-platform-doc-user.version>
+        <org-eclipse-rcp.version>4.42.0</org-eclipse-rcp.version>
+        <org-eclipse-sdk.version>4.42.0</org-eclipse-sdk.version>
+        <org-eclipse-search.version>3.20.0</org-eclipse-search.version>
+        <org-eclipse-search-core.version>3.17.0</org-eclipse-search-core.version>
+        <org-eclipse-swt.version>3.136.0</org-eclipse-swt.version>
+        <org-eclipse-swt-cocoa-macosx-aarch64.version>3.136.0</org-eclipse-swt-cocoa-macosx-aarch64.version>
+        <org-eclipse-swt-cocoa-macosx-x86_64.version>3.136.0</org-eclipse-swt-cocoa-macosx-x86_64.version>
+        <org-eclipse-swt-gtk-linux-aarch64.version>3.136.0</org-eclipse-swt-gtk-linux-aarch64.version>
+        <org-eclipse-swt-gtk-linux-ppc64le.version>3.136.0</org-eclipse-swt-gtk-linux-ppc64le.version>
+        <org-eclipse-swt-gtk-linux-riscv64.version>3.136.0</org-eclipse-swt-gtk-linux-riscv64.version>
+        <org-eclipse-swt-gtk-linux-x86_64.version>3.136.0</org-eclipse-swt-gtk-linux-x86_64.version>
+        <org-eclipse-swt-svg.version>3.133.200</org-eclipse-swt-svg.version>
+        <org-eclipse-swt-tools.version>3.112.200</org-eclipse-swt-tools.version>
         <org-eclipse-swt-tools-base.version>3.108.0</org-eclipse-swt-tools-base.version>
-        <org-eclipse-swt-tools-spies.version>3.110.100</org-eclipse-swt-tools-spies.version>
-        <org-eclipse-swt-win32-win32-aarch64.version>3.133.0</org-eclipse-swt-win32-win32-aarch64.version>
-        <org-eclipse-swt-win32-win32-x86_64.version>3.133.0</org-eclipse-swt-win32-win32-x86_64.version>
-        <org-eclipse-team-core.version>3.10.1000</org-eclipse-team-core.version>
-        <org-eclipse-team-genericeditor-diff-extension.version>1.3.0</org-eclipse-team-genericeditor-diff-extension.version>
-        <org-eclipse-team-ui.version>3.12.0</org-eclipse-team-ui.version>
-        <org-eclipse-terminal-connector-local.version>1.1.0</org-eclipse-terminal-connector-local.version>
-        <org-eclipse-terminal-connector-process.version>1.1.0</org-eclipse-terminal-connector-process.version>
+        <org-eclipse-swt-tools-spies.version>3.110.200</org-eclipse-swt-tools-spies.version>
+        <org-eclipse-swt-win32-win32-aarch64.version>3.136.0</org-eclipse-swt-win32-win32-aarch64.version>
+        <org-eclipse-swt-win32-win32-x86_64.version>3.136.0</org-eclipse-swt-win32-win32-x86_64.version>
+        <org-eclipse-team-core.version>3.11.0</org-eclipse-team-core.version>
+        <org-eclipse-team-genericeditor-diff-extension.version>1.4.0</org-eclipse-team-genericeditor-diff-extension.version>
+        <org-eclipse-team-ui.version>3.13.0</org-eclipse-team-ui.version>
+        <org-eclipse-terminal-connector-local.version>1.2.0</org-eclipse-terminal-connector-local.version>
+        <org-eclipse-terminal-connector-process.version>1.1.100</org-eclipse-terminal-connector-process.version>
         <org-eclipse-terminal-connector-ssh.version>1.1.100</org-eclipse-terminal-connector-ssh.version>
         <org-eclipse-terminal-connector-telnet.version>1.1.100</org-eclipse-terminal-connector-telnet.version>
-        <org-eclipse-terminal-control.version>1.1.0</org-eclipse-terminal-control.version>
-        <org-eclipse-terminal-view-core.version>1.0.100</org-eclipse-terminal-view-core.version>
-        <org-eclipse-terminal-view-ui.version>1.1.0</org-eclipse-terminal-view-ui.version>
-        <org-eclipse-text.version>3.14.600</org-eclipse-text.version>
-        <org-eclipse-text-quicksearch.version>1.3.500</org-eclipse-text-quicksearch.version>
-        <org-eclipse-tips-core.version>0.3.400</org-eclipse-tips-core.version>
-        <org-eclipse-tips-ide.version>0.4.100</org-eclipse-tips-ide.version>
+        <org-eclipse-terminal-control.version>1.2.0</org-eclipse-terminal-control.version>
+        <org-eclipse-terminal-view-core.version>1.0.200</org-eclipse-terminal-view-core.version>
+        <org-eclipse-terminal-view-ui.version>1.1.300</org-eclipse-terminal-view-ui.version>
+        <org-eclipse-text.version>3.14.900</org-eclipse-text.version>
+        <org-eclipse-text-quicksearch.version>1.4.0</org-eclipse-text-quicksearch.version>
+        <org-eclipse-tips-core.version>0.3.600</org-eclipse-tips-core.version>
+        <org-eclipse-tips-ide.version>0.4.200</org-eclipse-tips-ide.version>
         <org-eclipse-tips-json.version>0.3.500</org-eclipse-tips-json.version>
-        <org-eclipse-tips-ui.version>0.4.0</org-eclipse-tips-ui.version>
-        <org-eclipse-tools-layout-spy.version>1.3.0</org-eclipse-tools-layout-spy.version>
-        <org-eclipse-ui.version>3.208.0</org-eclipse-ui.version>
-        <org-eclipse-ui-browser.version>3.9.0</org-eclipse-ui-browser.version>
-        <org-eclipse-ui-cheatsheets.version>3.9.0</org-eclipse-ui-cheatsheets.version>
-        <org-eclipse-ui-cocoa.version>1.3.500</org-eclipse-ui-cocoa.version>
-        <org-eclipse-ui-console.version>3.16.0</org-eclipse-ui-console.version>
-        <org-eclipse-ui-editors.version>3.21.0</org-eclipse-ui-editors.version>
-        <org-eclipse-ui-externaltools.version>3.7.100</org-eclipse-ui-externaltools.version>
-        <org-eclipse-ui-forms.version>3.14.0</org-eclipse-ui-forms.version>
-        <org-eclipse-ui-genericeditor.version>1.4.100</org-eclipse-ui-genericeditor.version>
-        <org-eclipse-ui-ide.version>3.23.0</org-eclipse-ui-ide.version>
-        <org-eclipse-ui-ide-application.version>1.6.0</org-eclipse-ui-ide-application.version>
-        <org-eclipse-ui-intro.version>3.8.0</org-eclipse-ui-intro.version>
-        <org-eclipse-ui-intro-quicklinks.version>1.3.0</org-eclipse-ui-intro-quicklinks.version>
-        <org-eclipse-ui-intro-universal.version>3.6.200</org-eclipse-ui-intro-universal.version>
-        <org-eclipse-ui-monitoring.version>1.4.0</org-eclipse-ui-monitoring.version>
-        <org-eclipse-ui-navigator.version>3.14.0</org-eclipse-ui-navigator.version>
-        <org-eclipse-ui-navigator-resources.version>3.10.100</org-eclipse-ui-navigator-resources.version>
-        <org-eclipse-ui-net.version>1.6.0</org-eclipse-ui-net.version>
-        <org-eclipse-ui-themes.version>1.3.0</org-eclipse-ui-themes.version>
-        <org-eclipse-ui-trace.version>1.4.0</org-eclipse-ui-trace.version>
-        <org-eclipse-ui-views.version>3.13.0</org-eclipse-ui-views.version>
-        <org-eclipse-ui-views-log.version>1.5.100</org-eclipse-ui-views-log.version>
-        <org-eclipse-ui-views-properties-tabbed.version>3.11.0</org-eclipse-ui-views-properties-tabbed.version>
-        <org-eclipse-ui-win32.version>3.5.400</org-eclipse-ui-win32.version>
-        <org-eclipse-ui-workbench.version>3.138.0</org-eclipse-ui-workbench.version>
-        <org-eclipse-ui-workbench-texteditor.version>3.20.0</org-eclipse-ui-workbench-texteditor.version>
-        <org-eclipse-unittest-ui.version>1.2.0</org-eclipse-unittest-ui.version>
-        <org-eclipse-update-configurator.version>3.5.1000</org-eclipse-update-configurator.version>
-        <org-eclipse-urischeme.version>1.3.600</org-eclipse-urischeme.version>
+        <org-eclipse-tips-ui.version>0.4.300</org-eclipse-tips-ui.version>
+        <org-eclipse-tools-layout-spy.version>1.3.300</org-eclipse-tools-layout-spy.version>
+        <org-eclipse-ui.version>3.210.0</org-eclipse-ui.version>
+        <org-eclipse-ui-browser.version>3.9.300</org-eclipse-ui-browser.version>
+        <org-eclipse-ui-cheatsheets.version>3.9.300</org-eclipse-ui-cheatsheets.version>
+        <org-eclipse-ui-cocoa.version>1.3.600</org-eclipse-ui-cocoa.version>
+        <org-eclipse-ui-console.version>3.17.200</org-eclipse-ui-console.version>
+        <org-eclipse-ui-editors.version>3.23.0</org-eclipse-ui-editors.version>
+        <org-eclipse-ui-externaltools.version>3.7.200</org-eclipse-ui-externaltools.version>
+        <org-eclipse-ui-forms.version>3.14.300</org-eclipse-ui-forms.version>
+        <org-eclipse-ui-genericeditor.version>1.5.0</org-eclipse-ui-genericeditor.version>
+        <org-eclipse-ui-ide.version>3.24.0</org-eclipse-ui-ide.version>
+        <org-eclipse-ui-ide-application.version>1.7.0</org-eclipse-ui-ide-application.version>
+        <org-eclipse-ui-intro.version>3.8.300</org-eclipse-ui-intro.version>
+        <org-eclipse-ui-intro-quicklinks.version>1.3.200</org-eclipse-ui-intro-quicklinks.version>
+        <org-eclipse-ui-intro-universal.version>3.6.300</org-eclipse-ui-intro-universal.version>
+        <org-eclipse-ui-monitoring.version>1.4.100</org-eclipse-ui-monitoring.version>
+        <org-eclipse-ui-navigator.version>3.14.300</org-eclipse-ui-navigator.version>
+        <org-eclipse-ui-navigator-resources.version>3.11.0</org-eclipse-ui-navigator-resources.version>
+        <org-eclipse-ui-net.version>1.6.100</org-eclipse-ui-net.version>
+        <org-eclipse-ui-themes.version>1.3.100</org-eclipse-ui-themes.version>
+        <org-eclipse-ui-trace.version>1.4.100</org-eclipse-ui-trace.version>
+        <org-eclipse-ui-views.version>3.13.300</org-eclipse-ui-views.version>
+        <org-eclipse-ui-views-log.version>1.5.300</org-eclipse-ui-views-log.version>
+        <org-eclipse-ui-views-properties-tabbed.version>3.11.100</org-eclipse-ui-views-properties-tabbed.version>
+        <org-eclipse-ui-win32.version>3.5.500</org-eclipse-ui-win32.version>
+        <org-eclipse-ui-workbench.version>3.141.0</org-eclipse-ui-workbench.version>
+        <org-eclipse-ui-workbench-texteditor.version>3.20.300</org-eclipse-ui-workbench-texteditor.version>
+        <org-eclipse-unittest-ui.version>1.3.0</org-eclipse-unittest-ui.version>
+        <org-eclipse-update-configurator.version>3.5.1200</org-eclipse-update-configurator.version>
+        <org-eclipse-urischeme.version>1.3.700</org-eclipse-urischeme.version>
         <asm.version>9.11.1</asm.version>
         <asm-commons.version>9.11.1</asm-commons.version>
         <asm-tree.version>9.11.1</asm-tree.version>
@@ -387,13 +387,13 @@
         <org-osgi-service-upnp.version>1.2.1</org-osgi-service-upnp.version>
         <org-osgi-service-useradmin.version>1.1.1</org-osgi-service-useradmin.version>
         <org-osgi-service-wireadmin.version>1.0.2</org-osgi-service-wireadmin.version>
-        <org-osgi-test-assertj-framework.version>1.3.0</org-osgi-test-assertj-framework.version>
-        <org-osgi-test-assertj-log.version>1.3.0</org-osgi-test-assertj-log.version>
-        <org-osgi-test-assertj-promise.version>1.3.0</org-osgi-test-assertj-promise.version>
-        <org-osgi-test-common.version>1.3.0</org-osgi-test-common.version>
-        <org-osgi-test-junit4.version>1.3.0</org-osgi-test-junit4.version>
-        <org-osgi-test-junit5.version>1.3.0</org-osgi-test-junit5.version>
-        <org-osgi-test-junit5-cm.version>1.3.0</org-osgi-test-junit5-cm.version>
+        <org-osgi-test-assertj-framework.version>1.4.0</org-osgi-test-assertj-framework.version>
+        <org-osgi-test-assertj-log.version>1.4.0</org-osgi-test-assertj-log.version>
+        <org-osgi-test-assertj-promise.version>1.4.0</org-osgi-test-assertj-promise.version>
+        <org-osgi-test-common.version>1.4.0</org-osgi-test-common.version>
+        <org-osgi-test-junit4.version>1.4.0</org-osgi-test-junit4.version>
+        <org-osgi-test-junit5.version>1.4.0</org-osgi-test-junit5.version>
+        <org-osgi-test-junit5-cm.version>1.4.0</org-osgi-test-junit5-cm.version>
         <org-osgi-util-function.version>1.2.0</org-osgi-util-function.version>
         <org-osgi-util-measurement.version>1.0.2</org-osgi-util-measurement.version>
         <org-osgi-util-position.version>1.0.1</org-osgi-util-position.version>
