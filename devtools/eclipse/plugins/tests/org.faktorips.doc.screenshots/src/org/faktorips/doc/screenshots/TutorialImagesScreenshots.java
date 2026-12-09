@@ -37,7 +37,14 @@ class TutorialImagesScreenshots {
 
     /** The images of all chapters, in the order of the tutorial. */
     private static final List<DocImage> ALL = Stream.<DocImage[]> of(
-
+            AssociationsScreenshots.Images.values(),
+            EnumerationsScreenshots.Images.values(),
+            ExtensionScreenshots.Images.values(),
+            HelloFaktorIpsScreenshots.Images.values(),
+            ModelAndSourcecodeScreenshots.Images.values(),
+            ProductAspectsScreenshots.Images.values(),
+            ProductDefinitionScreenshots.Images.values(),
+            RuntimeAccessScreenshots.Images.values()
     ).flatMap(Arrays::stream).toList();
 
     /**
