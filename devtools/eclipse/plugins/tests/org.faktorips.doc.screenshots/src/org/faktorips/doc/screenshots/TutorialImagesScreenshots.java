@@ -25,9 +25,9 @@ import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 
 /**
- * Checks the images of the chapters: the German and the English tutorial have the same images, except the
- * known ones, and no two images share a file. Needs no workbench, so it runs first and fails fast if an
- * image was added for one language only.
+ * Checks the images of the chapters: the German and the English tutorial have the same images,
+ * except the known ones, and no two images share a file. Needs no workbench, so it runs first and
+ * fails fast if an image was added for one language only.
  * <p>
  * Every chapter declares its images in its nested enum {@code Images}; a new chapter is added to
  * {@link #ALL}.
@@ -48,6 +48,7 @@ class TutorialImagesScreenshots {
             HelloFaktorIpsScreenshots.Images.values(),
             JUnitAdapterScreenshots.Images.values(),
             ModelAndSourcecodeScreenshots.Images.values(),
+            PartitioningScreenshots.Images.values(),
             PremiumComputationScreenshots.Images.values(),
             ProductAspectsScreenshots.Images.values(),
             ProductDefinitionScreenshots.Images.values(),
@@ -55,13 +56,12 @@ class TutorialImagesScreenshots {
             TablesScreenshots.Images.values(),
             TestCaseScreenshots.Images.values(),
             TestCaseTypeScreenshots.Images.values(),
-            ValidationScreenshots.Images.values()
-    ).flatMap(Arrays::stream).toList();
+            ValidationScreenshots.Images.values()).flatMap(Arrays::stream).toList();
 
     /**
-     * The images the English tutorial does not have, as the German one illustrates steps the English text does not.
-     * Both tutorials have the same images (FIPS-15885): add an image here only if the English text really has no such
-     * step, otherwise give it its English file name.
+     * The images the English tutorial does not have, as the German one illustrates steps the
+     * English text does not. Both tutorials have the same images (FIPS-15885): add an image here
+     * only if the English text really has no such step, otherwise give it its English file name.
      */
     private static final Set<DocImage> GERMAN_ONLY = Set.of();
 
