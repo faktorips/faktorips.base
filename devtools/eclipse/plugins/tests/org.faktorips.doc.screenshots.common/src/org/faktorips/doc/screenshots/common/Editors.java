@@ -35,14 +35,6 @@ import org.eclipse.ui.IWorkbenchPage;
  */
 public class Editors {
 
-    /**
-     * The dialog that opened for a section of an editor, and the button "New..." or "Edit..." that
-     * opened it, which the images frame.
-     */
-    public record PartDialog(SWTBotShell shell, Button opener) {
-        // data only
-    }
-
     private final Session session;
     private final Waits waits;
     private final Dialogs dialogs;
@@ -275,5 +267,13 @@ public class Editors {
         TutorialLanguage language = session.language();
         return explorers.node(explorers.productExplorer(), language.productsProjectName(),
                 language.productsSourceFolder(), ipsPackage, title);
+    }
+
+    /**
+     * The dialog that opened for a section of an editor, and the button "New..." or "Edit..." that
+     * opened it, which the images frame.
+     */
+    public record PartDialog(SWTBotShell shell, Button opener) {
+        // data only
     }
 }

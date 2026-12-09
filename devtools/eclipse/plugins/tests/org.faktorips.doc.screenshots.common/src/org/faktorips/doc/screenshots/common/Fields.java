@@ -185,39 +185,50 @@ public class Fields {
         session.bot().waitUntil(new DefaultCondition() {
             @Override
             public boolean test() {
-                try {
-                    for (int i = 0;; i++) {
-                        SWTBotCombo combo = dialog.bot().comboBox(i);
-                        if (Arrays.asList(combo.items()).contains(valueInEditor)) {
-                            editor[0] = combo;
-                            return true;
-                        }
-                    }
-                } catch (IndexOutOfBoundsException e) {
-                    // no more combos: the cell editor is not open yet
-                    if (System.currentTimeMillis() - lastClick[0] > 3_000) {
-                        table.click(row, column);
-                        lastClick[0] = System.currentTimeMillis();
-                    }
-                    return false;
+                editor[0] = comboWith(dialog, valueInEditor);
+                if (editor[0] == null && System.currentTimeMillis() - lastClick[0] > 3_000) {
+                    // the cell editor is not open yet
+                    table.click(row, column);
+                    lastClick[0] = System.currentTimeMillis();
                 }
+                return editor[0] != null;
             }
 
             @Override
             public String getFailureMessage() {
-                StringBuilder combos = new StringBuilder();
-                try {
-                    for (int i = 0;; i++) {
-                        SWTBotCombo combo = dialog.bot().comboBox(i);
-                        combos.append(" [").append(combo.getText()).append(": ")
-                                .append(Arrays.toString(combo.items())).append(']');
-                    }
-                } catch (IndexOutOfBoundsException e) {
-                    // all combos listed
-                }
-                return "The cell in row " + row + " opens no combo with the value " + valueInEditor + ", only" + combos;
+                return "The cell in row " + row + " opens no combo with the value " + valueInEditor + ", only"
+                        + describeCombos(dialog);
             }
         });
         return editor[0];
+    }
+
+    /** The first combo of the dialog that offers the value, or {@code null}. */
+    private static SWTBotCombo comboWith(SWTBotShell dialog, String value) {
+        try {
+            for (int i = 0;; i++) {
+                SWTBotCombo combo = dialog.bot().comboBox(i);
+                if (Arrays.asList(combo.items()).contains(value)) {
+                    return combo;
+                }
+            }
+        } catch (IndexOutOfBoundsException e) {
+            // no more combos
+            return null;
+        }
+    }
+
+    private static String describeCombos(SWTBotShell dialog) {
+        StringBuilder combos = new StringBuilder();
+        try {
+            for (int i = 0;; i++) {
+                SWTBotCombo combo = dialog.bot().comboBox(i);
+                combos.append(" [").append(combo.getText()).append(": ").append(Arrays.toString(combo.items()))
+                        .append(']');
+            }
+        } catch (IndexOutOfBoundsException e) {
+            // all combos listed
+            return combos.toString();
+        }
     }
 }

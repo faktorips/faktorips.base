@@ -12,10 +12,14 @@ package org.faktorips.doc.screenshots.common;
 
 import static org.eclipse.swtbot.swt.finder.finders.UIThreadRunnable.syncExec;
 
+import java.io.IOException;
 import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.GregorianCalendar;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.eclipse.core.resources.IWorkspaceDescription;
 import org.eclipse.core.resources.ResourcesPlugin;
@@ -23,6 +27,7 @@ import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.jobs.Job;
 import org.eclipse.core.runtime.preferences.IEclipsePreferences;
 import org.eclipse.core.runtime.preferences.InstanceScope;
+import org.osgi.service.prefs.BackingStoreException;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.CTabFolder;
 import org.eclipse.swt.widgets.Composite;
@@ -48,6 +53,12 @@ public final class Workbench {
     public static final String PRODUCT_EXPLORER = "org.faktorips.devtools.core.ui.views.productDefinitionExplorer";
     public static final String PRODUCT_DEFINITION_PERSPECTIVE = "org.faktorips.devtools.core.productDefinitionPerspective";
     public static final String MODEL_EXPLORER = "org.faktorips.devtools.core.ui.views.modelExplorer";
+
+    /**
+     * How often in a row (every {@link Timing#JOB_POLL_INTERVAL_MS}) no job may be active for the
+     * UI to be idle.
+     */
+    private static final int UI_IDLE_CHECKS = 3;
 
     // win32 constants for SetWindowPos
     private static final long HWND_TOPMOST = -1;
@@ -144,12 +155,12 @@ public final class Workbench {
             Process process = new ProcessBuilder("reg", "query", "HKCU\\Control Panel\\Desktop", "/v",
                     "CursorBlinkRate").redirectErrorStream(true).start();
             String output = new String(process.getInputStream().readAllBytes(),
-                    java.nio.charset.StandardCharsets.UTF_8);
+                    StandardCharsets.UTF_8);
             process.waitFor();
-            java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("CursorBlinkRate\\s+REG_SZ\\s+(\\S+)")
+            Matcher matcher = Pattern.compile("CursorBlinkRate\\s+REG_SZ\\s+(\\S+)")
                     .matcher(output);
             return matcher.find() ? matcher.group(1) : "not set";
-        } catch (java.io.IOException e) {
+        } catch (IOException e) {
             return "unknown";
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -170,7 +181,7 @@ public final class Workbench {
                 TutorialLanguage.current().formattingLocale().toString());
         try {
             preferences.flush();
-        } catch (Exception e) {
+        } catch (BackingStoreException e) {
             throw new IllegalStateException(e);
         }
     }
@@ -258,12 +269,6 @@ public final class Workbench {
     }
 
     /**
-     * How often in a row (every {@link Timing#JOB_POLL_INTERVAL_MS}) no job may be active for the
-     * UI to be idle.
-     */
-    private static final int UI_IDLE_CHECKS = 3;
-
-    /**
      * Waits until the UI is idle: the UI thread has processed everything that was queued before,
      * and no job runs or waits to run (validation, content assist, generator, ...). Replaces a
      * fixed pause after a step that updates other widgets, so a slow node waits longer and a fast
@@ -305,7 +310,7 @@ public final class Workbench {
     private static void drainUiQueue() {
         // asyncExec runnables that were queued before are run before this one
         for (int i = 0; i < 2; i++) {
-            org.eclipse.swtbot.swt.finder.finders.UIThreadRunnable.syncExec(() -> {
+            syncExec(() -> {
                 // nothing to do, the queue is processed first
             });
         }

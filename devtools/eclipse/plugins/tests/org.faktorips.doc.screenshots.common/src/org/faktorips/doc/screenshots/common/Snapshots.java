@@ -18,6 +18,7 @@ import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -111,7 +112,7 @@ public class Snapshots implements ExecutionCondition, AfterAllCallback, TestExec
         String limit = name(firstChapter);
         List<Path> before = new ArrayList<>();
         try (Stream<Path> dirs = Files.list(snapshots)) {
-            dirs.filter(dir -> dir.getFileName().toString().compareTo(limit) < 0).sorted().forEach(before::add);
+            dirs.filter(dir -> String.valueOf(dir.getFileName()).compareTo(limit) < 0).sorted().forEach(before::add);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -200,7 +201,7 @@ public class Snapshots implements ExecutionCondition, AfterAllCallback, TestExec
             return;
         }
         try (Stream<Path> paths = Files.walk(folder)) {
-            for (Path path : paths.sorted(java.util.Comparator.reverseOrder()).toList()) {
+            for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) {
                 Files.delete(path);
             }
         }

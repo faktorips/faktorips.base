@@ -28,12 +28,6 @@ import org.eclipse.swtbot.swt.finder.widgets.SWTBotText;
  */
 public class Creation {
 
-    /** The optional images of the pages of {@link #compositionWithInverse}. */
-    public record CompositionImages(DocImage target, DocImage roles, DocImage inverse, DocImage inverseRoles) {
-
-        public static final CompositionImages NONE = new CompositionImages(null, null, null, null);
-    }
-
     private final Session session;
     private final Waits waits;
     private final Dialogs dialogs;
@@ -43,6 +37,7 @@ public class Creation {
     private final Editors editors;
     private final Explorers explorers;
 
+    // CSOFF: ParameterNumber (the collaborators of the chapters)
     public Creation(Session session, Waits waits, Dialogs dialogs, Fields fields, DialogShots shots,
             DialogLayout layout, Editors editors, Explorers explorers) {
         this.session = session;
@@ -54,6 +49,7 @@ public class Creation {
         this.editors = editors;
         this.explorers = explorers;
     }
+    // CSON: ParameterNumber
 
     /**
      * "Create a new IPS package": opens the wizard in the toolbar for the selected source folder or
@@ -192,5 +188,11 @@ public class Creation {
     /** The name that the wizard gives a product component: the name and the effective date. */
     public static String productCmptTitle(String name) {
         return name + " " + TutorialLanguage.month();
+    }
+
+    /** The optional images of the pages of {@link #compositionWithInverse}. */
+    public record CompositionImages(DocImage target, DocImage roles, DocImage inverse, DocImage inverseRoles) {
+
+        public static final CompositionImages NONE = new CompositionImages(null, null, null, null);
     }
 }

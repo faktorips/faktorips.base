@@ -158,6 +158,7 @@ final class ShellPresentation {
         if (!SWT.getPlatform().equals("win32")) {
             return;
         }
+        // CSOFF: IllegalCatch
         try {
             Class<?> os = Class.forName("org.eclipse.swt.internal.win32.OS", true, Display.class.getClassLoader());
             long handle = (Long)Control.class.getField("handle").get(shell);
@@ -168,6 +169,7 @@ final class ShellPresentation {
         } catch (ReflectiveOperationException | RuntimeException e) {
             System.err.println("Cannot hide the keyboard cues of Windows: " + e);
         }
+        // CSON: IllegalCatch
     }
 
     /**
@@ -179,22 +181,7 @@ final class ShellPresentation {
         if (container == null) {
             return -1;
         }
-        Control page;
-        if (container instanceof TabFolder folder) {
-            page = folder.getSelectionIndex() < 0 ? null : folder.getItem(folder.getSelectionIndex()).getControl();
-        } else if (container instanceof CTabFolder folder) {
-            page = folder.getSelection() == null ? null : folder.getSelection().getControl();
-        } else if (container.getLayout() instanceof StackLayout stack) {
-            page = stack.topControl;
-        } else {
-            // the page container of a wizard dialog: the page that is visible
-            page = null;
-            for (Control child : container.getChildren()) {
-                if (child.isVisible()) {
-                    page = child;
-                }
-            }
-        }
+        Control page = shownPage(container);
         if (page == null) {
             return -1;
         }
@@ -206,6 +193,26 @@ final class ShellPresentation {
             needed += WIZARD_PAGE_MARGIN;
         }
         return currentHeight - (room - needed);
+    }
+
+    private static Control shownPage(Composite container) {
+        if (container instanceof TabFolder folder) {
+            return folder.getSelectionIndex() < 0 ? null : folder.getItem(folder.getSelectionIndex()).getControl();
+        }
+        if (container instanceof CTabFolder folder) {
+            return folder.getSelection() == null ? null : folder.getSelection().getControl();
+        }
+        if (container.getLayout() instanceof StackLayout stack) {
+            return stack.topControl;
+        }
+        // the page container of a wizard dialog: the page that is visible
+        Control page = null;
+        for (Control child : container.getChildren()) {
+            if (child.isVisible()) {
+                page = child;
+            }
+        }
+        return page;
     }
 
     /**
@@ -224,8 +231,7 @@ final class ShellPresentation {
             return folder;
         }
         if (control instanceof Composite composite) {
-            if (composite.getLayout() instanceof StackLayout || composite.getLayout() != null
-                    && composite.getLayout().getClass().getName().contains("PageContainerFillLayout")) {
+            if (stacksPages(composite)) {
                 return composite;
             }
             for (Control child : composite.getChildren()) {
@@ -236,6 +242,11 @@ final class ShellPresentation {
             }
         }
         return null;
+    }
+
+    private static boolean stacksPages(Composite composite) {
+        return composite.getLayout() instanceof StackLayout || composite.getLayout() != null
+                && composite.getLayout().getClass().getName().contains("PageContainerFillLayout");
     }
 
     private static void sleep(long millis) {

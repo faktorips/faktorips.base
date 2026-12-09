@@ -14,6 +14,7 @@ import static org.eclipse.swtbot.swt.finder.finders.UIThreadRunnable.syncExec;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import org.eclipse.swt.SWT;
@@ -23,6 +24,7 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
+import org.eclipse.swt.widgets.Group;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.TabFolder;
@@ -30,6 +32,7 @@ import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.Text;
 import org.eclipse.swt.widgets.ToolBar;
 import org.eclipse.swt.widgets.ToolItem;
+import org.eclipse.swt.widgets.Tree;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotButton;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotCheckBox;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotCombo;
@@ -149,7 +152,7 @@ public final class Widgets {
     }
 
     private static Control findGroup(Control control, String title) {
-        if (control instanceof org.eclipse.swt.widgets.Group group && title.equals(group.getText())) {
+        if (control instanceof Group group && title.equals(group.getText())) {
             return group;
         }
         if (control instanceof Composite composite) {
@@ -377,17 +380,9 @@ public final class Widgets {
         Control[] children = composite.getChildren();
         for (int i = 0; i < children.length; i++) {
             if (children[i] instanceof Label label && labelText.equals(label.getText())) {
-                if (i + n < children.length) {
-                    return children[i + n];
-                }
-                // the label is alone in a composite of its own: the field is next to that composite
-                Composite parent = composite.getParent();
-                if (children.length == 1 && parent != null) {
-                    Control[] siblings = parent.getChildren();
-                    int position = java.util.Arrays.asList(siblings).indexOf(composite);
-                    if (position >= 0 && position + n < siblings.length) {
-                        return siblings[position + n];
-                    }
+                Control sibling = i + n < children.length ? children[i + n] : siblingOfAloneLabel(composite, n);
+                if (sibling != null) {
+                    return sibling;
                 }
             }
         }
@@ -398,6 +393,20 @@ public final class Widgets {
             }
         }
         return null;
+    }
+
+    /**
+     * The control {@code n} positions after the composite of a label that is alone in it: the field
+     * is next to that composite. {@code null} if the composite holds more than the label.
+     */
+    private static Control siblingOfAloneLabel(Composite composite, int n) {
+        Composite parent = composite.getParent();
+        if (composite.getChildren().length != 1 || parent == null) {
+            return null;
+        }
+        Control[] siblings = parent.getChildren();
+        int position = Arrays.asList(siblings).indexOf(composite);
+        return position >= 0 && position + n < siblings.length ? siblings[position + n] : null;
     }
 
     /** The first text field in the control that is {@code n} positions after the label. */
@@ -472,7 +481,7 @@ public final class Widgets {
                 return i;
             }
         }
-        throw new IllegalStateException("No item with '" + text + "' in " + java.util.Arrays.toString(items));
+        throw new IllegalStateException("No item with '" + text + "' in " + Arrays.toString(items));
     }
 
     /**
@@ -528,24 +537,24 @@ public final class Widgets {
     }
 
     /** The first visible tree below the control, e.g. the tree of a section of an editor. */
-    public static org.eclipse.swt.widgets.Tree firstTreeIn(Control root) {
-        org.eclipse.swt.widgets.Tree tree = syncExec(() -> findTree(root));
+    public static Tree firstTreeIn(Control root) {
+        Tree tree = syncExec(() -> findTree(root));
         if (tree == null) {
             throw new IllegalStateException("No tree in the control");
         }
         return tree;
     }
 
-    private static org.eclipse.swt.widgets.Tree findTree(Control control) {
+    private static Tree findTree(Control control) {
         if (!control.isVisible()) {
             return null;
         }
-        if (control instanceof org.eclipse.swt.widgets.Tree tree) {
+        if (control instanceof Tree tree) {
             return tree;
         }
         if (control instanceof Composite composite) {
             for (Control child : composite.getChildren()) {
-                org.eclipse.swt.widgets.Tree found = findTree(child);
+                Tree found = findTree(child);
                 if (found != null) {
                     return found;
                 }

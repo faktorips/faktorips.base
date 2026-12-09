@@ -10,6 +10,7 @@
 
 package org.faktorips.doc.screenshots;
 
+import static org.eclipse.swtbot.swt.finder.finders.UIThreadRunnable.syncExec;
 import static org.faktorips.doc.screenshots.common.Texts.CORE_UI;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -222,7 +223,7 @@ class ProductDefinitionScreenshots extends ChapterScreenshots {
         dropTarget.select();
         waits.forUi();
         Screenshot.of(associations).save(language, Images.PRODUCT_LINK);
-        org.eclipse.swtbot.swt.finder.finders.UIThreadRunnable.syncExec(() -> {
+        syncExec(() -> {
             IProductCmpt product = IIpsModel.get().getIpsProject(language.productsProjectName())
                     .findProductCmpt(
                             language.productsPackage() + '.' + Creation.productCmptTitle(language.productName(true)));
@@ -432,7 +433,7 @@ class ProductDefinitionScreenshots extends ChapterScreenshots {
 
     /**
      * The product component type that configures the contract: same as
-     * {@link #language.productName()}.
+     * {@code language.productName()}.
      */
     private String productCmptTypeName() {
         return language.productName();

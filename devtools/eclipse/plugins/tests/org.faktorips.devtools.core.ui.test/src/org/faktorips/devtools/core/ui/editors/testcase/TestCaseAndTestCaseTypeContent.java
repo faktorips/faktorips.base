@@ -50,7 +50,8 @@ public class TestCaseAndTestCaseTypeContent {
 
         testCaseType.newInputTestPolicyCmptTypeParameter().setName("testPolicyCmptType1");
 
-        (testPolicyCmpt1 = testCase.newTestPolicyCmpt()).setTestPolicyCmptTypeParameter("testPolicyCmptType1");
+        testPolicyCmpt1 = testCase.newTestPolicyCmpt();
+        testPolicyCmpt1.setTestPolicyCmptTypeParameter("testPolicyCmptType1");
         testPolicyCmpt1.setName("testPolicyCmptType1_label");
         testPolicyCmpt1.setTestPolicyCmptTypeParameter("testPolicyCmptType1");
 

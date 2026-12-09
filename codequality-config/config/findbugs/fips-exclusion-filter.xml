@@ -9,12 +9,17 @@
         <Class name="~.*\.*Messages" />
     </Match>
 
-    <!-- All bugs in test classes, except for JUnit-specific bugs -->
+    <!-- All bugs in test classes (and their inner classes), except for JUnit-specific bugs -->
     <Match>
-        <Class name="~.*\.*Test" />
+        <Class name="~.*\.*Test(\$.*)?" />
         <Not>
             <Bug code="IJU" />
         </Not>
+    </Match>
+    <!-- the base class of test cases loads the resource of the concrete test class on purpose -->
+    <Match>
+        <Class name="org.faktorips.abstracttest.test.XmlAbstractTestCase" />
+        <Bug pattern="UI_INHERITANCE_UNSAFE_GETRESOURCE" />
     </Match>
     <!-- ignore false positive instanceof pattern  -->
     <Match>

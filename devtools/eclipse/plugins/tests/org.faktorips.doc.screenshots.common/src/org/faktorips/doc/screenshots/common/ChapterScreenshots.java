@@ -47,11 +47,12 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public abstract class ChapterScreenshots {
 
-    private static boolean workbenchPrepared;
-
     @RegisterExtension
     public static final WidgetDumpOnFailure DUMP = new WidgetDumpOnFailure();
 
+    private static boolean workbenchPrepared;
+
+    // CSOFF: VisibilityModifier (the fixture of a chapter, used by all steps of its subclasses)
     public final TutorialLanguage language = TutorialLanguage.current();
     public SWTWorkbenchBot bot;
     public Shell workbenchShell;
@@ -64,6 +65,7 @@ public abstract class ChapterScreenshots {
     public Explorers explorers;
     public Editors editors;
     public Creation creation;
+    // CSON: VisibilityModifier
 
     @BeforeAll
     public void prepareChapter() {

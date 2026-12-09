@@ -18,9 +18,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.custom.CTabFolder;
 import org.eclipse.swt.custom.CTabItem;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.GC;
@@ -33,6 +35,7 @@ import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableItem;
 import org.eclipse.swt.widgets.ToolItem;
 import org.eclipse.swt.widgets.Tree;
@@ -72,6 +75,12 @@ public final class Screenshot {
     private final Shell shell;
     /** A control in the screenshot used to check that the screen really shows our window. */
     private final Control reference;
+
+    /**
+     * The tab of the selected editor, which is put above the image: the row of tabs without the
+     * other editors.
+     */
+    private Rectangle tabArea;
 
     private Screenshot(Rectangle area, Shell shell, Control reference) {
         this.area = area;
@@ -126,16 +135,10 @@ public final class Screenshot {
     }
 
     /**
-     * The tab of the selected editor, which is put above the image: the row of tabs without the
-     * other editors.
-     */
-    private Rectangle tabArea;
-
-    /**
      * Puts the tab of the selected editor above the screenshot of its page. The other tabs of the
      * folder are not shown, they would confuse the reader.
      */
-    public Screenshot withSelectedTabOf(org.eclipse.swt.custom.CTabFolder folder) {
+    public Screenshot withSelectedTabOf(CTabFolder folder) {
         tabArea = syncExec(() -> {
             Rectangle tab = folder.getDisplay().map(folder, null, folder.getSelection().getBounds());
             Rectangle top = displayBounds(folder);
@@ -192,7 +195,7 @@ public final class Screenshot {
     }
 
     /** Cuts off the empty space below the last row of the table, leaving a small margin. */
-    public Screenshot bottomAtLastRowOf(org.eclipse.swt.widgets.Table table, int margin) {
+    public Screenshot bottomAtLastRowOf(Table table, int margin) {
         int lastRowBottom = syncExec(() -> {
             Rectangle tableBounds = displayBounds(table);
             int count = table.getItemCount();
@@ -343,11 +346,14 @@ public final class Screenshot {
     private void captureOnUiThread(Path file) {
         AtomicReference<Throwable> failure = new AtomicReference<>();
         syncExec(() -> {
+            // CSOFF: IllegalCatch
             try {
                 capture(file);
             } catch (RuntimeException | Error e) {
+                // handed over to the calling thread, see above
                 failure.set(e);
             }
+            // CSON: IllegalCatch
         });
         Throwable thrown = failure.get();
         if (thrown != null) {
@@ -357,7 +363,7 @@ public final class Screenshot {
 
     private static void createDirectories(Path file) {
         try {
-            Files.createDirectories(file.getParent());
+            Files.createDirectories(Objects.requireNonNull(file.getParent(), "no directory in " + file));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
@@ -376,8 +382,9 @@ public final class Screenshot {
             Workbench.sleep(Timing.PAINT_INTERVAL_MS);
             syncExec(() -> {
                 Display display = Display.getCurrent();
-                while (display.readAndDispatch()) {
-                    // keep dispatching
+                boolean dispatched = true;
+                while (dispatched) {
+                    dispatched = display.readAndDispatch();
                 }
                 display.update();
             });

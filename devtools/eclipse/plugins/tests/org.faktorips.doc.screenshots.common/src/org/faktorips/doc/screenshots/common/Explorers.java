@@ -67,6 +67,26 @@ public class Explorers {
         return item;
     }
 
+    /**
+     * The first node whose text contains the given text, searching depth first and expanding the nodes on the
+     * way.
+     *
+     * @return the node, or {@code null} if there is none
+     */
+    public SWTBotTreeItem findNode(SWTBotTreeItem[] items, String text) {
+        for (SWTBotTreeItem item : items) {
+            if (item.getText().contains(text)) {
+                return item;
+            }
+            item.expand();
+            SWTBotTreeItem found = findNode(item.getItems(), text);
+            if (found != null) {
+                return found;
+            }
+        }
+        return null;
+    }
+
     /** "Open the perspective ...": the window shows the perspective with the given id. */
     public void openPerspective(String perspectiveId) {
         syncExec(() -> {

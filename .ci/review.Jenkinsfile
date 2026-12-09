@@ -27,7 +27,9 @@ pipeline {
                     sh "mvn -U -V -fae -e clean install -f codequality-config"
                     sh "mvn -U -V -T 8 -fae -e clean install -DskipTests=true -Dmaven.skip.tests=true -pl :targets -am -Dtycho.localArtifacts=ignore"
                     withXvfb {
-                        sh "mvn -U -V -T 8 -fae -e clean install site checkstyle:checkstyle -Dtycho.localArtifacts=ignore"
+                        // -P doc-screenshots puts the screenshot modules through compile, Checkstyle and SpotBugs like the other plugins;
+                        // docscreenshots.skip/exec.skip keep the UI tests and the archetype runs for nightly and docScreenshots.
+                        sh "mvn -U -V -T 8 -fae -e clean install site checkstyle:checkstyle -Dtycho.localArtifacts=ignore -P doc-screenshots -Ddocscreenshots.skip=true -Dexec.skip=true"
                     }
                 }
             }

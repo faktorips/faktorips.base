@@ -87,7 +87,3 @@ class TestTableFormat extends AbstractExternalTableFormat {
         return false;
     }
 }
-
-class TestTableFormatTwo extends TestTableFormat {
-    // empty
-}

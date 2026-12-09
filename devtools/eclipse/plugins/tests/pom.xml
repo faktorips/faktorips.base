@@ -48,6 +48,32 @@
                 <module>org.faktorips.doc.screenshots.installation</module>
                 <module>org.faktorips.doc.screenshots</module>
             </modules>
+            <properties>
+                <checkstyle.skip>false</checkstyle.skip>
+            </properties>
+            <build>
+                <plugins>
+                    <!-- The screenshot code is maintained like production code, so the build with this profile analyzes
+                         the test plug-ins with SpotBugs and Checkstyle (configured in the root pom, like the regular
+                         plug-ins). -->
+                    <plugin>
+                        <groupId>com.github.spotbugs</groupId>
+                        <artifactId>spotbugs-maven-plugin</artifactId>
+                        <configuration>
+                            <skip>false</skip>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-checkstyle-plugin</artifactId>
+                        <configuration>
+                            <sourceDirectories>
+                                <sourceDirectory>${project.basedir}/src</sourceDirectory>
+                            </sourceDirectories>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
         </profile>
     </profiles>
 

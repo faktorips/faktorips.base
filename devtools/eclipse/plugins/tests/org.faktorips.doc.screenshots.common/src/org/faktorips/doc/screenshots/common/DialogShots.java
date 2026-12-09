@@ -101,20 +101,24 @@ public class DialogShots {
             if (frame == null || ShellPresentation.hiddenByDialog(dialog.widget, frame)) {
                 continue;
             }
-            if (frame instanceof Control control) {
-                shot.highlight(control);
-            } else if (frame instanceof TableItem item) {
-                shot.highlight(item);
-            } else if (frame instanceof CTabItem item) {
-                shot.highlight(item);
-            } else {
-                throw new IllegalArgumentException("Cannot frame " + frame);
-            }
+            highlight(shot, frame);
         }
         if (frames.length > 0) {
             shot.highlight(dialog.bot().button(IDialogConstants.OK_LABEL).widget);
         }
         shot.saveAsShown(session.language(), image);
+    }
+
+    private static void highlight(Screenshot shot, Object frame) {
+        if (frame instanceof Control control) {
+            shot.highlight(control);
+        } else if (frame instanceof TableItem item) {
+            shot.highlight(item);
+        } else if (frame instanceof CTabItem item) {
+            shot.highlight(item);
+        } else {
+            throw new IllegalArgumentException("Cannot frame " + frame);
+        }
     }
 
     /**

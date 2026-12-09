@@ -9,7 +9,7 @@ Plan, decisions and background: FIPS-15845 (spike), FIPS-15846 (implementation).
 takes the real images on Windows and uploads changed ones to `faktorips.tutorial.asciidoc` is
 `.ci/docScreenshots.Jenkinsfile`.
 
-The module is only part of the reactor in the profile `doc-screenshots`. It runs Eclipse 2026-03 (the baseline of
+The module is only part of the reactor in the profile `doc-screenshots`. The review and CI builds therefore compile it separately with `mvn test-compile -P doc-screenshots` (no UI tests); the tests run in the nightly build and the docScreenshots job. It runs Eclipse 2026-03 (the baseline of
 Faktor-IPS 27.1) twice, with `-nl de` and `-nl en`. Like the tutorial says, Eclipse stays English (the Babel language packs of the
 target are not used by the test run, checked on the images) and only Faktor-IPS is translated. Faktor-IPS comes from the reactor, SWTBot
 from the Eclipse targets (they contain SWTBot).

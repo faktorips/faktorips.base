@@ -125,11 +125,14 @@ public final class ContextMenus {
         AtomicReference<T> result = new AtomicReference<>();
         AtomicReference<Throwable> failure = new AtomicReference<>();
         display.syncExec(() -> {
+            // CSOFF: IllegalCatch
             try {
                 result.set(supplier.get());
             } catch (RuntimeException | Error e) {
+                // handed over to the calling thread
                 failure.set(e);
             }
+            // CSON: IllegalCatch
         });
         if (failure.get() != null) {
             throw new IllegalStateException(failure.get().getMessage(), failure.get());

@@ -40,11 +40,16 @@ class TutorialImagesScreenshots {
             AssociationsScreenshots.Images.values(),
             EnumerationsScreenshots.Images.values(),
             ExtensionScreenshots.Images.values(),
+            ExtraCoveragesScreenshots.Images.values(),
+            FormulasScreenshots.Images.values(),
+            GenerationsScreenshots.Images.values(),
             HelloFaktorIpsScreenshots.Images.values(),
             ModelAndSourcecodeScreenshots.Images.values(),
+            PremiumComputationScreenshots.Images.values(),
             ProductAspectsScreenshots.Images.values(),
             ProductDefinitionScreenshots.Images.values(),
-            RuntimeAccessScreenshots.Images.values()
+            RuntimeAccessScreenshots.Images.values(),
+            TablesScreenshots.Images.values()
     ).flatMap(Arrays::stream).toList();
 
     /**

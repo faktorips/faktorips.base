@@ -17,13 +17,17 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IMarker;
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IResource;
+import org.eclipse.core.resources.IncrementalProjectBuilder;
 import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.CoreException;
+import org.eclipse.core.runtime.NullProgressMonitor;
 import org.faktorips.doc.screenshots.common.TutorialLanguage;
 
 /**
@@ -213,7 +217,7 @@ final class Sources {
         }
         StringBuilder result = new StringBuilder();
         int corrected = 0;
-        java.util.regex.Matcher declaration = java.util.regex.Pattern
+        Matcher declaration = Pattern
                 .compile("(public|protected) abstract [^;{}=]*\\)(\\s+throws [^;{}]*)?\\s*\\{").matcher(source);
         int copied = 0;
         while (declaration.find(copied)) {
@@ -254,8 +258,8 @@ final class Sources {
      */
     static void rebuild(TutorialLanguage language) {
         try {
-            project(language).build(org.eclipse.core.resources.IncrementalProjectBuilder.FULL_BUILD,
-                    new org.eclipse.core.runtime.NullProgressMonitor());
+            project(language).build(IncrementalProjectBuilder.FULL_BUILD,
+                    new NullProgressMonitor());
         } catch (CoreException e) {
             throw new IllegalStateException(e);
         }

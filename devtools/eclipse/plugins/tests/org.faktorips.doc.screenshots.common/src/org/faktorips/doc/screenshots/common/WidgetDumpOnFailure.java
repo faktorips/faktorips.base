@@ -30,6 +30,7 @@ import org.junit.jupiter.api.extension.ExtensionContext;
  * widget. That is what is needed to fix a lookup after a UI text or layout changed.
  */
 public final class WidgetDumpOnFailure implements AfterTestExecutionCallback {
+    // CSOFF: IllegalCatch (the diagnostics must never hide the failure of the step)
 
     @Override
     public void afterTestExecution(ExtensionContext context) {
@@ -130,4 +131,5 @@ public final class WidgetDumpOnFailure implements AfterTestExecutionCallback {
             // widget without that property
         }
     }
+    // CSON: IllegalCatch
 }
