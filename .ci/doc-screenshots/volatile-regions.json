@@ -92,6 +92,12 @@
       153,
       260,
       27
+    ],
+    [
+      0,
+      48,
+      315,
+      16
     ]
   ],
   "testen-mit-faktor-ips/test_fehlgeschlagen.png": [
@@ -146,6 +152,12 @@
       153,
       260,
       27
+    ],
+    [
+      0,
+      48,
+      315,
+      16
     ]
   ],
   "testing-with-faktor-ips/test_case_fail.png": [
@@ -268,6 +280,22 @@
       20,
       20,
       70
+    ]
+  ],
+  "testen-mit-faktor-ips/test_erfolgreich.png": [
+    [
+      0,
+      48,
+      1069,
+      16
+    ]
+  ],
+  "testing-with-faktor-ips/test_case_runner_success.png": [
+    [
+      0,
+      48,
+      1069,
+      16
     ]
   ]
 }

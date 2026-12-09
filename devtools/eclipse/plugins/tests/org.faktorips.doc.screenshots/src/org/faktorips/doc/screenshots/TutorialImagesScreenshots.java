@@ -38,18 +38,23 @@ class TutorialImagesScreenshots {
     /** The images of all chapters, in the order of the tutorial. */
     private static final List<DocImage> ALL = Stream.<DocImage[]> of(
             AssociationsScreenshots.Images.values(),
+            CopyTestCaseScreenshots.Images.values(),
+            DerivedAttributeScreenshots.Images.values(),
             EnumerationsScreenshots.Images.values(),
             ExtensionScreenshots.Images.values(),
             ExtraCoveragesScreenshots.Images.values(),
             FormulasScreenshots.Images.values(),
             GenerationsScreenshots.Images.values(),
             HelloFaktorIpsScreenshots.Images.values(),
+            JUnitAdapterScreenshots.Images.values(),
             ModelAndSourcecodeScreenshots.Images.values(),
             PremiumComputationScreenshots.Images.values(),
             ProductAspectsScreenshots.Images.values(),
             ProductDefinitionScreenshots.Images.values(),
             RuntimeAccessScreenshots.Images.values(),
             TablesScreenshots.Images.values(),
+            TestCaseScreenshots.Images.values(),
+            TestCaseTypeScreenshots.Images.values(),
             ValidationScreenshots.Images.values()
     ).flatMap(Arrays::stream).toList();
 
