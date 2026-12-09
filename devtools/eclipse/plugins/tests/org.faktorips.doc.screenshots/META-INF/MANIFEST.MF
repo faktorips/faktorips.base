@@ -1,0 +1,23 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Faktor-IPS Documentation Screenshots
+Bundle-SymbolicName: org.faktorips.doc.screenshots
+Bundle-Version: 27.1.0.qualifier
+Bundle-Vendor: Faktor Zehn GmbH
+Bundle-RequiredExecutionEnvironment: JavaSE-21
+Automatic-Module-Name: org.faktorips.doc.screenshots
+Require-Bundle: org.faktorips.doc.screenshots.common,
+ org.eclipse.core.runtime,
+ org.eclipse.core.resources,
+ org.eclipse.swt,
+ org.eclipse.jface,
+ org.eclipse.ui,
+ org.eclipse.ui.ide,
+ org.eclipse.debug.core,
+ org.eclipse.swtbot.swt.finder,
+ org.eclipse.swtbot.eclipse.finder,
+ org.eclipse.swtbot.junit5_x,
+ org.faktorips.devtools.model,
+ org.faktorips.devtools.core
+Import-Package: org.junit.jupiter.api;version="[5.0.0,7.0.0)",
+ org.junit.jupiter.api.extension;version="[5.0.0,7.0.0)"

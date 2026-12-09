@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.faktorips</groupId>
+        <artifactId>faktorips-devtools-eclipse-plugin-tests</artifactId>
+        <version>27.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>org.faktorips.doc.screenshots.common</artifactId>
+    <packaging>eclipse-plugin</packaging>
+
+    <!-- The helper classes of the tutorial screenshots that do not need Faktor-IPS (SWTBot steps, screenshots, texts).
+         They are used by org.faktorips.doc.screenshots and by org.faktorips.doc.screenshots.installation, the Eclipse
+         without Faktor-IPS. -->
+</project>

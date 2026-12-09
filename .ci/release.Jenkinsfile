@@ -210,6 +210,27 @@ pipeline {
                 }
             }
         }
+
+        stage('Update tutorial screenshots') {
+            // The tutorial is not released by this pipeline, but its images show the version. Only final releases: alphas and
+            // milestones stay on the version of their stream, the screenshots of the CI builds are enough there.
+            // The job needs a Windows node with a desktop session, so it runs on its own and does not block or fail the release.
+            when { expression { isRelease } }
+            steps {
+                catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
+                    script {
+                        // a .0 release is started from main and updates the tutorial on main, patch releases (27.1.1) run on
+                        // hotfix/27.1 and update the tutorial of that branch
+                        def branch = env.GIT_BRANCH.replaceFirst('^origin/', '')
+                        build job: 'FaktorIPS_DocScreenshots', wait: false, propagate: false, parameters: [
+                            string(name: 'FIPS_REF', value: params.RELEASE_VERSION),
+                            string(name: 'UPDATE_SITE_URL', value: "https://update.faktorzehn.org/faktorips/v${major}_${minor}/${params.RELEASE_VERSION}"),
+                            string(name: 'TUTORIAL_BRANCH', value: branch)
+                        ]
+                    }
+                }
+            }
+        }
     }
 
     post {

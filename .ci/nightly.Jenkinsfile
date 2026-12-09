@@ -37,8 +37,14 @@ pipeline {
                                         jdkEnv = ["JAVA_HOME=${tool name: 'JDK25', type: 'jdk'}", "PATH+JAVA=${tool name: 'JDK25', type: 'jdk'}/bin"]
                                     }
                                     withEnv(jdkEnv) {
+                                        // The tutorial steps (SWTBot, module org.faktorips.doc.screenshots) run as UI regression test
+                                        // on the baseline Eclipse. The tests generate projects with the archetype and Maven plugin
+                                        // from the local repository, which is why this build has to use install.
+                                        def docScreenshots = TARGET_PLATFORM == '2026-03'
+                                        def goal = docScreenshots ? 'install' : 'verify'
+                                        def profiles = docScreenshots ? '-P doc-screenshots' : ''
                                         withXvfb {
-                                            sh "mvn -U -V -T 8 clean verify -Dtarget-platform=eclipse-${TARGET_PLATFORM} -Drevapi.skip=true"
+                                            sh "mvn -U -V -T 8 clean ${goal} ${profiles} -Dtarget-platform=eclipse-${TARGET_PLATFORM} -Drevapi.skip=true"
                                         }
                                     }
                                 }
@@ -46,9 +52,10 @@ pipeline {
                         }
                         post {
                             always {
-                                junit testResults: "**/target/surefire-reports/*.xml", allowEmptyResults: true
-                                sh "mkdir -p eclipse-logs/${TARGET_PLATFORM} && find . -path ./eclipse-logs -prune -o -path '*/target/work/data/.metadata/.log' -exec cp --parents {} eclipse-logs/${TARGET_PLATFORM}/ \\; || true"
+                                junit testResults: "**/target/surefire-reports/*.xml,**/target/*/surefire-reports/*.xml", allowEmptyResults: true
+                                sh "mkdir -p eclipse-logs/${TARGET_PLATFORM} && find . -path ./eclipse-logs -prune -o \\( -path '*/target/work/data/.metadata/.log' -o -path '*/target/*/workspace/.metadata/.log' \\) -exec cp --parents {} eclipse-logs/${TARGET_PLATFORM}/ \\; || true"
                                 archiveArtifacts artifacts: "eclipse-logs/${TARGET_PLATFORM}/**", allowEmptyArchive: true
+                                archiveArtifacts artifacts: '**/target/doc-screenshots/**/*.png,**/target/error-screenshots-*/**', allowEmptyArchive: true
                             }
 
                             unstable {

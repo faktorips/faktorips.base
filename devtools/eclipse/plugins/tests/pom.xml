@@ -39,6 +39,18 @@
         <module>org.faktorips.testextensions</module>
     </modules>
 
+    <profiles>
+        <!-- Generates the screenshots of the tutorial, see org.faktorips.doc.screenshots/README.md -->
+        <profile>
+            <id>doc-screenshots</id>
+            <modules>
+                <module>org.faktorips.doc.screenshots.common</module>
+                <module>org.faktorips.doc.screenshots.installation</module>
+                <module>org.faktorips.doc.screenshots</module>
+            </modules>
+        </profile>
+    </profiles>
+
     <dependencies>
         <dependency>
             <groupId>org.faktorips</groupId>

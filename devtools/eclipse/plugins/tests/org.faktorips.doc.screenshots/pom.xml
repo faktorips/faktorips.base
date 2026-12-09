@@ -1,0 +1,496 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.faktorips</groupId>
+        <artifactId>faktorips-devtools-eclipse-plugin-tests</artifactId>
+        <version>27.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>org.faktorips.doc.screenshots</artifactId>
+    <packaging>eclipse-test-plugin</packaging>
+
+    <properties>
+        <!-- Where the tutorial projects are generated. This path is visible in the "Import Maven Projects"
+             screenshot, so use e.g. -Dtutorial.dir=C:\tutorial for real documentation images. -->
+        <tutorial.dir>${project.build.directory}/tutorial</tutorial.dir>
+        <!-- The images are written to ${docscreenshots.output}/tutorial/<images folder>/, the layout of the tutorial repository -->
+        <docscreenshots.output>${project.build.directory}/doc-screenshots</docscreenshots.output>
+        <!-- Size of the workbench window. It defines how much of the toolbar and the views is visible. -->
+        <docscreenshots.window>1280x1000</docscreenshots.window>
+        <!-- Multiplies all timeouts and pauses of the tests, e.g. 2 on a slow node (see Timing.java) -->
+        <docscreenshots.timeoutFactor>1</docscreenshots.timeoutFactor>
+        <!-- The tests are UI tests that need a display: they run even if the build otherwise uses -DskipTests -->
+        <docscreenshots.skip>false</docscreenshots.skip>
+        <!-- -Ddocscreenshots.skipEnglish=true: only the German run, for writing a new chapter (halves the time) -->
+        <docscreenshots.skipEnglish>${docscreenshots.skip}</docscreenshots.skipEnglish>
+        <!-- -Ddocscreenshots.skipGerman=true: only the English run (the German images are already there) -->
+        <docscreenshots.skipGerman>${docscreenshots.skip}</docscreenshots.skipGerman>
+        <!-- -Ddocscreenshots.from=TestCaseScreenshots: start at this chapter with the snapshot of the chapter before, which
+             an earlier complete run has saved in target/<language>/snapshots (see Snapshots) -->
+        <docscreenshots.from></docscreenshots.from>
+        <!-- -Ddocscreenshots.rerun=0: do not repeat failing steps, to see the first failure quickly while writing a chapter -->
+        <docscreenshots.rerun>2</docscreenshots.rerun>
+        <mvn.executable>${maven.home}/bin/mvn</mvn.executable>
+        <test.argLine>-Xmx2g</test.argLine>
+    </properties>
+
+    <dependencies>
+        <!-- Only for the reactor order: the archetype, the Maven plugin and the runtime must be installed in the
+             local repository before the tests generate the tutorial projects. Build with "install".
+             The same holds for the Faktor-IPS features, which are required below: they are built after the
+             test plug-ins by default. -->
+        <dependency>
+            <groupId>org.faktorips</groupId>
+            <artifactId>faktorips-maven-archetype</artifactId>
+            <version>${project.version}</version>
+            <type>pom</type>
+        </dependency>
+        <dependency>
+            <groupId>org.faktorips</groupId>
+            <artifactId>faktorips-maven-plugin</artifactId>
+            <version>${project.version}</version>
+            <type>pom</type>
+        </dependency>
+        <dependency>
+            <groupId>org.faktorips</groupId>
+            <artifactId>faktorips-runtime</artifactId>
+            <version>${project.version}</version>
+            <type>pom</type>
+        </dependency>
+        <!-- Both modules drive the same display, so they must not run in parallel (-T): this orders the reactor -->
+        <dependency>
+            <groupId>org.faktorips</groupId>
+            <artifactId>org.faktorips.doc.screenshots.installation</artifactId>
+            <version>${project.version}</version>
+            <type>pom</type>
+        </dependency>
+        <dependency>
+            <groupId>org.faktorips</groupId>
+            <artifactId>org.faktorips.feature</artifactId>
+            <version>${project.version}</version>
+            <type>pom</type>
+        </dependency>
+        <dependency>
+            <groupId>org.faktorips</groupId>
+            <artifactId>org.faktorips.feature.nls1</artifactId>
+            <version>${project.version}</version>
+            <type>pom</type>
+        </dependency>
+        <dependency>
+            <groupId>org.faktorips</groupId>
+            <artifactId>org.faktorips.m2e.feature</artifactId>
+            <version>${project.version}</version>
+            <type>pom</type>
+        </dependency>
+        <dependency>
+            <groupId>org.faktorips</groupId>
+            <artifactId>org.faktorips.groovy.feature</artifactId>
+            <version>${project.version}</version>
+            <type>pom</type>
+        </dependency>
+        <dependency>
+            <groupId>org.faktorips</groupId>
+            <artifactId>org.faktorips.groovy.feature.nls1</artifactId>
+            <version>${project.version}</version>
+            <type>pom</type>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <!-- The archetype adds a project it generates as a module to the pom.xml in the directory it runs in. In a
+                     directory with a pom.xml (e.g. a checkout of the tutorial repository) that corrupts the pom.xml, and
+                     the build of the next run fails because the modules were deleted. -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>tutorial-dir-is-no-project</id>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <ignoreCache>true</ignoreCache>
+                            <rules>
+                                <requireFilesDontExist>
+                                    <files>
+                                        <file>${tutorial.dir}/pom.xml</file>
+                                    </files>
+                                    <message>tutorial.dir (${tutorial.dir}) contains a pom.xml, so it is a Maven project and the
+                                        archetype would add the generated tutorial projects as modules to it. Use a directory that
+                                        is no project, e.g. -Dtutorial.dir=C:\tutorial.</message>
+                                </requireFilesDontExist>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-clean-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>clean-tutorial-projects</id>
+                        <phase>pre-integration-test</phase>
+                        <goals>
+                            <goal>clean</goal>
+                        </goals>
+                        <configuration>
+                            <excludeDefaultDirectories>true</excludeDefaultDirectories>
+                            <filesets>
+                                <fileset>
+                                    <directory>${tutorial.dir}</directory>
+                                    <includes>
+                                        <include>Hausratmodell/**</include>
+                                        <include>HomeModel/**</include>
+                                        <include>Hausratprodukte/**</include>
+                                        <include>HomeProducts/**</include>
+                                        <include>Grundmodell/**</include>
+                                        <include>BaseModel/**</include>
+                                        <include>HausratSparte/**</include>
+                                        <include>HomeLine/**</include>
+                                    </includes>
+                                </fileset>
+                            </filesets>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <!-- Runs exactly the archetype command from the tutorial chapter "Hello Faktor-IPS" (DE and EN). -->
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.6.3</version>
+                <executions>
+                    <execution>
+                        <id>archetype-de</id>
+                        <phase>pre-integration-test</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <arguments combine.children="append">
+                                <argument>-DartifactId=Hausratmodell</argument>
+                                <argument>-DIPS-Language=de</argument>
+                                <argument>-DIPS-RuntimeIdPrefix=hausrat.</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>archetype-en</id>
+                        <phase>pre-integration-test</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <arguments combine.children="append">
+                                <argument>-DartifactId=HomeModel</argument>
+                                <argument>-DIPS-Language=en</argument>
+                                <argument>-DIPS-RuntimeIdPrefix=home.</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>archetype-products-de</id>
+                        <phase>pre-integration-test</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>
+                                <argument>-B</argument>
+                                <argument>-q</argument>
+                                <argument>org.apache.maven.plugins:maven-archetype-plugin:3.4.1:generate</argument>
+                                <argument>-DarchetypeGroupId=org.faktorips</argument>
+                                <argument>-DarchetypeArtifactId=faktorips-maven-archetype</argument>
+                                <argument>-DarchetypeVersion=${project.version}</argument>
+                                <argument>-DgroupId=org.faktorips.tutorial</argument>
+                                <argument>-DartifactId=Hausratprodukte</argument>
+                                <argument>-Dversion=1.0</argument>
+                                <argument>-Dpackage=org.faktorips.tutorial.produktdaten</argument>
+                                <argument>-DJavaVersion=21</argument>
+                                <argument>-DIPS-Language=de</argument>
+                                <argument>-DIPS-IsModelProject=false</argument>
+                                <argument>-DIPS-IsProductDefinitionProject=true</argument>
+                                <argument>-DIPS-SourceFolder=produktdaten</argument>
+                                <argument>-DIPS-RuntimeIdPrefix=hausrat.</argument>
+                                <argument>-DIPS-ConfigureIPSBuild=true</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>archetype-products-en</id>
+                        <phase>pre-integration-test</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>
+                                <argument>-B</argument>
+                                <argument>-q</argument>
+                                <argument>org.apache.maven.plugins:maven-archetype-plugin:3.4.1:generate</argument>
+                                <argument>-DarchetypeGroupId=org.faktorips</argument>
+                                <argument>-DarchetypeArtifactId=faktorips-maven-archetype</argument>
+                                <argument>-DarchetypeVersion=${project.version}</argument>
+                                <argument>-DgroupId=org.faktorips.tutorial</argument>
+                                <argument>-DartifactId=HomeProducts</argument>
+                                <argument>-Dversion=1.0</argument>
+                                <argument>-Dpackage=org.faktorips.tutorial.productdata</argument>
+                                <argument>-DJavaVersion=21</argument>
+                                <argument>-DIPS-Language=en</argument>
+                                <argument>-DIPS-IsModelProject=false</argument>
+                                <argument>-DIPS-IsProductDefinitionProject=true</argument>
+                                <argument>-DIPS-SourceFolder=productdata</argument>
+                                <argument>-DIPS-RuntimeIdPrefix=home.</argument>
+                                <argument>-DIPS-ConfigureIPSBuild=true</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>archetype-base-de</id>
+                        <phase>pre-integration-test</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <arguments combine.children="append">
+                                <argument>-DartifactId=Grundmodell</argument>
+                                <argument>-DIPS-Language=de</argument>
+                                <argument>-DIPS-RuntimeIdPrefix=grundmodell.</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>archetype-base-en</id>
+                        <phase>pre-integration-test</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <arguments combine.children="append">
+                                <argument>-DartifactId=BaseModel</argument>
+                                <argument>-DIPS-Language=en</argument>
+                                <argument>-DIPS-RuntimeIdPrefix=basemodel.</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>archetype-line-de</id>
+                        <phase>pre-integration-test</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <arguments combine.children="append">
+                                <argument>-DartifactId=HausratSparte</argument>
+                                <argument>-DIPS-Language=de</argument>
+                                <argument>-DIPS-RuntimeIdPrefix=hausratsparte.</argument>
+                                <argument>-Dpackage=org.faktorips.tutorial.hausratmodel</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>archetype-line-en</id>
+                        <phase>pre-integration-test</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <arguments combine.children="append">
+                                <argument>-DartifactId=HomeLine</argument>
+                                <argument>-DIPS-Language=en</argument>
+                                <argument>-DIPS-RuntimeIdPrefix=homeline.</argument>
+                                <argument>-Dpackage=org.faktorips.tutorial.homemodel</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+                <configuration>
+                    <executable>${mvn.executable}</executable>
+                    <workingDirectory>${tutorial.dir}</workingDirectory>
+                    <arguments>
+                        <argument>-B</argument>
+                        <argument>-q</argument>
+                        <argument>org.apache.maven.plugins:maven-archetype-plugin:3.4.1:generate</argument>
+                        <argument>-DarchetypeGroupId=org.faktorips</argument>
+                        <argument>-DarchetypeArtifactId=faktorips-maven-archetype</argument>
+                        <argument>-DarchetypeVersion=${project.version}</argument>
+                        <argument>-DgroupId=org.faktorips.tutorial</argument>
+                        <argument>-Dversion=1.0</argument>
+                        <argument>-Dpackage=org.faktorips.tutorial.model</argument>
+                        <argument>-DJavaVersion=21</argument>
+                        <argument>-DIPS-IsModelProject=true</argument>
+                        <argument>-DIPS-IsProductDefinitionProject=false</argument>
+                        <argument>-DIPS-SourceFolder=model</argument>
+                        <argument>-DIPS-ConfigureIPSBuild=true</argument>
+                    </arguments>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.eclipse.tycho</groupId>
+                <artifactId>target-platform-configuration</artifactId>
+                <configuration>
+                    <dependency-resolution>
+                        <extraRequirements>
+                            <!-- Everything a tutorial reader has installed: Eclipse IDE for Java Developers + Faktor-IPS
+                                 incl. German language pack and add-ons (m2e, Groovy). Only the test bundle itself
+                                 requires SWTBot, Faktor-IPS is accessed only via its UI. -->
+                            <requirement>
+                                <type>eclipse-feature</type>
+                                <id>org.eclipse.epp.package.java.feature</id>
+                                <versionRange>0.0.0</versionRange>
+                            </requirement>
+                            <requirement>
+                                <type>eclipse-feature</type>
+                                <id>org.eclipse.jdt</id>
+                                <versionRange>0.0.0</versionRange>
+                            </requirement>
+                            <requirement>
+                                <type>eclipse-feature</type>
+                                <id>org.eclipse.m2e.feature</id>
+                                <versionRange>0.0.0</versionRange>
+                            </requirement>
+                            <requirement>
+                                <type>eclipse-feature</type>
+                                <id>org.eclipse.m2e.logback.feature</id>
+                                <versionRange>0.0.0</versionRange>
+                            </requirement>
+                            <requirement>
+                                <type>eclipse-feature</type>
+                                <id>org.faktorips.feature</id>
+                                <versionRange>0.0.0</versionRange>
+                            </requirement>
+                            <requirement>
+                                <type>eclipse-feature</type>
+                                <id>org.faktorips.feature.nls1</id>
+                                <versionRange>0.0.0</versionRange>
+                            </requirement>
+                            <requirement>
+                                <type>eclipse-feature</type>
+                                <id>org.faktorips.m2e.feature</id>
+                                <versionRange>0.0.0</versionRange>
+                            </requirement>
+                            <requirement>
+                                <type>eclipse-feature</type>
+                                <id>org.faktorips.groovy.feature</id>
+                                <versionRange>0.0.0</versionRange>
+                            </requirement>
+                            <requirement>
+                                <type>eclipse-feature</type>
+                                <id>org.faktorips.groovy.feature.nls1</id>
+                                <versionRange>0.0.0</versionRange>
+                            </requirement>
+                        </extraRequirements>
+                    </dependency-resolution>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.eclipse.tycho</groupId>
+                <artifactId>tycho-surefire-plugin</artifactId>
+                <configuration>
+                    <skipTests>${docscreenshots.skip}</skipTests>
+                    <!-- a step can fail for UI timing reasons, e.g. a field that is reset while a dialog initializes -->
+                    <rerunFailingTestsCount>${docscreenshots.rerun}</rerunFailingTestsCount>
+                    <includes>
+                        <include>**/*Screenshots.java</include>
+                    </includes>
+                    <!-- SWTBot brings JUnit 4 along, which would otherwise be chosen as test framework -->
+                    <providerHint>junit6</providerHint>
+                    <useUIHarness>true</useUIHarness>
+                    <!-- SWTBot drives the UI from a non-UI thread -->
+                    <useUIThread>false</useUIThread>
+                    <product>org.eclipse.epp.package.java.product</product>
+                    <application>org.eclipse.ui.ide.workbench</application>
+                    <argLine>${test.argLine}</argLine>
+                    <showEclipseLog>true</showEclipseLog>
+                    <trimStackTrace>false</trimStackTrace>
+                    <forkedProcessTimeoutInSeconds>3600</forkedProcessTimeoutInSeconds>
+                </configuration>
+                <executions>
+                    <!-- One Eclipse run per documentation language. Eclipse itself stays English (no Babel), Faktor-IPS
+                         switches to German via its nl1 fragments. -->
+                    <execution>
+                        <id>default-test</id>
+                        <configuration>
+                            <skipTests>${docscreenshots.skipGerman}</skipTests>
+                            <!-- The default locale is the one of the tutorial language, as the numbers in the images follow it
+                                 (0,80 in the German and 0.80 in the English tutorial) and not the regional settings of the machine.
+                                 On Windows the JDK takes the format locale (numbers, dates) from the regional settings in
+                                 user.language.format / user.country.format, which user.language alone does not override. -->
+                            <argLine>${test.argLine} -Duser.language=de -Duser.country=DE -Duser.language.format=de -Duser.country.format=DE</argLine>
+                            <appArgLine>-nl de</appArgLine>
+                            <work>${project.build.directory}/de/work</work>
+                            <osgiDataDirectory>${project.build.directory}/de/workspace</osgiDataDirectory>
+                            <reportDirectory>${project.build.directory}/de/surefire-reports</reportDirectory>
+                            <systemProperties>
+                                <docscreenshots.lang>de</docscreenshots.lang>
+                                <docscreenshots.from>${docscreenshots.from}</docscreenshots.from>
+                                <docscreenshots.snapshots>${project.build.directory}/de/snapshots</docscreenshots.snapshots>
+                                <docscreenshots.output>${docscreenshots.output}</docscreenshots.output>
+                                <docscreenshots.window>${docscreenshots.window}</docscreenshots.window>
+                                <docscreenshots.timeoutFactor>${docscreenshots.timeoutFactor}</docscreenshots.timeoutFactor>
+                                <tutorial.dir>${tutorial.dir}</tutorial.dir>
+                                <org.eclipse.swtbot.screenshots.dir>${project.build.directory}/error-screenshots-de</org.eclipse.swtbot.screenshots.dir>
+                            </systemProperties>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>test-en</id>
+                        <phase>integration-test</phase>
+                        <goals>
+                            <goal>test</goal>
+                        </goals>
+                        <configuration>
+                            <skipTests>${docscreenshots.skipEnglish}</skipTests>
+                            <argLine>${test.argLine} -Duser.language=en -Duser.country=US -Duser.language.format=en -Duser.country.format=US</argLine>
+                            <appArgLine>-nl en</appArgLine>
+                            <work>${project.build.directory}/en/work</work>
+                            <osgiDataDirectory>${project.build.directory}/en/workspace</osgiDataDirectory>
+                            <reportDirectory>${project.build.directory}/en/surefire-reports</reportDirectory>
+                            <systemProperties>
+                                <docscreenshots.lang>en</docscreenshots.lang>
+                                <docscreenshots.from>${docscreenshots.from}</docscreenshots.from>
+                                <docscreenshots.snapshots>${project.build.directory}/en/snapshots</docscreenshots.snapshots>
+                                <docscreenshots.output>${docscreenshots.output}</docscreenshots.output>
+                                <docscreenshots.window>${docscreenshots.window}</docscreenshots.window>
+                                <docscreenshots.timeoutFactor>${docscreenshots.timeoutFactor}</docscreenshots.timeoutFactor>
+                                <tutorial.dir>${tutorial.dir}</tutorial.dir>
+                                <org.eclipse.swtbot.screenshots.dir>${project.build.directory}/error-screenshots-en</org.eclipse.swtbot.screenshots.dir>
+                            </systemProperties>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <profile>
+            <id>windows</id>
+            <activation>
+                <os>
+                    <family>windows</family>
+                </os>
+            </activation>
+            <properties>
+                <mvn.executable>${maven.home}\bin\mvn.cmd</mvn.executable>
+            </properties>
+        </profile>
+        <profile>
+            <id>macos</id>
+            <activation>
+                <os>
+                    <family>mac</family>
+                </os>
+            </activation>
+            <properties>
+                <test.argLine>-Xmx2g -XstartOnFirstThread</test.argLine>
+            </properties>
+        </profile>
+    </profiles>
+</project>
