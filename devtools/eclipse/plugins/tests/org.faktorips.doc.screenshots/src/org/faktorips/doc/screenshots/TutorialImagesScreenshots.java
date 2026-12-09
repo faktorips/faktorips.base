@@ -49,7 +49,8 @@ class TutorialImagesScreenshots {
             ProductAspectsScreenshots.Images.values(),
             ProductDefinitionScreenshots.Images.values(),
             RuntimeAccessScreenshots.Images.values(),
-            TablesScreenshots.Images.values()
+            TablesScreenshots.Images.values(),
+            ValidationScreenshots.Images.values()
     ).flatMap(Arrays::stream).toList();
 
     /**
