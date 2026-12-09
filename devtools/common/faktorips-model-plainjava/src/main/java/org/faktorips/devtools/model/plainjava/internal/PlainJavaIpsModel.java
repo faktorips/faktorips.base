@@ -12,7 +12,6 @@ import org.faktorips.devtools.abstraction.plainjava.internal.PlainJavaResource;
 import org.faktorips.devtools.abstraction.plainjava.internal.PlainJavaResourceChange;
 import org.faktorips.devtools.abstraction.plainjava.internal.PlainJavaResourceChange.Type;
 import org.faktorips.devtools.abstraction.plainjava.internal.PlainJavaResourceDelta;
-import org.faktorips.devtools.abstraction.util.PathUtil;
 import org.faktorips.devtools.model.ContentChangeEvent;
 import org.faktorips.devtools.model.IpsSrcFilesChangedEvent;
 import org.faktorips.devtools.model.builder.java.ModelBuilderSet;
@@ -20,7 +19,6 @@ import org.faktorips.devtools.model.internal.IpsModel;
 import org.faktorips.devtools.model.internal.ipsobject.IpsSrcFileContent;
 import org.faktorips.devtools.model.internal.ipsproject.IpsProject;
 import org.faktorips.devtools.model.ipsobject.IIpsSrcFile;
-import org.faktorips.devtools.model.ipsobject.QualifiedNameType;
 import org.faktorips.devtools.model.ipsproject.IIpsProject;
 import org.faktorips.devtools.model.ipsproject.IIpsProjectProperties;
 
@@ -69,12 +67,8 @@ public class PlainJavaIpsModel extends IpsModel {
                 if (IpsProject.PROPERTY_FILE_EXTENSION_INCL_DOT.equals(resource.getName())) {
                     cleanValidationCache(ipsProject);
                 } else {
-                    String path = PathUtil.toPortableString(resource.getProjectRelativePath());
-                    if (QualifiedNameType.representsQualifiedNameType(path)) {
-                        IIpsSrcFile ipsSrcFile = findIpsSrcFile(resource, ipsProject, path);
-                        if (ipsSrcFile != null) {
-                            ipsSrcFileChanged(ipsSrcFile, change);
-                        }
+                    if (getIpsElement(resource) instanceof IIpsSrcFile ipsSrcFile) {
+                        ipsSrcFileChanged(ipsSrcFile, change);
                     }
                 }
             }
@@ -100,19 +94,6 @@ public class PlainJavaIpsModel extends IpsModel {
             IIpsProject ipsProject = getIpsProject(project);
             forceReloadOfCachedIpsSrcFileContents(ipsProject);
         }
-    }
-
-    private IIpsSrcFile findIpsSrcFile(PlainJavaResource resource, IIpsProject ipsProject, String path) {
-        IIpsSrcFile ipsSrcFile = ipsProject.findIpsSrcFile(QualifiedNameType.newQualifedNameType(path));
-        if (ipsSrcFile == null) {
-            ipsSrcFile = findIpsSrcFileInIpsModel(resource);
-        }
-        return ipsSrcFile;
-    }
-
-    private IIpsSrcFile findIpsSrcFileInIpsModel(PlainJavaResource resource) {
-        return getIpsSrcFilesInternal().parallelStream().filter(i -> resource.equals(i.getCorrespondingResource()))
-                .findFirst().orElse(null);
     }
 
     /**

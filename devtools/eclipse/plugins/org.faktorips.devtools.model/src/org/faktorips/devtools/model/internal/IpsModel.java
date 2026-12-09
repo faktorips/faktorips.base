@@ -483,7 +483,8 @@ public class IpsModel extends IpsElement implements IIpsModel {
             return getExternalIpsSrcFile(resource);
         }
 
-        int rootNameCount = Path.of(root.getName()).getNameCount();
+        // the name of a source folder that is the project root is empty
+        int rootNameCount = root.getName().isEmpty() ? 0 : Path.of(root.getName()).getNameCount();
 
         if (relativePath.getNameCount() == rootNameCount) {
             return root;

@@ -54,6 +54,9 @@ public abstract class ProductCmptCache {
 
     protected synchronized void addProductCmpt(IIpsSrcFile productCmpt) {
         String key = getKey(productCmpt);
+        if (key == null) {
+            return;
+        }
         if (!prodCmptIpsSrcFilesMap.get(key).contains(productCmpt)) {
             prodCmptIpsSrcFilesMap.put(key, productCmpt);
         }
