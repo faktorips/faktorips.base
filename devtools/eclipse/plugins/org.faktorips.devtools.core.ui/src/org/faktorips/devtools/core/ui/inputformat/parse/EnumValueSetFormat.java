@@ -127,8 +127,7 @@ public class EnumValueSetFormat extends AbstractValueSetFormat {
      * 
      */
     private boolean textLooksLikeEnum(String text) {
-        String parsedValue = getInputFormat().parse(text);
-        return !text.isEmpty() || parsedValue != null;
+        return !text.isEmpty() || getInputFormat().parse(text) != null;
     }
 
 }

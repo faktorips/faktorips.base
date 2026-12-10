@@ -10,11 +10,15 @@
 
 package org.faktorips.devtools.model.enums;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.nullValue;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
@@ -68,6 +72,12 @@ public class EnumTypeDatatypeAdapterTest {
     @Mock
     private IValue<IInternationalString> resultValue;
 
+    @Mock
+    private IEnumAttribute identifierAttribute;
+
+    @Mock
+    private IEnumAttributeValue identifierAttributeValue;
+
     private EnumTypeDatatypeAdapter covariantEnumDatatype;
 
     private EnumTypeDatatypeAdapter covariantSuperenumDatatype;
@@ -92,25 +102,25 @@ public class EnumTypeDatatypeAdapterTest {
 
     @Test
     public void testIsCovariantEnumTypeDatatypeAdapter_same() throws Exception {
-        assertTrue(covariantEnumDatatype.isCovariant(covariantEnumDatatype));
-        assertTrue(covariantSuperenumDatatype.isCovariant(covariantSuperenumDatatype));
+        assertThat(covariantEnumDatatype.isCovariant(covariantEnumDatatype), is(true));
+        assertThat(covariantSuperenumDatatype.isCovariant(covariantSuperenumDatatype), is(true));
     }
 
     @Test
     public void testIsCovariantEnumTypeDatatypeAdapter_subType() throws Exception {
-        assertTrue(covariantEnumDatatype.isCovariant(covariantSuperenumDatatype));
-        assertFalse(covariantSuperenumDatatype.isCovariant(covariantEnumDatatype));
+        assertThat(covariantEnumDatatype.isCovariant(covariantSuperenumDatatype), is(true));
+        assertThat(covariantSuperenumDatatype.isCovariant(covariantEnumDatatype), is(false));
     }
 
     @Test
     public void testIsCovariantEnumTypeDatatypeAdapter_otherType() throws Exception {
-        assertFalse(covariantSuperenumDatatype.isCovariant(mock(ValueDatatype.class)));
+        assertThat(covariantSuperenumDatatype.isCovariant(mock(ValueDatatype.class)), is(false));
     }
 
     @Test
     public void testCompare_shouldReturn0IfBothStringValuesAreNull() {
         EnumTypeDatatypeAdapter adapter = new EnumTypeDatatypeAdapter(enumType, null);
-        assertEquals(0, adapter.compare(null, null));
+        assertThat(adapter.compare(null, null), is(0));
     }
 
     @Test
@@ -118,7 +128,7 @@ public class EnumTypeDatatypeAdapterTest {
         setUpEnumValue("A", null);
         setUpEnumValue("B", null);
 
-        assertEquals(0, adapter.compare("A", "B"));
+        assertThat(adapter.compare("A", "B"), is(0));
     }
 
     @Test
@@ -126,7 +136,7 @@ public class EnumTypeDatatypeAdapterTest {
         IEnumValue valueB = Mockito.mock(IEnumValue.class);
         setUpEnumValue("B", valueB);
 
-        assertTrue(adapter.compare(null, "B") > 0);
+        assertThat(adapter.compare(null, "B") > 0, is(true));
     }
 
     @Test
@@ -135,7 +145,7 @@ public class EnumTypeDatatypeAdapterTest {
         IEnumValue valueB = Mockito.mock(IEnumValue.class);
         setUpEnumValue("B", valueB);
 
-        assertTrue(adapter.compare("unresolvedA", "B") > 0);
+        assertThat(adapter.compare("unresolvedA", "B") > 0, is(true));
     }
 
     @Test
@@ -143,7 +153,7 @@ public class EnumTypeDatatypeAdapterTest {
         IEnumValue valueA = Mockito.mock(IEnumValue.class);
         setUpEnumValue("A", valueA);
 
-        assertTrue(adapter.compare("A", null) < 0);
+        assertThat(adapter.compare("A", null) < 0, is(true));
     }
 
     @Test
@@ -152,7 +162,7 @@ public class EnumTypeDatatypeAdapterTest {
         IEnumValue valueA = Mockito.mock(IEnumValue.class);
         setUpEnumValue("A", valueA);
 
-        assertTrue(adapter.compare("A", "unresolvedB") < 0);
+        assertThat(adapter.compare("A", "unresolvedB") < 0, is(true));
     }
 
     @Test
@@ -164,8 +174,8 @@ public class EnumTypeDatatypeAdapterTest {
         setUpEnumValueWithIndex("B", valueB, 2);
 
         EnumTypeDatatypeAdapter adapter = new EnumTypeDatatypeAdapter(enumType, null);
-        assertTrue(adapter.compare("A", "B") < 0);
-        assertTrue(adapter.compare("B", "A") > 0);
+        assertThat(adapter.compare("A", "B") < 0, is(true));
+        assertThat(adapter.compare("B", "A") > 0, is(true));
     }
 
     @Test
@@ -186,10 +196,10 @@ public class EnumTypeDatatypeAdapterTest {
 
         Collections.sort(list, new TestComparator(adapter));
 
-        assertEquals("A", list.get(0));
-        assertEquals("B", list.get(1));
-        assertEquals("C", list.get(2));
-        assertNull(list.get(3));
+        assertThat(list.get(0), is("A"));
+        assertThat(list.get(1), is("B"));
+        assertThat(list.get(2), is("C"));
+        assertThat(list.get(3), is(nullValue()));
     }
 
     public void initEnumContentAndType() {
@@ -199,26 +209,26 @@ public class EnumTypeDatatypeAdapterTest {
 
     @Test
     public void test_getValueName_NULL() {
-        assertTrue(adapter.getValueName(null) == null);
+        assertThat(adapter.getValueName(null), is(nullValue()));
 
         initEnumContentAndType();
         when(enumType.findUsedAsNameInFaktorIpsUiAttribute(ipsProject)).thenReturn(displayNameAttribute);
         when(enumValue.getEnumAttributeValue(displayNameAttribute)).thenReturn(null);
 
-        assertTrue(adapterWithContent.getValueName("testValue") == null);
+        assertThat(adapterWithContent.getValueName("testValue"), is(nullValue()));
     }
 
     @Test
     public void test_getValue() {
         initEnumContentAndType();
-        assertEquals(enumValue, adapterWithContent.getValue("testValue"));
+        assertThat(adapterWithContent.getValue("testValue"), is(enumValue));
     }
 
     @Test
     public void test_getValue_Null() {
         initEnumContentAndType();
         when(enumContent.findEnumValue("testValue", ipsProject)).thenReturn(null);
-        assertEquals(null, adapterWithContent.getValue("testValue"));
+        assertThat(adapterWithContent.getValue("testValue"), is(nullValue()));
     }
 
     @Test
@@ -231,8 +241,8 @@ public class EnumTypeDatatypeAdapterTest {
         when(enumContent.findAllIdentifierAttributeValues(ipsProject)).thenReturn(list);
         String[] result = adapterWithContent.getAllValueIds(true);
 
-        assertEquals(3, result.length);
-        assertEquals("result1", result[0]);
+        assertThat(result.length, is(3));
+        assertThat(result[0], is("result1"));
     }
 
     @Test
@@ -245,8 +255,8 @@ public class EnumTypeDatatypeAdapterTest {
         when(enumContent.findAllIdentifierAttributeValues(ipsProject)).thenReturn(list);
 
         String[] result = adapterWithContent.getAllValueIds(false);
-        assertEquals(1, result.length);
-        assertEquals("result1", result[0]);
+        assertThat(result.length, is(1));
+        assertThat(result[0], is("result1"));
     }
 
     private static class TestComparator implements Comparator<String> {
@@ -322,13 +332,85 @@ public class EnumTypeDatatypeAdapterTest {
     }
 
     private void assertReflexiveEqual(EnumTypeDatatypeAdapter adapter1, EnumTypeDatatypeAdapter adapter2) {
-        assertTrue(adapter1.equals(adapter2));
-        assertTrue(adapter2.equals(adapter1));
+        assertThat(adapter1.equals(adapter2), is(true));
+        assertThat(adapter2.equals(adapter1), is(true));
     }
 
     private void assertReflexiveUnequal(EnumTypeDatatypeAdapter adapter1, EnumTypeDatatypeAdapter adapter2) {
-        assertFalse(adapter1.equals(adapter2));
-        assertFalse(adapter2.equals(adapter1));
+        assertThat(adapter1.equals(adapter2), is(false));
+        assertThat(adapter2.equals(adapter1), is(false));
+    }
+
+    @Test
+    public void test_getValueByName_resolvesNameAttributeOnlyOnce() {
+        IEnumValue otherValue = mock(IEnumValue.class);
+        when(enumContent.getIpsProject()).thenReturn(ipsProject);
+        when(enumContent.findAggregatedEnumValues()).thenReturn(List.of(otherValue, enumValue));
+        when(enumType.findIdentiferAttribute(ipsProject)).thenReturn(identifierAttribute);
+        when(enumValue.getEnumAttributeValue(identifierAttribute)).thenReturn(identifierAttributeValue);
+        when(enumType.findUsedAsNameInFaktorIpsUiAttribute(ipsProject)).thenReturn(displayNameAttribute);
+        when(enumValue.getEnumAttributeValue(displayNameAttribute)).thenReturn(enumAttributeValue);
+        doReturn(resultValue).when(enumAttributeValue).getValue();
+        when(resultValue.getDefaultLocalizedContent(ipsProject)).thenReturn("theDisplayName");
+
+        Object value = adapterWithContent.getValueByName("theDisplayName");
+
+        assertThat(value, is(enumValue));
+        verify(enumType, times(1)).findUsedAsNameInFaktorIpsUiAttribute(ipsProject);
+        verify(displayNameAttribute, never()).findIsUsedAsNameInFaktorIpsUi(ipsProject);
+    }
+
+    @Test
+    public void test_getValueByName_duplicateNames_firstInAggregatedOrderWins() {
+        IEnumValue otherValue = mock(IEnumValue.class);
+        IEnumAttributeValue otherAttributeValue = mock(IEnumAttributeValue.class);
+        @SuppressWarnings("unchecked")
+        IValue<IInternationalString> otherResultValue = mock(IValue.class);
+        when(enumContent.getIpsProject()).thenReturn(ipsProject);
+        when(enumContent.findAggregatedEnumValues()).thenReturn(List.of(enumValue, otherValue));
+        when(enumType.findIdentiferAttribute(ipsProject)).thenReturn(identifierAttribute);
+        when(enumValue.getEnumAttributeValue(identifierAttribute)).thenReturn(identifierAttributeValue);
+        lenient().when(otherValue.getEnumAttributeValue(identifierAttribute)).thenReturn(identifierAttributeValue);
+        when(enumType.findUsedAsNameInFaktorIpsUiAttribute(ipsProject)).thenReturn(displayNameAttribute);
+        when(enumValue.getEnumAttributeValue(displayNameAttribute)).thenReturn(enumAttributeValue);
+        doReturn(resultValue).when(enumAttributeValue).getValue();
+        when(resultValue.getDefaultLocalizedContent(ipsProject)).thenReturn("sameName");
+        lenient().when(otherValue.getEnumAttributeValue(displayNameAttribute)).thenReturn(otherAttributeValue);
+        lenient().doReturn(otherResultValue).when(otherAttributeValue).getValue();
+        lenient().when(otherResultValue.getDefaultLocalizedContent(ipsProject)).thenReturn("sameName");
+
+        assertThat(adapterWithContent.getValueByName("sameName"), is(enumValue));
+    }
+
+    @Test
+    public void test_getValueByName_valueWithoutIdentifier_isIgnored() {
+        IEnumValue valueWithoutId = mock(IEnumValue.class);
+        when(enumContent.getIpsProject()).thenReturn(ipsProject);
+        when(enumContent.findAggregatedEnumValues()).thenReturn(List.of(valueWithoutId, enumValue));
+        when(enumType.findIdentiferAttribute(ipsProject)).thenReturn(identifierAttribute);
+        when(valueWithoutId.getEnumAttributeValue(identifierAttribute)).thenReturn(null);
+        when(enumValue.getEnumAttributeValue(identifierAttribute)).thenReturn(identifierAttributeValue);
+        when(enumType.findUsedAsNameInFaktorIpsUiAttribute(ipsProject)).thenReturn(displayNameAttribute);
+        when(enumValue.getEnumAttributeValue(displayNameAttribute)).thenReturn(enumAttributeValue);
+        doReturn(resultValue).when(enumAttributeValue).getValue();
+        when(resultValue.getDefaultLocalizedContent(ipsProject)).thenReturn("sameName");
+
+        assertThat(adapterWithContent.getValueByName("sameName"), is(enumValue));
+        verify(valueWithoutId, never()).getEnumAttributeValue(displayNameAttribute);
+    }
+
+    @Test
+    public void test_getValueByName_unknownName() {
+        when(enumContent.getIpsProject()).thenReturn(ipsProject);
+        when(enumContent.findAggregatedEnumValues()).thenReturn(List.of(enumValue));
+        when(enumType.findIdentiferAttribute(ipsProject)).thenReturn(identifierAttribute);
+        when(enumValue.getEnumAttributeValue(identifierAttribute)).thenReturn(identifierAttributeValue);
+        when(enumType.findUsedAsNameInFaktorIpsUiAttribute(ipsProject)).thenReturn(displayNameAttribute);
+        when(enumValue.getEnumAttributeValue(displayNameAttribute)).thenReturn(enumAttributeValue);
+        doReturn(resultValue).when(enumAttributeValue).getValue();
+        when(resultValue.getDefaultLocalizedContent(ipsProject)).thenReturn("theDisplayName");
+
+        assertThat(adapterWithContent.getValueByName("unknown"), is(nullValue()));
     }
 
 }
