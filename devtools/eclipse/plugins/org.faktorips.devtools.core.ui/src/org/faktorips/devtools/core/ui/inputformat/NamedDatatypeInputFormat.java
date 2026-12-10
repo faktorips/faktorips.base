@@ -10,8 +10,6 @@
 package org.faktorips.devtools.core.ui.inputformat;
 
 import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import org.eclipse.swt.events.VerifyEvent;
 import org.faktorips.datatype.NamedDatatype;
@@ -48,9 +46,8 @@ public class NamedDatatypeInputFormat extends AbstractInputFormat<String> {
             return parsedAsName;
         }
 
-        String parsedAsNameAndId = parseValueNameAndID(stringToBeparsed);
-        NamedDataTypeDisplay dataTypeDisplay = ipsPreferences.getNamedDataTypeDisplay();
-        if (NamedDataTypeDisplay.NAME_AND_ID.equals(dataTypeDisplay)) {
+        if (NamedDataTypeDisplay.NAME_AND_ID.equals(ipsPreferences.getNamedDataTypeDisplay())) {
+            String parsedAsNameAndId = parseValueNameAndID(stringToBeparsed);
             if (parsedAsNameAndId != null) {
                 return parsedAsNameAndId;
             }
@@ -77,19 +74,19 @@ public class NamedDatatypeInputFormat extends AbstractInputFormat<String> {
 
     protected String parseValueNameAndID(String stringToBeparsed) {
         /*
-         * The pattern provides the name of the enum value (group(0)) and the content of the last
-         * bracket (group(1)). The last bracket always contains the enum value's id, which in turn
-         * cannot contain nested brackets/parentheses. The last bracket is found by matching ")$",
-         * the closing parenthesis at the end of the string.
+         * The last bracket always contains the enum value's id, which in turn cannot contain
+         * nested brackets/parentheses. It is found by a linear scan: the string must end with ")"
+         * and the id starts after the last "(". This avoids the cubic runtime of a regular
+         * expression on long strings that do not end with ")" (e.g. a joined list of values).
          */
-        Pattern pattern = Pattern.compile(".*\\((.*?)\\)$"); //$NON-NLS-1$
-        Matcher matcher = pattern.matcher(stringToBeparsed);
-        if (matcher.find()) {
-            String id = matcher.group(1);
-            return parseValueId(id);
-        } else {
+        if (!stringToBeparsed.endsWith(")")) { //$NON-NLS-1$
             return null;
         }
+        int openingParenthesis = stringToBeparsed.lastIndexOf('(');
+        if (openingParenthesis < 0) {
+            return null;
+        }
+        return parseValueId(stringToBeparsed.substring(openingParenthesis + 1, stringToBeparsed.length() - 1));
     }
 
     @Override

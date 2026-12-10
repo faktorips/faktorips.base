@@ -87,7 +87,6 @@
         <setEntry value="javax.activation@default:default"/>
         <setEntry value="javax.annotation@default:default"/>
         <setEntry value="javax.inject@default:default"/>
-        <setEntry value="javax.xml@default:default"/>
         <setEntry value="jaxb-api@default:default"/>
         <setEntry value="junit-platform-commons@default:default"/>
         <setEntry value="junit-platform-engine@default:default"/>
@@ -107,8 +106,7 @@
         <setEntry value="org.apache.commons.commons-collections4@default:default"/>
         <setEntry value="org.apache.commons.commons-io*2.17.0@default:default"/>
         <setEntry value="org.apache.commons.jxpath@default:default"/>
-        <setEntry value="org.apache.commons.lang3*3.13.0@default:default"/>
-        <setEntry value="org.apache.commons.lang3*3.17.0@default:default"/>
+        <setEntry value="org.apache.commons.lang3*3.18.0@default:default"/>
         <setEntry value="org.apache.commons.logging@default:default"/>
         <setEntry value="org.apache.commons.text@default:default"/>
         <setEntry value="org.apache.felix.gogo.command@default:default"/>

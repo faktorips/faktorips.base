@@ -95,6 +95,13 @@
                             <artifactId>jsr305</artifactId>
                         </exclusion>
                     </exclusions>
+                    <filters>
+                        <filter>
+                            <type>eclipse-plugin</type>
+                            <id>org.apache.xerces</id>
+                            <removeAll />
+                        </filter>
+                    </filters>
                 </configuration>
             </plugin>
             <!-- 

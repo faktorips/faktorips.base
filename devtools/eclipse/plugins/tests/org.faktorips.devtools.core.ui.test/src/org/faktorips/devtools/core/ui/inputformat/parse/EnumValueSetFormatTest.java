@@ -10,9 +10,11 @@
 
 package org.faktorips.devtools.core.ui.inputformat.parse;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.nullValue;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
@@ -39,6 +41,7 @@ import org.mockito.junit.MockitoJUnitRunner;
 
 @RunWith(MockitoJUnitRunner.StrictStubs.class)
 public class EnumValueSetFormatTest {
+
 
     @Mock
     private IIpsObject ipsObject;
@@ -67,13 +70,13 @@ public class EnumValueSetFormatTest {
         enumVSFormat = new EnumValueSetFormat(configValueSet, uiPlugin);
         enumValueSet = new EnumValueSet(configValueSet, "");
 
-        when(uiPlugin.getInputFormat(Mockito.any(ValueDatatype.class), Mockito.any(IIpsProject.class))).thenReturn(
+        lenient().when(uiPlugin.getInputFormat(Mockito.any(ValueDatatype.class), Mockito.any(IIpsProject.class))).thenReturn(
                 new DefaultInputFormat(null));
-        when(configValueSet.findValueDatatype(ipsProject)).thenReturn(datatype);
-        when(configValueSet.getIpsProject()).thenReturn(ipsProject);
-        when(configValueSet.getIpsModel()).thenReturn(ipsModel);
-        when(configValueSet.getIpsObject()).thenReturn(ipsObject);
-        when(configValueSet.getValueSet()).thenReturn(enumValueSet);
+        lenient().when(configValueSet.findValueDatatype(ipsProject)).thenReturn(datatype);
+        lenient().when(configValueSet.getIpsProject()).thenReturn(ipsProject);
+        lenient().when(configValueSet.getIpsModel()).thenReturn(ipsModel);
+        lenient().when(configValueSet.getIpsObject()).thenReturn(ipsObject);
+        lenient().when(configValueSet.getValueSet()).thenReturn(enumValueSet);
     }
 
     @Test
@@ -82,12 +85,12 @@ public class EnumValueSetFormatTest {
         enumValueSet.addValue("test | test1");
         IEnumValueSet enumVS = (IEnumValueSet)valueSet;
 
-        assertNotNull(valueSet);
-        assertTrue(valueSet instanceof EnumValueSet);
-        assertEquals(configValueSet, enumVS.getParent());
-        assertEquals(2, enumVS.getValuesAsList().size());
-        assertEquals("test", enumVS.getValue(0));
-        assertEquals("test2", enumVS.getValue(1));
+        assertThat(valueSet, is(notNullValue()));
+        assertThat(valueSet instanceof EnumValueSet, is(true));
+        assertThat(enumVS.getParent(), is(configValueSet));
+        assertThat(enumVS.getValuesAsList().size(), is(2));
+        assertThat(enumVS.getValue(0), is("test"));
+        assertThat(enumVS.getValue(1), is("test2"));
     }
 
     @Test
@@ -96,13 +99,13 @@ public class EnumValueSetFormatTest {
         enumValueSet.addValue("test1");
         IEnumValueSet enumVS = (IEnumValueSet)enumVSFormat.parse("test | test1");
 
-        assertNotNull(enumVSFormat.parse("test | test1"));
-        assertTrue(enumVSFormat.parse("test | test1") instanceof EnumValueSet);
-        assertEquals(configValueSet, enumVS.getParent());
-        assertTrue(("").equals(enumVSFormat.parse("test | test1").getId()));
-        assertEquals(2, enumVS.getValuesAsList().size());
-        assertEquals("test", enumVS.getValue(0));
-        assertEquals("test1", enumVS.getValue(1));
+        assertThat(enumVSFormat.parse("test | test1"), is(notNullValue()));
+        assertThat(enumVSFormat.parse("test | test1") instanceof EnumValueSet, is(true));
+        assertThat(enumVS.getParent(), is(configValueSet));
+        assertThat(("").equals(enumVSFormat.parse("test | test1").getId()), is(true));
+        assertThat(enumVS.getValuesAsList().size(), is(2));
+        assertThat(enumVS.getValue(0), is("test"));
+        assertThat(enumVS.getValue(1), is("test1"));
     }
 
     @Test
@@ -111,11 +114,11 @@ public class EnumValueSetFormatTest {
         enumValueSet.addValue("test1");
         IEnumValueSet enumVS = (IEnumValueSet)enumVSFormat.parse("");
 
-        assertNotNull(enumVSFormat.parse(""));
-        assertTrue(enumVSFormat.parse("") instanceof EnumValueSet);
-        assertEquals(configValueSet, enumVS.getParent());
-        assertEquals(1, enumVS.getValuesAsList().size());
-        assertEquals("", enumVS.getValuesAsList().get(0));
+        assertThat(enumVSFormat.parse(""), is(notNullValue()));
+        assertThat(enumVSFormat.parse("") instanceof EnumValueSet, is(true));
+        assertThat(enumVS.getParent(), is(configValueSet));
+        assertThat(enumVS.getValuesAsList().size(), is(1));
+        assertThat(enumVS.getValuesAsList().get(0), is(""));
     }
 
     @Test
@@ -126,10 +129,10 @@ public class EnumValueSetFormatTest {
         enumValueSet.addValue("test1");
         IEnumValueSet enumVS = (IEnumValueSet)enumVSFormat.parse("");
 
-        assertNotNull(enumVSFormat.parse(""));
-        assertTrue(enumVSFormat.parse("") instanceof EnumValueSet);
-        assertEquals(configValueSet, enumVS.getParent());
-        assertEquals(0, enumVS.getValuesAsList().size());
+        assertThat(enumVSFormat.parse(""), is(notNullValue()));
+        assertThat(enumVSFormat.parse("") instanceof EnumValueSet, is(true));
+        assertThat(enumVS.getParent(), is(configValueSet));
+        assertThat(enumVS.getValuesAsList().size(), is(0));
     }
 
     @Test
@@ -139,12 +142,12 @@ public class EnumValueSetFormatTest {
         IEnumValueSet enumVS = (IEnumValueSet)enumVSFormat.parse(IpsPlugin.getDefault().getIpsPreferences()
                 .getNullPresentation());
 
-        assertNotNull(enumVSFormat.parse(IpsPlugin.getDefault().getIpsPreferences().getNullPresentation()));
-        assertTrue(enumVSFormat
-                .parse(IpsPlugin.getDefault().getIpsPreferences().getNullPresentation()) instanceof EnumValueSet);
-        assertEquals(configValueSet, enumVS.getParent());
-        assertEquals(1, enumVS.getValuesAsList().size());
-        assertEquals(null, enumVS.getValue(0));
+        assertThat(enumVSFormat.parse(IpsPlugin.getDefault().getIpsPreferences().getNullPresentation()), is(notNullValue()));
+        assertThat(enumVSFormat
+                .parse(IpsPlugin.getDefault().getIpsPreferences().getNullPresentation()) instanceof EnumValueSet, is(true));
+        assertThat(enumVS.getParent(), is(configValueSet));
+        assertThat(enumVS.getValuesAsList().size(), is(1));
+        assertThat(enumVS.getValue(0), is(nullValue()));
     }
 
     @Test
@@ -154,12 +157,12 @@ public class EnumValueSetFormatTest {
         IEnumValueSet enumVS = (IEnumValueSet)enumVSFormat.parse(IpsPlugin.getDefault().getIpsPreferences()
                 .getNullPresentation());
 
-        assertNotNull(enumVSFormat.parse(IpsPlugin.getDefault().getIpsPreferences().getNullPresentation()));
-        assertTrue(enumVSFormat
-                .parse(IpsPlugin.getDefault().getIpsPreferences().getNullPresentation()) instanceof EnumValueSet);
-        assertEquals(configValueSet, enumVS.getParent());
-        assertEquals(1, enumVS.getValuesAsList().size());
-        assertEquals(null, enumVS.getValue(0));
+        assertThat(enumVSFormat.parse(IpsPlugin.getDefault().getIpsPreferences().getNullPresentation()), is(notNullValue()));
+        assertThat(enumVSFormat
+                .parse(IpsPlugin.getDefault().getIpsPreferences().getNullPresentation()) instanceof EnumValueSet, is(true));
+        assertThat(enumVS.getParent(), is(configValueSet));
+        assertThat(enumVS.getValuesAsList().size(), is(1));
+        assertThat(enumVS.getValue(0), is(nullValue()));
     }
 
     @Test
@@ -170,7 +173,7 @@ public class EnumValueSetFormatTest {
 
         String formatted = ((EnumValueSetFormat)enumVSFormat).formatInternal(enumValueSet);
 
-        assertEquals(" | A | B", formatted);
+        assertThat(formatted, is(" | A | B"));
     }
 
     @Test
@@ -181,7 +184,7 @@ public class EnumValueSetFormatTest {
 
         String formatted = ((EnumValueSetFormat)enumVSFormat).formatInternal(enumValueSet);
 
-        assertEquals("A |  | B", formatted);
+        assertThat(formatted, is("A |  | B"));
     }
 
     @Test
@@ -192,21 +195,21 @@ public class EnumValueSetFormatTest {
 
         String formatted = ((EnumValueSetFormat)enumVSFormat).formatInternal(enumValueSet);
 
-        assertEquals("A | B | ", formatted);
+        assertThat(formatted, is("A | B | "));
     }
 
     @Test
     public void testFormatInternal_EnumValueSet_Empty() {
         String formatted = ((EnumValueSetFormat)enumVSFormat).formatInternal(enumValueSet);
 
-        assertEquals("{}", formatted);
+        assertThat(formatted, is("{}"));
     }
 
     @Test
     public void testIsResponsibleFor_ReturnTrueIfOnlyEnumValeSetTypeIsAllowed() {
         when(configValueSet.getAllowedValueSetTypes(ipsProject)).thenReturn(Arrays.asList(ValueSetType.ENUM));
 
-        assertTrue(enumVSFormat.isResponsibleFor("test | test1"));
+        assertThat(enumVSFormat.isResponsibleFor("test | test1"), is(true));
     }
 
     @Test
@@ -214,7 +217,7 @@ public class EnumValueSetFormatTest {
         when(configValueSet.getAllowedValueSetTypes(ipsProject)).thenReturn(
                 Arrays.asList(ValueSetType.ENUM, ValueSetType.UNRESTRICTED));
 
-        assertTrue(enumVSFormat.isResponsibleFor("test | test1"));
+        assertThat(enumVSFormat.isResponsibleFor("test | test1"), is(true));
     }
 
     @Test
@@ -222,6 +225,18 @@ public class EnumValueSetFormatTest {
         when(configValueSet.getAllowedValueSetTypes(ipsProject)).thenReturn(
                 Arrays.asList(ValueSetType.ENUM, ValueSetType.UNRESTRICTED));
 
-        assertTrue(enumVSFormat.isResponsibleFor(""));
+        assertThat(enumVSFormat.isResponsibleFor(""), is(true));
+    }
+
+    @Test
+    public void testIsResponsibleFor_NonEmptyText_DoesNotParseText() {
+        when(configValueSet.getAllowedValueSetTypes(ipsProject)).thenReturn(
+                Arrays.asList(ValueSetType.ENUM, ValueSetType.UNRESTRICTED));
+
+        assertThat(enumVSFormat.isResponsibleFor("test | test1 | <null>"), is(true));
+
+        // the (possibly very long) text must not be parsed, so no input format is even needed
+        Mockito.verify(uiPlugin, Mockito.never()).getInputFormat(Mockito.any(ValueDatatype.class),
+                Mockito.any(IIpsProject.class));
     }
 }

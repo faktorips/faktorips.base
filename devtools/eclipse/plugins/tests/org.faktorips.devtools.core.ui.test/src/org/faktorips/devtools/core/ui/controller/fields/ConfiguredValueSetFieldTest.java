@@ -35,7 +35,6 @@ import org.faktorips.devtools.model.valueset.ValueSetType;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
-import org.w3c.dom.Element;
 
 /**
  * FIPS-16012: A range value set edited directly in the text field of the product component editor
@@ -108,7 +107,7 @@ public class ConfiguredValueSetFieldTest extends AbstractIpsPluginTest {
     public void testEditText_RepeatedEditsWithReloadInBetween_KeepLatestValue() {
         for (int upper = 101; upper <= 104; upper++) {
             typeAndTabOut("[0 ... " + upper + "]");
-            Element xml = productCmpt.toXml(newDocument());
+            var xml = productCmpt.toXml(newDocument());
             XmlUtil.removeIds(xml);
             productCmpt.initFromXml(xml);
             flushEvents();
