@@ -684,7 +684,7 @@ public abstract class Association extends TypePart implements IAssociation {
         protected abstract boolean continueVisiting();
 
         public IAssociation getSuperAssociation() {
-            if (getVisited().size() > 1) {
+            if (getVisitedTypesAsSet().size() > 1) {
                 return getLastVisited();
             } else {
                 return null;
@@ -692,7 +692,7 @@ public abstract class Association extends TypePart implements IAssociation {
         }
 
         public IAssociation getLastVisited() {
-            return getVisited().get(getVisited().size() - 1);
+            return getLastVisitedType();
         }
 
     }

@@ -10,7 +10,6 @@
 
 package org.faktorips.devtools.model.enums;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -115,7 +114,10 @@ public class EnumTypeDatatypeAdapter implements EnumDatatype {
     }
 
     private String getValueName(IIpsProject ipsProject, IEnumValue enumValue) {
-        IEnumAttribute displayNameAttribute = getNameAttribute(ipsProject);
+        return getValueName(ipsProject, enumValue, getNameAttribute(ipsProject));
+    }
+
+    private String getValueName(IIpsProject ipsProject, IEnumValue enumValue, IEnumAttribute displayNameAttribute) {
         IEnumAttributeValue enumAttributeValue = enumValue.getEnumAttributeValue(displayNameAttribute);
         if (enumAttributeValue != null) {
             return IIpsModel.get().getMultiLanguageSupport().getLocalizedContent(enumAttributeValue.getValue(),
@@ -434,12 +436,23 @@ public class EnumTypeDatatypeAdapter implements EnumDatatype {
         return getEnumValueContainer().getQualifiedName();
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Only values that have an identifier attribute value are considered, as only those can be
+     * addressed by this datatype. If several values have the same name, the first one in the order
+     * of the aggregated values is returned.
+     */
     @Override
     public Object getValueByName(String name) {
-        IIpsProject ipsProject = getEnumValueContainer().getIpsProject();
-        return Arrays.stream(getAllValueIds(false))
-                .map(this::getValue)
-                .filter(v -> Objects.equals(name, getValueName(ipsProject, v)))
+        IEnumValueContainer container = getEnumValueContainer();
+        IIpsProject ipsProject = container.getIpsProject();
+        // resolve the name attribute only once, not once per enum value
+        IEnumAttribute displayNameAttribute = getNameAttribute(ipsProject);
+        IEnumAttribute idAttribute = getIdentifierAttribute(ipsProject);
+        return container.findAggregatedEnumValues().stream()
+                .filter(v -> v.getEnumAttributeValue(idAttribute) != null)
+                .filter(v -> Objects.equals(name, getValueName(ipsProject, v, displayNameAttribute)))
                 .findFirst()
                 .orElse(null);
     }

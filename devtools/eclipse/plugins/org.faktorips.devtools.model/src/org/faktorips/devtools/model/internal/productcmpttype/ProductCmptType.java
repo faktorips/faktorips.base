@@ -940,8 +940,9 @@ public class ProductCmptType extends Type implements IProductCmptType {
 
         // Sort so categories originating from farther up in the hierarchy are listed at the top
         List<IProductCmptCategory> sortedCategories = new ArrayList<>();
-        for (int i = visitor.getVisited().size() - 1; i >= 0; i--) {
-            IType type = visitor.getVisited().get(i);
+        List<IProductCmptType> visitedTypes = visitor.getVisited();
+        for (int i = visitedTypes.size() - 1; i >= 0; i--) {
+            IType type = visitedTypes.get(i);
             sortedCategories.addAll(typesToOriginalCategories.get(type));
         }
         return sortedCategories;
