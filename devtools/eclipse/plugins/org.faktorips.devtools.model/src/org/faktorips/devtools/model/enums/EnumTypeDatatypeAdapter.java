@@ -10,7 +10,6 @@
 
 package org.faktorips.devtools.model.enums;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -22,6 +21,7 @@ import org.faktorips.devtools.abstraction.exception.IpsException;
 import org.faktorips.devtools.model.IIpsModel;
 import org.faktorips.devtools.model.ipsproject.IIpsProject;
 import org.faktorips.runtime.MessageList;
+import org.faktorips.runtime.internal.IpsStringUtils;
 import org.faktorips.util.ArgumentCheck;
 
 /**
@@ -40,6 +40,8 @@ public class EnumTypeDatatypeAdapter implements EnumDatatype {
     private IEnumContent enumContent;
 
     private IEnumAttribute nameAttribute;
+
+    private IEnumAttribute identifierAttribute;
 
     /**
      * Creates a new <code>EnumTypeDatatypeAdapter</code>.
@@ -112,7 +114,10 @@ public class EnumTypeDatatypeAdapter implements EnumDatatype {
     }
 
     private String getValueName(IIpsProject ipsProject, IEnumValue enumValue) {
-        IEnumAttribute displayNameAttribute = getNameAttribute(ipsProject);
+        return getValueName(ipsProject, enumValue, getNameAttribute(ipsProject));
+    }
+
+    private String getValueName(IIpsProject ipsProject, IEnumValue enumValue, IEnumAttribute displayNameAttribute) {
         IEnumAttributeValue enumAttributeValue = enumValue.getEnumAttributeValue(displayNameAttribute);
         if (enumAttributeValue != null) {
             return IIpsModel.get().getMultiLanguageSupport().getLocalizedContent(enumAttributeValue.getValue(),
@@ -431,13 +436,60 @@ public class EnumTypeDatatypeAdapter implements EnumDatatype {
         return getEnumValueContainer().getQualifiedName();
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Only values that have an identifier attribute value are considered, as only those can be
+     * addressed by this datatype. If several values have the same name, the first one in the order
+     * of the aggregated values is returned.
+     */
     @Override
     public Object getValueByName(String name) {
-        IIpsProject ipsProject = getEnumValueContainer().getIpsProject();
-        return Arrays.stream(getAllValueIds(false))
-                .map(this::getValue)
-                .filter(v -> Objects.equals(name, getValueName(ipsProject, v)))
+        IEnumValueContainer container = getEnumValueContainer();
+        IIpsProject ipsProject = container.getIpsProject();
+        // resolve the name attribute only once, not once per enum value
+        IEnumAttribute displayNameAttribute = getNameAttribute(ipsProject);
+        IEnumAttribute idAttribute = getIdentifierAttribute(ipsProject);
+        return container.findAggregatedEnumValues().stream()
+                .filter(v -> v.getEnumAttributeValue(idAttribute) != null)
+                .filter(v -> Objects.equals(name, getValueName(ipsProject, v, displayNameAttribute)))
                 .findFirst()
                 .orElse(null);
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * If the given value is an {@link IEnumValue}, returns its identifier attribute value (the ID)
+     * instead of the object's {@link Object#toString()}, which would otherwise return the
+     * {@link IEnumValue}'s path. Returns <code>null</code> if the adapted enumeration type has no
+     * identifier attribute, or if the given {@link IEnumValue} has no value for that identifier
+     * attribute.
+     */
+    @Override
+    public String valueToString(Object value) {
+        if (value instanceof IEnumValue enumValue) {
+            return getValueId(getEnumValueContainer().getIpsProject(), enumValue);
+        }
+        return value == null ? IpsStringUtils.EMPTY : value.toString();
+    }
+
+    private String getValueId(IIpsProject ipsProject, IEnumValue enumValue) {
+        IEnumAttribute attribute = getIdentifierAttribute(ipsProject);
+        if (attribute == null) {
+            return null;
+        }
+        IEnumAttributeValue enumAttributeValue = enumValue.getEnumAttributeValue(attribute);
+        if (enumAttributeValue == null || enumAttributeValue.getValue() == null) {
+            return null;
+        }
+        return enumAttributeValue.getValue().getDefaultLocalizedContent(ipsProject);
+    }
+
+    private IEnumAttribute getIdentifierAttribute(IIpsProject ipsProject) {
+        if (identifierAttribute == null || !identifierAttribute.findIsIdentifier(ipsProject)) {
+            identifierAttribute = enumType.findIdentiferAttribute(ipsProject);
+        }
+        return identifierAttribute;
     }
 }

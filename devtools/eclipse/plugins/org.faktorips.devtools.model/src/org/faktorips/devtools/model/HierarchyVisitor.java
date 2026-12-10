@@ -36,6 +36,7 @@ public abstract class HierarchyVisitor<T> {
 
     private final IIpsProject ipsProject;
     private LinkedHashSet<T> visitedTypes;
+    private T lastVisitedType;
     private boolean cycleDetected;
 
     /**
@@ -65,7 +66,7 @@ public abstract class HierarchyVisitor<T> {
     }
 
     public boolean isAlreadyVisited(T object) {
-        return getVisited().contains(object);
+        return visitedTypes.contains(object);
     }
 
     /**
@@ -76,6 +77,7 @@ public abstract class HierarchyVisitor<T> {
     public void start(T basetype) {
         cycleDetected = false;
         visitedTypes = new LinkedHashSet<>();
+        lastVisitedType = null;
         if (basetype == null) {
             return;
         }
@@ -88,6 +90,7 @@ public abstract class HierarchyVisitor<T> {
             return;
         }
         visitedTypes.add(currentType);
+        lastVisitedType = currentType;
         boolean continueVisiting = visit(currentType);
         if (!continueVisiting) {
             return;
@@ -100,6 +103,14 @@ public abstract class HierarchyVisitor<T> {
 
     protected IIpsProject getIpsProject() {
         return ipsProject;
+    }
+
+    /**
+     * Returns the type that was visited last or <code>null</code> if nothing was visited yet. In
+     * contrast to {@link #getVisited()} this does not copy the visited types.
+     */
+    protected T getLastVisitedType() {
+        return lastVisitedType;
     }
 
     protected LinkedHashSet<T> getVisitedTypesAsSet() {
