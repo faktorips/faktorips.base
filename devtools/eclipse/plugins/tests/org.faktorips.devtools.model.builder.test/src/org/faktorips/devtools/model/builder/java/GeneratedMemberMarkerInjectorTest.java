@@ -1121,4 +1121,152 @@ public class GeneratedMemberMarkerInjectorTest {
 
         assertThat(injector(START, END).inject(source), is(expected));
     }
+
+
+    @Test
+    public void testEnumConstants_separatorAndNextJavadocOnSameLine_tagsInsertedInOrder() {
+        String source = """
+                enum E {
+                    /**
+                     * @generated
+                     */
+                    ONE("1")
+
+                    , /**
+                     * @generated
+                     */
+                    TWO("2")
+                    ;
+                }
+                """;
+        String expected = """
+                enum E {
+                    //@START@
+                    /**
+                     * @generated
+                     */
+                    ONE("1")
+
+                    ,
+                    //@END@\s
+                    //@START@
+                    /**
+                     * @generated
+                     */
+                    TWO("2")
+                    ;
+                    //@END@
+                }
+                """;
+
+        assertThat(injector(START, END).inject(source), is(expected));
+    }
+
+    @Test
+    public void testEnumConstants_threeConstantsWithSeparatorOnNextLine_allTaggedIndividually() {
+        String source = """
+                enum E {
+                    /**
+                     * @generated
+                     */
+                    ONE("1")
+
+                    , /**
+                     * @generated
+                     */
+                    TWO(
+                        "2"
+                    ), /**
+                     * @generated
+                     */
+                    THREE("3")
+                    ;
+                }
+                """;
+        String expected = """
+                enum E {
+                    //@START@
+                    /**
+                     * @generated
+                     */
+                    ONE("1")
+
+                    ,
+                    //@END@\s
+                    //@START@
+                    /**
+                     * @generated
+                     */
+                    TWO(
+                        "2"
+                    ),
+                    //@END@\s
+                    //@START@
+                    /**
+                     * @generated
+                     */
+                    THREE("3")
+                    ;
+                    //@END@
+                }
+                """;
+
+        assertThat(injector(START, END).inject(source), is(expected));
+    }
+
+    @Test
+    public void testEnumConstants_separatorAndNextJavadocOnSameLine_secondRunChangesNothing() {
+        String source = """
+                enum E {
+                    /**
+                     * @generated
+                     */
+                    ONE("1")
+
+                    , /**
+                     * @generated
+                     */
+                    TWO("2")
+                    ;
+                }
+                """;
+        GeneratedMemberMarkerInjector injector = injector(START, END);
+
+        String firstRun = injector.inject(source);
+
+        assertThat(injector.inject(firstRun), is(firstRun));
+    }
+
+    @Test
+    public void testField_followedByMemberOnSameLine_endTagComesBeforeStartTag() {
+        String source = """
+                class A {
+                    /**
+                     * @generated
+                     */
+                    private final int a;/**
+                     * @generated
+                     */
+                    A() {}
+                }
+                """;
+        String expected = """
+                class A {
+                    //@START@
+                    /**
+                     * @generated
+                     */
+                    private final int a;
+                    //@END@
+                    //@START@
+                    /**
+                     * @generated
+                     */
+                    A() {}
+                    //@END@
+                }
+                """;
+
+        assertThat(injector(START, END).inject(source), is(expected));
+    }
 }

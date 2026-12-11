@@ -113,22 +113,34 @@ public class GeneratedMemberMarkerInjector {
         if (changes.isEmpty()) {
             return source;
         }
-        changes.sort(Comparator.comparingInt(ChangePoint::sortKey).reversed());
         String lineSeparator = detectLineSeparator(source);
+        List<Edit> edits = toEdits(changes, lineSeparator);
+        edits.sort(Comparator.comparingInt(Edit::offset).reversed().thenComparingInt(Edit::priority));
         StringBuilder sb = new StringBuilder(source);
+        for (Edit edit : edits) {
+            sb.replace(edit.offset(), edit.offset() + edit.deleteLength(), edit.text());
+        }
+        return sb.toString();
+    }
+
+    private List<Edit> toEdits(List<ChangePoint> changes, String lineSeparator) {
+        List<Edit> edits = new ArrayList<>();
         for (ChangePoint change : changes) {
             if (change instanceof RemovalPoint rp) {
-                sb.delete(rp.start(), rp.end());
+                edits.add(new Edit(rp.start(), rp.end() - rp.start(), "", Edit.PRIORITY_REMOVAL)); //$NON-NLS-1$
             } else if (change instanceof InsertionPoint ip) {
-                if (ip.needsEnd()) {
-                    sb.insert(ip.endInsert(), lineSeparator + ip.indent() + endTag);
-                }
                 if (ip.needsStart()) {
-                    sb.insert(ip.startInsert(), ip.indent() + startTag + lineSeparator);
+                    String text = ip.startOnOwnLine()
+                            ? ip.indent() + startTag + lineSeparator
+                            : lineSeparator + ip.indent() + startTag + lineSeparator + ip.indent();
+                    edits.add(new Edit(ip.startInsert(), 0, text, Edit.PRIORITY_START));
+                }
+                if (ip.needsEnd()) {
+                    edits.add(new Edit(ip.endInsert(), 0, lineSeparator + ip.indent() + endTag, Edit.PRIORITY_END));
                 }
             }
         }
-        return sb.toString();
+        return edits;
     }
 
     private CompilationUnit parse(String source) {
@@ -232,7 +244,7 @@ public class GeneratedMemberMarkerInjector {
         boolean needsStart = findTagBefore(lineCommentIndex, source, memberStartLine - 1, startTag) == null;
         boolean needsEnd = findTagAfter(lineCommentIndex, source, memberEndLine + 1, endTag, maxLine) == null;
         if (needsStart || needsEnd) {
-            changes.add(new InsertionPoint(lineStart, endInsert, indent, needsStart, needsEnd));
+            changes.add(newInsertionPoint(source, lineStart, baseStart, endInsert, indent, needsStart, needsEnd));
         }
     }
 
@@ -257,8 +269,20 @@ public class GeneratedMemberMarkerInjector {
         boolean needsStart = findTagBefore(lineCommentIndex, source, memberStartLine - 1, startTag) == null;
         boolean needsEnd = findTagAfter(lineCommentIndex, source, separatorLine + 1, endTag, maxLine) == null;
         if (needsStart || needsEnd) {
-            changes.add(new InsertionPoint(lineStart, pos, indent, needsStart, needsEnd));
+            changes.add(newInsertionPoint(source, lineStart, baseStart, pos, indent, needsStart, needsEnd));
         }
+    }
+
+    private static InsertionPoint newInsertionPoint(String source,
+            int lineStart,
+            int baseStart,
+            int endInsert,
+            String indent,
+            boolean needsStart,
+            boolean needsEnd) {
+        boolean startOnOwnLine = source.substring(lineStart, baseStart).isBlank();
+        int startInsert = startOnOwnLine ? lineStart : baseStart;
+        return new InsertionPoint(startInsert, endInsert, indent, startOnOwnLine, needsStart, needsEnd);
     }
 
     private void addRemovalPoints(CompilationUnit cu,
@@ -469,21 +493,18 @@ public class GeneratedMemberMarkerInjector {
     }
 
     private sealed interface ChangePoint permits InsertionPoint, RemovalPoint {
-        int sortKey();
     }
 
-    private record InsertionPoint(int startInsert, int endInsert, String indent, boolean needsStart,
-            boolean needsEnd) implements ChangePoint {
-        @Override
-        public int sortKey() {
-            return startInsert;
-        }
+    private record InsertionPoint(int startInsert, int endInsert, String indent, boolean startOnOwnLine,
+            boolean needsStart, boolean needsEnd) implements ChangePoint {
     }
 
     private record RemovalPoint(int start, int end) implements ChangePoint {
-        @Override
-        public int sortKey() {
-            return start;
-        }
+    }
+
+    private record Edit(int offset, int deleteLength, String text, int priority) {
+        static final int PRIORITY_REMOVAL = 0;
+        static final int PRIORITY_START = 1;
+        static final int PRIORITY_END = 2;
     }
 }
