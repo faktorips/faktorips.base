@@ -5,7 +5,7 @@
 
 def p2RepositoryFolder = './devtools/eclipse/sites/org.faktorips.p2repository'
 def p2Server = 'hudson@update.faktorzehn.org'
-def(major, minor, patch, kind, isAlpha, isRelease, releasePattern) = parseVersion()
+def(major, minor, patch, kind, isAlpha, isRc, isRelease, releasePattern) = parseVersion()
 
 def setVersionForPlatformBoms(String newVersion) {
     sh """
@@ -31,8 +31,9 @@ def configureRelease() {
 }
 
 def configureDevelopment() {
-    // in that case (e.g. an alpha), no deliberate version must be set. We simply revert the release commit to the previous version
-    if (params.DEVELOPMENT_VERSION) {
+    // in that case (e.g. an alpha or rc), no deliberate version must be set. We simply revert the release commit to the previous version
+    def (_major, _minor, _patch, _kind, isAlphaVersion, isRcVersion) = parseVersion()
+    if (params.DEVELOPMENT_VERSION && !isAlphaVersion && !isRcVersion) {
         withMaven(publisherStrategy: 'EXPLICIT') {
             // install targets, as they are resolved by tycho when setting the versions back, which won't work if they are missing
             sh "mvn -U -V -T 8 -fae -e clean install -DskipTests=true -Dmaven.skip.tests=true -pl :targets -am -Dtycho.localArtifacts=ignore"
@@ -49,8 +50,9 @@ def parseVersion() {
     def releasePattern = /^(?<major>\d+)\.(?<minor>\d+)\.(\d+)\.(rc\d\d|m\d\d|a\d{8}-\d\d|release)$/
     def (_, major, minor, patch, kind) = (params.RELEASE_VERSION =~ releasePattern)[0]
     def isAlpha = kind =~ /a\d{8}-\d\d$/
+    def isRc = kind =~ /rc\d\d$/
     def isRelease = kind == 'release'
-    return [major, minor, patch, kind, isAlpha.find(), isRelease, releasePattern]
+    return [major, minor, patch, kind, isAlpha.find(), isRc.find(), isRelease, releasePattern]
 }
 
 pipeline {
@@ -93,7 +95,8 @@ pipeline {
                     withMaven(publisherStrategy: 'EXPLICIT') {
                         sh "mvn -U -V -T 8 -fae -e clean install -DskipTests=true -Dmaven.skip.tests=true -pl :targets -am -Dtycho.localArtifacts=ignore"
                         withXvfb {
-                            if (isAlpha) {
+                            // alpha and rc are deployed to Nexus only, not Maven Central
+                            if (isAlpha || isRc) {
                                 sh "mvn -U -V -T 8 clean install site checkstyle:checkstyle -Dtycho.localArtifacts=ignore"
                             } else {
                                 // gpg signing of artifacts for maven central
@@ -138,7 +141,8 @@ pipeline {
                 // deploy p2 repository
                 script {
                     uploadRelease() {
-                        if (isAlpha) {
+                        // alpha and rc are deployed to Nexus only, not Maven Central
+                        if (isAlpha || isRc) {
                             withMaven(publisherStrategy: 'EXPLICIT') {
                                 sh "mvn -V deploy -DskipTests=true -Dmaven.test.skip=true -Dversion.kind=$kind"
                             }
