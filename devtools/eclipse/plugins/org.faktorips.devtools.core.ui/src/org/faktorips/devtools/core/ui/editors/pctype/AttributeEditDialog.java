@@ -12,6 +12,7 @@ package org.faktorips.devtools.core.ui.editors.pctype;
 
 import java.beans.PropertyChangeEvent;
 import java.util.ArrayList;
+import java.util.Objects;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
@@ -93,6 +94,7 @@ import org.faktorips.devtools.model.type.IMethod;
 import org.faktorips.devtools.model.type.IType;
 import org.faktorips.devtools.model.util.PersistenceUtil;
 import org.faktorips.devtools.model.util.QNameUtil;
+import org.faktorips.devtools.model.valueset.IValueSet;
 import org.faktorips.devtools.model.valueset.ValueSetType;
 import org.faktorips.runtime.Message;
 import org.faktorips.runtime.MessageList;
@@ -157,6 +159,8 @@ public class AttributeEditDialog extends IpsPartEditDialog2 {
     private boolean startWithRulePage = false;
 
     private ValueDatatype currentDatatype;
+
+    private IValueSet currentValueSet;
 
     private AttributeType currentAttributeType;
 
@@ -644,8 +648,9 @@ public class AttributeEditDialog extends IpsPartEditDialog2 {
     private void createDefaultValueEditField(Composite workArea) {
         ValueDatatypeControlFactory datatypeCtrlFactory = IpsUIPlugin.getDefault()
                 .getValueDatatypeControlFactory(currentDatatype);
+        currentValueSet = attribute.getValueSet();
         defaultValueField = datatypeCtrlFactory.createEditField(getToolkit(), workArea, currentDatatype,
-                attribute.getValueSet(), ipsProject);
+                currentValueSet, ipsProject);
         adjustLabelWidth();
         getBindingContext().bindContent(defaultValueField, attribute, IAttribute.PROPERTY_DEFAULT_VALUE);
 
@@ -691,7 +696,25 @@ public class AttributeEditDialog extends IpsPartEditDialog2 {
     private void updateDefaultAndValueSet() {
         ValueDatatype newDatatype = attribute.findDatatype(ipsProject);
         boolean enabled = newDatatype != null;
-        currentDatatype = newDatatype;
+        if (isDefaultValueFieldRecreationNeeded(newDatatype)) {
+            currentDatatype = newDatatype;
+            recreateDefaultValueField();
+        }
+        updateAllowedValueSetTypes();
+        enableValueFieldAndValueSetControl(enabled);
+    }
+
+    private boolean isDefaultValueFieldRecreationNeeded(ValueDatatype newDatatype) {
+        if (defaultValueField == null) {
+            return true;
+        }
+        if (newDatatype == null) {
+            return false;
+        }
+        return !Objects.equals(newDatatype, currentDatatype) || attribute.getValueSet() != currentValueSet;
+    }
+
+    private void recreateDefaultValueField() {
         if (defaultValueField != null) {
             getBindingContext().removeBindings(defaultValueField.getControl());
         }
@@ -699,8 +722,6 @@ public class AttributeEditDialog extends IpsPartEditDialog2 {
             disposeChildrenOf(defaultEditFieldPlaceholder);
             createDefaultValueEditField(defaultEditFieldPlaceholder);
         }
-        updateAllowedValueSetTypes();
-        enableValueFieldAndValueSetControl(enabled);
     }
 
     EditField<String> getDefaultValueField() {

@@ -11,9 +11,14 @@
 package org.faktorips.devtools.core.ui.editors.pctype;
 
 import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.CoreMatchers.not;
 import static org.hamcrest.CoreMatchers.notNullValue;
+import static org.hamcrest.CoreMatchers.sameInstance;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.Assume.assumeTrue;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Composite;
@@ -24,9 +29,11 @@ import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
 import org.faktorips.abstracttest.AbstractIpsPluginTest;
 import org.faktorips.datatype.Datatype;
+import org.faktorips.datatype.joda.LocalDateDatatype;
 import org.faktorips.devtools.model.internal.pctype.PolicyCmptType;
 import org.faktorips.devtools.model.ipsproject.IIpsProject;
 import org.faktorips.devtools.model.pctype.IPolicyCmptTypeAttribute;
+import org.faktorips.devtools.model.valueset.IEnumValueSet;
 import org.faktorips.devtools.model.valueset.ValueSetType;
 import org.junit.After;
 import org.junit.Before;
@@ -69,6 +76,105 @@ public class AttributeEditDialogTest extends AbstractIpsPluginTest {
 
     private Control defaultValueControl() {
         return dialog.getDefaultValueField().getControl();
+    }
+
+    private void enableLocalDateDatatype() {
+        setProjectProperty(ipsProject, properties -> {
+            List<String> usedDatatypes = new ArrayList<>(List.of(properties.getPredefinedDatatypesUsed()));
+            usedDatatypes.add(LocalDateDatatype.DATATYPE.getName());
+            properties.setPredefinedDatatypesUsed(usedDatatypes.toArray(new String[0]));
+        });
+    }
+
+    @Test
+    public void testChangingDefaultValue_keepsDefaultValueControl() {
+        Control controlBeforeChange = defaultValueControl();
+
+        attribute.setDefaultValue("2");
+
+        assertThat(defaultValueControl(), is(sameInstance(controlBeforeChange)));
+        assertThat(controlBeforeChange.isDisposed(), is(false));
+    }
+
+    @Test
+    public void testChangingDefaultValueOfMoneyAttribute_keepsDefaultValueControl() {
+        attribute.setDatatype(Datatype.MONEY.getQualifiedName());
+        Control controlBeforeChange = defaultValueControl();
+
+        attribute.setDefaultValue("1.50 EUR");
+
+        assertThat(defaultValueControl(), is(sameInstance(controlBeforeChange)));
+        assertThat(controlBeforeChange.isDisposed(), is(false));
+    }
+
+    @Test
+    public void testChangingUnrelatedProperty_keepsDefaultValueControl() {
+        Control controlBeforeChange = defaultValueControl();
+
+        attribute.setName("renamedAttribute");
+
+        assertThat(defaultValueControl(), is(sameInstance(controlBeforeChange)));
+    }
+
+    @Test
+    public void testChangingDatatype_recreatesDefaultValueControl() {
+        Control controlBeforeChange = defaultValueControl();
+
+        attribute.setDatatype(Datatype.STRING.getQualifiedName());
+
+        assertThat(defaultValueControl(), is(not(sameInstance(controlBeforeChange))));
+        assertThat(controlBeforeChange.isDisposed(), is(true));
+    }
+
+    @Test
+    public void testChangingValueSetType_recreatesDefaultValueControl() {
+        Control controlBeforeChange = defaultValueControl();
+
+        attribute.setValueSetType(ValueSetType.ENUM);
+
+        assertThat(defaultValueControl(), is(not(sameInstance(controlBeforeChange))));
+        assertThat(controlBeforeChange.isDisposed(), is(true));
+    }
+
+    @Test
+    public void testChangingDefaultValueOfLocalDateAttribute_keepsDefaultValueControl() {
+        enableLocalDateDatatype();
+        attribute.setDatatype(LocalDateDatatype.DATATYPE.getQualifiedName());
+        assertThat(attribute.findDatatype(ipsProject), is(notNullValue()));
+        Control controlBeforeChange = defaultValueControl();
+
+        attribute.setDefaultValue("2027-01-01");
+
+        assertThat(defaultValueControl(), is(sameInstance(controlBeforeChange)));
+        assertThat(controlBeforeChange.isDisposed(), is(false));
+    }
+
+    @Test
+    public void testAddingValueToEnumValueSet_keepsDefaultValueControl() {
+        attribute.setValueSetType(ValueSetType.ENUM);
+        ((IEnumValueSet)attribute.getValueSet()).addValue("1");
+        Control controlBeforeChange = defaultValueControl();
+
+        ((IEnumValueSet)attribute.getValueSet()).addValue("24");
+
+        assertThat(defaultValueControl(), is(sameInstance(controlBeforeChange)));
+        assertThat(controlBeforeChange.isDisposed(), is(false));
+    }
+
+    @Test
+    public void testReplacingValueSetByDifferentCopy_recreatesDefaultValueControl() {
+        IPolicyCmptTypeAttribute otherAttribute = attribute.getPolicyCmptType()
+                .newPolicyCmptTypeAttribute("otherAttribute");
+        otherAttribute.setDatatype(Datatype.INTEGER.getQualifiedName());
+        otherAttribute.setValueSetType(ValueSetType.UNRESTRICTED);
+        attribute.setValueSetType(ValueSetType.ENUM);
+        ((IEnumValueSet)attribute.getValueSet()).addValue("1");
+        Control controlBeforeChange = defaultValueControl();
+
+        attribute.setValueSetCopy(otherAttribute.getValueSet());
+
+        assertThat(defaultValueControl(), is(not(sameInstance(controlBeforeChange))));
+        assertThat(controlBeforeChange.isDisposed(), is(true));
     }
 
     /**
