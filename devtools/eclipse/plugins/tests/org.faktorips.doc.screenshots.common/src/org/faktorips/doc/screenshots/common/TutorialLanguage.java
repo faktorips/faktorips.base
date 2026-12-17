@@ -418,7 +418,8 @@ public enum TutorialLanguage {
         TABLES_AND_FORMULAS("verwendung-von-tabellen-und-formeln", "use-of-tables-and-formulas"),
         VALIDATION("validierung", "validation"),
         TESTING("testen-mit-faktor-ips", "testing-with-faktor-ips"),
-        PARTITIONING("partitionierung-von-modellen", "partitioning-of-models");
+        PARTITIONING("partitionierung-von-modellen", "partitioning-of-models"),
+        FAQ("haeufig-gestellte-fragen", "frequently-asked-questions");
 
         private final String germanFolder;
         private final String englishFolder;

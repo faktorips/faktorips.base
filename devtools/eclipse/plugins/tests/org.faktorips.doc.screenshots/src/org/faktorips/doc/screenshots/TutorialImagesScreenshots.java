@@ -43,6 +43,7 @@ class TutorialImagesScreenshots {
             EnumerationsScreenshots.Images.values(),
             ExtensionScreenshots.Images.values(),
             ExtraCoveragesScreenshots.Images.values(),
+            FaqScreenshots.Images.values(),
             FormulasScreenshots.Images.values(),
             GenerationsScreenshots.Images.values(),
             HelloFaktorIpsScreenshots.Images.values(),

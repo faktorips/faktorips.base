@@ -19,6 +19,7 @@ import org.eclipse.swt.custom.CTabItem;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.TableItem;
 import org.eclipse.swt.widgets.Tree;
 import org.eclipse.swt.widgets.TreeItem;
@@ -155,6 +156,13 @@ public class DialogShots {
         });
         Point location = new Point(geometry[0].x, geometry[0].y);
         Rectangle area = new Rectangle(geometry[1].x, Math.max(geometry[1].y, location.y - 100), width, height);
+        // never beyond the bottom of the window: below it the image would show what lies behind
+        // (the console)
+        Rectangle window = syncExec(() -> {
+            Shell shell = tree.getShell();
+            return shell.getDisplay().map(shell, null, shell.getClientArea());
+        });
+        area.height = Math.min(area.height, window.y + window.height - area.y);
         ContextMenus.screenshot(tree, location, List.of(path), area, session.language(), image);
     }
 

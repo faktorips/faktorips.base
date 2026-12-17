@@ -44,6 +44,7 @@ final class Chapters {
     static final int TEST_COPY = 180;
     static final int TEST_JUNIT_ADAPTER = 190;
     static final int PARTITIONING = 200;
+    static final int FAQ = 210;
 
     private Chapters() {
         // constants
