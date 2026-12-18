@@ -102,6 +102,29 @@
     <build>
         <plugins>
             <plugin>
+                <!-- The projects of the tutorial are SNAPSHOT versions, also in a release build of Faktor-IPS (27.1.0.rc02, 27.1.0):
+                     the version of the created projects (-Dversion of the archetype) is the version of Faktor-IPS without the
+                     qualifier, as snapshot. It also gives the @since of the generated code. -->
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>tutorial-project-version</id>
+                        <phase>initialize</phase>
+                        <goals>
+                            <goal>regex-property</goal>
+                        </goals>
+                        <configuration>
+                            <name>tutorial.project.version</name>
+                            <value>${project.version}</value>
+                            <regex>^(\d+\.\d+\.\d+).*$</regex>
+                            <replacement>$1-SNAPSHOT</replacement>
+                            <failIfNoMatch>true</failIfNoMatch>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
                 <!-- The archetype adds a project it generates as a module to the pom.xml in the directory it runs in. In a
                      directory with a pom.xml (e.g. a checkout of the tutorial repository) that corrupts the pom.xml, and
                      the build of the next run fails because the modules were deleted. -->
@@ -211,7 +234,7 @@
                                 <argument>-DarchetypeVersion=${project.version}</argument>
                                 <argument>-DgroupId=org.faktorips.tutorial</argument>
                                 <argument>-DartifactId=Hausratprodukte</argument>
-                                <argument>-Dversion=1.0</argument>
+                                <argument>-Dversion=${tutorial.project.version}</argument>
                                 <argument>-Dpackage=org.faktorips.tutorial.produktdaten</argument>
                                 <argument>-DJavaVersion=21</argument>
                                 <argument>-DIPS-Language=de</argument>
@@ -239,7 +262,7 @@
                                 <argument>-DarchetypeVersion=${project.version}</argument>
                                 <argument>-DgroupId=org.faktorips.tutorial</argument>
                                 <argument>-DartifactId=HomeProducts</argument>
-                                <argument>-Dversion=1.0</argument>
+                                <argument>-Dversion=${tutorial.project.version}</argument>
                                 <argument>-Dpackage=org.faktorips.tutorial.productdata</argument>
                                 <argument>-DJavaVersion=21</argument>
                                 <argument>-DIPS-Language=en</argument>
@@ -321,7 +344,7 @@
                         <argument>-DarchetypeArtifactId=faktorips-maven-archetype</argument>
                         <argument>-DarchetypeVersion=${project.version}</argument>
                         <argument>-DgroupId=org.faktorips.tutorial</argument>
-                        <argument>-Dversion=1.0</argument>
+                        <argument>-Dversion=${tutorial.project.version}</argument>
                         <argument>-Dpackage=org.faktorips.tutorial.model</argument>
                         <argument>-DJavaVersion=21</argument>
                         <argument>-DIPS-IsModelProject=true</argument>

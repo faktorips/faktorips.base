@@ -13,6 +13,14 @@ package org.faktorips.doc.screenshots;
 import static org.faktorips.doc.screenshots.common.Texts.ATTRIBUTE_MESSAGES;
 import static org.faktorips.doc.screenshots.common.Texts.CORE_UI;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import org.eclipse.core.resources.IResource;
+import org.eclipse.core.resources.ResourcesPlugin;
+import org.eclipse.core.runtime.CoreException;
 import org.eclipse.swtbot.eclipse.finder.widgets.SWTBotEditor;
 import org.eclipse.swtbot.swt.finder.finders.UIThreadRunnable;
 import org.eclipse.swtbot.swt.finder.widgets.SWTBotCheckBox;
@@ -142,11 +150,36 @@ class ValidationScreenshots extends ChapterScreenshots {
     }
 
     /**
+     * "Fügen Sie die Abhängigkeit in der pom.xml des Projekts Hausratprodukte hinzu": the artifact
+     * faktorips-testsupport with the Hamcrest matchers for the tests of the rules.
+     */
+    @Test
+    @Order(5)
+    void testsupportDependency() throws IOException, CoreException {
+        Path pom = Path.of(System.getProperty("tutorial.dir", "target/tutorial"))
+                .resolve(language.productsProjectName()).resolve("pom.xml").toAbsolutePath();
+        String text = Files.readString(pom, StandardCharsets.UTF_8);
+        String dependency = """
+                <dependency>
+                    <groupId>org.faktorips</groupId>
+                    <artifactId>faktorips-testsupport</artifactId>
+                    <version>${faktorips.version}</version>
+                    <scope>test</scope>
+                </dependency>
+                """.indent(8).stripTrailing();
+        int index = text.indexOf("<dependencies>") + "<dependencies>".length();
+        Files.writeString(pom, text.substring(0, index) + "\n" + dependency + text.substring(index),
+                StandardCharsets.UTF_8);
+        ResourcesPlugin.getWorkspace().getRoot().getProject(language.productsProjectName()).getFile("pom.xml")
+                .refreshLocal(IResource.DEPTH_ZERO, null);
+    }
+
+    /**
      * "Auf dem Reiter Validierungsregel aktivieren Sie die Option Generische Validierung ... Label
      * Versicherungssumme" (306).
      */
     @Test
-    @Order(5)
+    @Order(6)
     void genericValidation() {
         SWTBotEditor editor = editors.openContractEditor();
         SWTBotShell dialog = editors.editPart(editors.attributesSection(), language.sumInsuredAttribute());

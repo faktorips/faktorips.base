@@ -84,6 +84,11 @@ public class Snapshots implements ExecutionCondition, AfterAllCallback, TestExec
 
     @Override
     public void afterAll(ExtensionContext context) {
+        if (!failed) {
+            // the sample solutions of the tutorial are the projects at the end of the chapter
+            Workbench.waitForBackgroundJobs(Timing.BUILD_TIMEOUT);
+            SampleSolutions.export(TutorialLanguage.current());
+        }
         Path snapshots = snapshots();
         if (snapshots == null || failed || from() != null) {
             // a snapshot of a run that skipped chapters is the same as the one that exists, a

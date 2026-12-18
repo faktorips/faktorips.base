@@ -100,7 +100,7 @@ class ProductDefinitionScreenshots extends ChapterScreenshots {
                 <dependency>
                     <groupId>org.faktorips.tutorial</groupId>
                     <artifactId>%s</artifactId>
-                    <version>1.0</version>
+                    <version>${project.version}</version>
                 </dependency>
                 <dependency>
                     <groupId>org.junit.jupiter</groupId>

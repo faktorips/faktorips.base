@@ -159,24 +159,30 @@ class ExtraCoveragesScreenshots extends ChapterScreenshots {
         String coverage = language.extraCoverageName();
         Sources.addImport(language, coverage, "org.faktorips.values.Decimal");
         Sources.addImport(language, coverage, "java.math.RoundingMode");
+        // the names of the variables are those of the code in the tutorial text
         Sources.replaceUserCode(language, coverage, "public Money get" + sumInsured + "()", Template.of("""
-                ${Type} type = get${Type}();
-                if (type == null) {
+                ${Type} ${type} = get${Type}();
+                if (${type} == null) {
                     return Money.NULL;
                 }
-                Decimal factor = type.get${Factor}();
-                Money sumInsuredContract = get${contract}().get${SumInsured}();
-                Money sumInsured = sumInsuredContract.multiply(factor, RoundingMode.HALF_UP);
-                if (sumInsured.isNull()) {
-                    return sumInsured;
+                Decimal ${factor} = ${type}.get${Factor}();
+                Money ${contractSum} = get${contract}().get${SumInsured}();
+                Money ${result} = ${contractSum}.multiply(${factor}, RoundingMode.HALF_UP);
+                if (${result}.isNull()) {
+                    return ${result};
                 }
-                Money maxSumInsured = type.get${Maximum}();
-                if (sumInsured.greaterThan(maxSumInsured)) {
-                    return maxSumInsured;
+                Money ${max} = ${type}.get${Maximum}();
+                if (${result}.greaterThan(${max})) {
+                    return ${max};
                 }
-                return sumInsured;
+                return ${result};
                 """)
                 .with("Type", type)
+                .with("type", language.choose("typ", "type"))
+                .with("factor", language.choose("faktor", "factor"))
+                .with("contractSum", language.choose("vsVertrag", "sumInsuredContract"))
+                .with("result", language.choose("vs", "sumInsured"))
+                .with("max", language.choose("maxVs", "maxSumInsured"))
                 .with("Factor", Widgets.capitalize(language.extraCoverageFactorAttribute()))
                 .with("contract", contract)
                 .with("SumInsured", sumInsured)

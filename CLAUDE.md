@@ -61,6 +61,20 @@ Generate Javadoc:
 mvn javadoc:javadoc
 ```
 
+### Running UI tests on Linux (Xephyr)
+UI tests (SWTBot, `org.faktorips.doc.screenshots`, `core.ui.test`, ...) open real Eclipse windows. Never let them
+appear on the user's desktop: run them on the nested X server Xephyr on display `:99`.
+```bash
+pgrep -a Xephyr || (Xephyr :99 -screen 1400x1100 -ac &)   # start only if not running yet
+env -u WAYLAND_DISPLAY -u XAUTHORITY DISPLAY=:99 GDK_BACKEND=x11 mvn ...
+```
+- `DISPLAY=:99` alone is **not** enough: on a Wayland session GTK still uses `WAYLAND_DISPLAY` and the test Eclipse pops up
+  on the user's desktop. Always unset `WAYLAND_DISPLAY` and `XAUTHORITY` and set `GDK_BACKEND=x11`.
+- Check after the start that the test Eclipse really runs on `:99`:
+  `tr '\0' '\n' < /proc/<pid of the java ... -Dosgi.os=linux>/environ | grep -E 'DISPLAY|GDK_BACKEND'`.
+- Stop only the processes you started (by pid), not the user's Eclipse or a Xephyr/Maven of another run.
+- Do not run a second build in the same checkout while the user runs one (shared `target` directories).
+
 ### Build Profiles
 - `mavenCentralRelease`: Prepare artifacts for Maven Central (includes GPG signing)
 - `DependencyCheck`: Run OWASP dependency security checks

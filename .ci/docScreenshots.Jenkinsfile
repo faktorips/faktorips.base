@@ -67,7 +67,7 @@ pipeline {
                 always {
                     junit testResults: '**/target/*/surefire-reports/*.xml', allowEmptyResults: true
                     archiveArtifacts artifacts: "${env.MODULE}/target/doc-screenshots/**/*.png,${env.MODULE}/target/error-screenshots-*/**,${env.MODULE}.installation/target/error-screenshots-*/**", allowEmptyArchive: true
-                    stash name: 'screenshots', includes: "${env.MODULE}/target/doc-screenshots/tutorial/**/*.png", allowEmpty: true
+                    stash name: 'screenshots', includes: "${env.MODULE}/target/doc-screenshots/tutorial/**/*.png,${env.MODULE}/target/doc-screenshots/samples/**", allowEmpty: true
                 }
                 unsuccessful {
                     sendFailureEmail()
@@ -117,9 +117,10 @@ pipeline {
                     --doc-repo tutorial-repo \
                     --images-subpath ${IMAGES_SUBPATH} \
                     --changed-list target/screenshot-diffs/changed-screenshots.txt \
+                    --samples ${MODULE}/target/doc-screenshots/samples \
                     --gerrit-remote ${TUTORIAL_REPO} \
                     --branch ${TUTORIAL_BRANCH} \
-                    --commit-message "FIPS-15846 :: Update tutorial screenshots" \
+                    --commit-message "FIPS-15846 :: Update tutorial screenshots and sample solutions" \
                     --ci \
                     --git-user-name "Jenkins FaktorZehn.org" \
                     --git-user-email "jenkins-f10org@faktorzehn.de"'''

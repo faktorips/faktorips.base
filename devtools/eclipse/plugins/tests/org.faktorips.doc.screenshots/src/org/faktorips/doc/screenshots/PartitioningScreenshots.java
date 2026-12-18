@@ -83,7 +83,7 @@ class PartitioningScreenshots extends ChapterScreenshots {
                 <dependency>
                     <groupId>org.faktorips.tutorial</groupId>
                     <artifactId>%s</artifactId>
-                    <version>1.0</version>
+                    <version>${project.version}</version>
                 </dependency>
                 """.formatted(baseModelProjectName()).indent(8).stripTrailing();
         Files.writeString(pom, text.substring(0, index) + "\n" + dependency + text.substring(index),
@@ -124,6 +124,9 @@ class PartitioningScreenshots extends ChapterScreenshots {
                 language.productName(), Images.PARTITION_INHERITANCE);
         newType(lineModelProjectName(), language.baseCoverageName(), baseCoverageSuperName(), false,
                 language.coverageTypeName(), null);
+        // the extra coverage of the UML diagram "Hausratmodell" inherits from the coverage as well
+        newType(lineModelProjectName(), language.extraCoverageName(), baseCoverageSuperName(), false,
+                language.extraCoverageTypeName(), null);
     }
 
     /**
@@ -137,6 +140,8 @@ class PartitioningScreenshots extends ChapterScreenshots {
         editors.openPropertiesPage(editor);
         creation.compositionWithInverse(language.baseCoverageName(), "1", "1", language.baseCoverageName(), null,
                 CompositionImages.NONE);
+        creation.compositionWithInverse(language.extraCoverageName(), "0", "*", language.extraCoverageName(),
+                language.extraCoveragePluralName(), CompositionImages.NONE);
         editors.save(editor);
     }
 
@@ -186,7 +191,14 @@ class PartitioningScreenshots extends ChapterScreenshots {
         waits.forBuild();
         SWTBotEditor editor = openType(lineModelProjectName(), language.policyCmptTypeName());
         editors.openPropertiesPage(editor);
-        SWTBotShell dialog = editors.editPart(editors.associationsSection(), language.baseCoverageName());
+        markAsSubset(language.baseCoverageName(), true);
+        markAsSubset(language.extraCoverageName(), false);
+        editors.save(editor);
+    }
+
+    /** The association is a subset of the derived union of the base model; only the first one is in the images. */
+    private void markAsSubset(String association, boolean withImage) {
+        SWTBotShell dialog = editors.editPart(editors.associationsSection(), association);
         SWTBotCheckBox subset = dialog.bot().checkBox(
                 Texts.message(CORE_UI, PCTYPE_MESSAGES,
                         "AssociationDerivedUnionGroup_labelDefinesSubsetOfDerivedUnion"));
@@ -200,12 +212,13 @@ class PartitioningScreenshots extends ChapterScreenshots {
         candidates.setSelection(baseCoverageRole());
         waits.forUi();
         dialogs.focusOk(dialog);
-        // the checkbox and the selection of the derived union
-        Screenshot.ofShell(dialog.widget)
-                .highlight(subset.widget, candidates.widget)
-                .save(language, Images.PARTITION_DERIVED_UNION_SUBSET);
+        if (withImage) {
+            // the checkbox and the selection of the derived union
+            Screenshot.ofShell(dialog.widget)
+                    .highlight(subset.widget, candidates.widget)
+                    .save(language, Images.PARTITION_DERIVED_UNION_SUBSET);
+        }
         dialogs.ok(dialog);
-        editors.save(editor);
     }
 
     /** "Konkrete und Abstrakte Methode in Deckung anlegen" (2 images). */
@@ -248,7 +261,13 @@ class PartitioningScreenshots extends ChapterScreenshots {
     @Test
     @Order(8)
     void implementAbstractMethod() {
-        SWTBotEditor editor = openType(lineModelProjectName(), language.baseCoverageName());
+        // "In den spartenspezifischen Deckungsklassen": both coverages of the line
+        implementAbstractMethod(language.baseCoverageName());
+        implementAbstractMethod(language.extraCoverageName());
+    }
+
+    private void implementAbstractMethod(String coverage) {
+        SWTBotEditor editor = openType(lineModelProjectName(), coverage);
         editors.openBehaviourPage(editor);
         Widgets.buttonInSection(workbenchShell, editors.methodsSection(),
                 Texts.message(CORE_UI, PARTS_MESSAGES, "IpsPartsComposite_override")).click();
