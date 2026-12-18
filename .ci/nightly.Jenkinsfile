@@ -56,6 +56,8 @@ pipeline {
                                 sh "mkdir -p eclipse-logs/${TARGET_PLATFORM} && find . -path ./eclipse-logs -prune -o \\( -path '*/target/work/data/.metadata/.log' -o -path '*/target/*/workspace/.metadata/.log' \\) -exec cp --parents {} eclipse-logs/${TARGET_PLATFORM}/ \\; || true"
                                 archiveArtifacts artifacts: "eclipse-logs/${TARGET_PLATFORM}/**", allowEmptyArchive: true
                                 archiveArtifacts artifacts: '**/target/doc-screenshots/**/*.png,**/target/error-screenshots-*/**', allowEmptyArchive: true
+                                // a crash of the Eclipse JVM (SIGSEGV in GTK) leaves no test report, only the hs_err file in the module directory
+                                archiveArtifacts artifacts: '**/hs_err_pid*.log,**/target/*/surefire-reports/**', allowEmptyArchive: true
                             }
 
                             unstable {
